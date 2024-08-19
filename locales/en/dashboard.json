@@ -1,0 +1,3 @@
+{"overview":"Dashboard Overview","admins":"Total Admins","clients":"Total Clients","devices":"Total Devices","sensors":"Total Sensors","located":"Located in","countries":"countries",
+"Complaints":"Last Complaints","view":"View All","DeviceSensor":"All Devices Sensor Composition","select":"Select a Device","DStatus":"Device Status Overview","distribution":"Distribution of Sensors by Type",
+"AllDevices": "All Devices","selectDevice": "Select a Device","selectSensor": "Select a Sensor","sensorDataFor": "Sensor Data for {{sensorType}}"}

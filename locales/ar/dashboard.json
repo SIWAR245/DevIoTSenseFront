@@ -1,0 +1,3 @@
+{"overview": "نظرة عامة على لوحة القيادة","admins": "إجمالي المسؤولين","clients": "إجمالي العملاء","devices": "إجمالي الأجهزة","sensors": "إجمالي المستشعرات",  "located": "يقع في ","countries":"دولة",
+"Last Complaints": "آخر الشكاوى","View": "عرض الكل","DeviceSensor": "تكوين جميع أجهزة الاستشعار","Select": "اختر جهازًا","DStatus": "نظرة عامة على حالة الأجهزة","Distribution": "توزيع أجهزة الاستشعار حسب النوع",
+"AllDevices":"كلّ الأجهزة", "selectDevice": "اختر جهازًا","selectSensor": "اختر مستشعرًا","sensorDataFor": "بيانات المستشعر لـ {{sensorType}}"}

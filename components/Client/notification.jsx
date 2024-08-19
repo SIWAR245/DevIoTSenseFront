@@ -1,0 +1,90 @@
+import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
+import axios from 'axios';
+import tick from '/public/assets/tick-double.svg';
+import dot from '/public/assets/dot.svg';
+
+const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', options);
+};
+
+const NotificationPopup = ({ onClose }) => {
+    const [filter, setFilter] = useState('All');
+    const [notifications, setNotifications] = useState([]);
+
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                console.error('User ID not found in local storage');
+                return;
+            }
+
+            try {
+                const response = await axios.get(`http://localhost:3010/api/user/${userId}`);
+                setNotifications(response.data);
+            } catch (error) {
+                console.error('Failed to fetch notifications:', error);
+            }
+        };
+
+        fetchNotifications();
+    }, []);
+
+    const filteredNotifications = filter === 'All'
+        ? notifications
+        : notifications.filter(notification => notification.type === filter);
+
+    const sortedNotifications = filteredNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    const totalNotificationCount = notifications.length;
+
+    const markAllAsRead = () => {
+        console.log("Marking all notifications as read");
+    };
+
+    const handleFilterChange = (newFilter) => {
+        setFilter(newFilter);
+    };
+
+    return (
+        <div className="notification-popup">
+            <div className="notification-header">
+                <span className='notification-span'>Notifications</span>
+                <button className="mark-all-read-button" onClick={markAllAsRead}>
+                    <Image src={tick} alt="Mark all read" className="button-icon" width={15} />
+                    <span className="button-text">Mark all read</span>
+                </button>
+            </div>
+            <div className="notification-filters">
+                {['All', 'Devices', 'Sensors','Complaints'].map(type => (
+                    <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
+                        {type === 'All' ? 'All' : type}
+                        {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
+                        {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
+                    </button>
+                ))}
+            </div>
+            <div className="notification-list">
+                {
+                    sortedNotifications.map((notification, index) => (
+                        <div key={index} className={`notification-item ${notification.read ? '' : 'new'}`}>
+                            <div className="notification-title flex">
+                                {notification.title}
+                                <div className="notification-icon">
+                                    <Image src={dot} alt="Notification Icon" height={30} />
+                                </div>
+                            </div>
+                            <div className="notification-content">{notification.message} </div>
+                            <div className="notification-date">{formatDate(notification.timestamp)}</div>
+                        </div>
+                    ))
+                }
+            </div>
+        </div>
+    );
+};
+
+export default NotificationPopup;
