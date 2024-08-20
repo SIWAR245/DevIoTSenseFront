@@ -13,7 +13,6 @@ const StatBox5 = () => {
 
   useEffect(() => {
     const loadDevices = async () => {
-      // Retrieve the token from localStorage
       const token = localStorage.getItem('token');
 
       if (!token) {
@@ -21,7 +20,6 @@ const StatBox5 = () => {
         return;
       }
 
-      // Decode the token to get user ID
       const decodedToken = jwt.decode(token);
 
       if (!decodedToken || !decodedToken.userId) {
@@ -32,11 +30,9 @@ const StatBox5 = () => {
       const userId = decodedToken.userId;
 
       try {
-        // Fetch devices by admin ID
         const devicesData = await getDevicesByAdminId(userId);
         setDevices(devicesData);
 
-        // Calculate unique countries
         const uniqueCountryIds = new Set(devicesData.map(device => device.countryId));
         setUniqueCountryCount(uniqueCountryIds.size);
       } catch (error) {

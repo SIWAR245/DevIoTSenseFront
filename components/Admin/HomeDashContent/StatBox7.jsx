@@ -3,8 +3,10 @@ import Image from 'next/image';
 import image1 from '../../../public/assets/Table/cl4.jpg';
 import image2 from '../../../public/assets/Table/cl5.jpg';
 import image3 from '../../../public/assets/Table/cl2.jpg';
+import { useTranslation } from 'next-i18next';
 
 const StatBox7 = () => {
+
     return (
         <div className='StatBoxContainer4 p-4 bg-gray-900 rounded-lg shadow-md'>
             <div className='flex justify-between items-center mb-3'>

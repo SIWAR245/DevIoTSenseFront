@@ -21,7 +21,6 @@ const StatBox11 = ({ devices }) => {
   useEffect(() => {
     const loadSensorData = async () => {
       try {
-        // Log the received devices
         console.log('Received devices:', devices);
 
         if (devices.length === 0) {
@@ -29,10 +28,10 @@ const StatBox11 = ({ devices }) => {
           return;
         }
 
-        const device = devices[0]; // Get the first device
+        const device = devices[0];
         console.log('Selected device:', device);
 
-        const sensors = device.sensors || []; // Extract sensors from the device
+        const sensors = device.sensors || []; 
         console.log('Sensors:', sensors);
 
         const typeCounts = sensors.reduce((acc, sensor) => {

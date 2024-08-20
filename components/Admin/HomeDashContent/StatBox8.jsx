@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { getDevicesByAdminId } from '@app/utils/apis/devices';
 import jwt from 'jsonwebtoken';
+import { useTranslation } from 'next-i18next';
 
 const STATUS_COLORS = {
   'In use': '#04D5C7',
@@ -31,6 +32,8 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
 
 const StatBox8 = () => {
   const [data, setData] = useState([]);
+  const { t } = useTranslation('dashboard');      
+
 
   useEffect(() => {
     const loadData = async () => {
@@ -78,7 +81,7 @@ const StatBox8 = () => {
 
   return (
     <div className='StatBoxContainer5 rounded-lg shadow-md'>
-      <h1 className='text-white font-bold text-center text-lg pt-2'>Device Status Overview</h1>
+      <h1 className='text-white font-bold text-center text-lg pt-2'>{t('DStatus')}</h1>
       <ResponsiveContainer width="100%" height={200}>
         <PieChart>
           <Pie

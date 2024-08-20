@@ -8,24 +8,24 @@ const StatBox3 = ({ devices }) => {
   const { t } = useTranslation('dashboard'); 
 
   useEffect(() => {
-    console.log('devices array:', devices);
+    console.log('Received devices:', devices);
   }, [devices]);
 
-  const devicesCount = devices?.length || 0;  
+  // Ensure devices is an object and extract the array
+  const devicesArray = devices?.devices || [];
+  const devicesCount = Array.isArray(devicesArray) ? devicesArray.length : 0;
 
   return (
-    <>
-      <div className='StatBoxContainer rounded-lg shadow-md'>
-        <div className='flex pl-3 pt-2 items-center'>
-          <div className='relative'>
-            <Image src={circle} alt="circle" width={30} height={30} />
-            <Image src={device} alt="admin" width={17} height={17} className='absolute inset-0 m-auto' />
-          </div>
-          <h1 className='nunito f14 sidebargrey pl-2'>{t('devices')}</h1>
-          <h1 className='nunito f20 fw600 white pl-3 text-center'>{devicesCount}</h1>
+    <div className='StatBoxContainerClient rounded-lg shadow-md'>
+      <div className='flex pl-3 pt-2 items-center'>
+        <div className='relative'>
+          <Image src={circle} alt="circle" width={30} height={30} />
+          <Image src={device} alt="device" width={17} height={17} className='absolute inset-0 m-auto' />
         </div>
+        <h1 className='nunito f24 sidebargrey pl-2'>{t('devices')}</h1>
+        <h1 className='nunito f20 fw600 white pl-3 text-center'>{devicesCount}</h1>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -5,6 +5,12 @@
     border-radius: 20px;
 }
 
+.StatBoxContainerClient {
+    width: 307px;
+    height: 45px;
+    background-color: #24282F !important;
+    border-radius: 20px;
+}
 .StatBoxContainer3 {
     width: 839x;
     height: 250px;

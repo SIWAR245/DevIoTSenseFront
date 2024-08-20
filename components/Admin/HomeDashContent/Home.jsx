@@ -51,7 +51,7 @@ const HomeA = ({ endusers,devices, sensors}) => {
                     <StatBox4  sensors={sensors} devices={devices}/> 
                 </div>
                 <div className='mx-1'>
-                    <StatBox5 />
+                    <StatBox5  />
                 </div>
             </div>
             <div className='mt-2 flex mx-2'>
