@@ -1,8 +1,16 @@
-import React from 'react';
 import Image from 'next/image';
 import export1 from '@public/assets/popupDeleteModal/exportTeal.svg'; 
+import React, { useEffect, useState } from 'react';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import pdfMake from 'pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+import { getDeviceById } from '@app/utils/apis/devices';
+import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 
-const ExportConfirmation = ({ item, onConfirmDelete, onCancelDelete }) => {
+const ExportConfirmation = ({deviceId, item, onConfirmDelete, onCancelDelete }) => {
+  console.log(deviceId);
+  
   if (!item) return null;
 
   return (

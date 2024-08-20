@@ -126,13 +126,29 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
     });
 
     // Apply frequency filtering
-    const intervalMs = frequency === 'seconds' ? 1000 :
-                        frequency === 'minutes' ? 60000 :
-                        frequency === 'hours' ? 3600000 :
-                        frequency === 'days' ? 86400000 :
-                        frequency === 'custom' && customFrequency ? customFrequency * 60000 : null;
+    let intervalMs;
+    switch (frequency) {
+      case 'seconds':
+        intervalMs = 1000; // 1 second
+        break;
+      case 'minutes':
+        intervalMs = 60000; // 1 minute
+        break;
+      case 'hours':
+        intervalMs = 3600000; // 1 hour
+        break;
+      case 'days':
+        intervalMs = 86400000; // 1 day
+        break;
+      case 'custom':
+        intervalMs = customFrequency ? customFrequency * 60000 : null; // Custom interval in milliseconds
+        break;
+      default:
+        intervalMs = null; // No interval if frequency is not matched
+    }
 
     if (intervalMs) {
+      // Filter data based on the intervalMs
       return extractedData.filter((_, index) => index % Math.round(intervalMs / 60000) === 0);
     }
 
@@ -319,15 +335,18 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
                   </select>
                 </label>
                 {sensor.frequency === 'custom' && (
-                  <label>
-                    Custom Interval (in minutes):
+                  <div className="custom-interval-container">
+                    <label className="custom-interval-label">
+                      Custom Interval (in minutes):
+                    </label>
                     <input
                       type="number"
                       name="customFrequency"
+                      className="custom-interval-input"
                       value={sensor.customFrequency || ''}
                       onChange={e => handleInputChange(index, e)}
                     />
-                  </label>
+                  </div>
                 )}
                 <label>
                   Format:

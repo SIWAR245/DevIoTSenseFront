@@ -5,18 +5,24 @@ import zoom from '../../../public/assets/MainDash/Zoomin.svg';
 import zoomBlue from '../../../public/assets/MainDash/ZoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { getDevicesByAdminId } from '@app/utils/apis/devices';
-import { getSensorTopicByMacAddress } from '@app/utils/apis/sensorTopic';
+import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import io from 'socket.io-client';
-import jwt from 'jsonwebtoken';
 import { useTranslation } from 'next-i18next';
 
-const StatBox8 = ({ admins }) => {
-  const { t } = useTranslation('dashboard');
-  const router = useRouter();
-  const [isDropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedAdminId, setSelectedAdminId] = useState(null);
-  const [selectedAdmin, setSelectedAdmin] = useState(null);
+const colorPalette = [
+  "#4FC3F7", // Light Blue
+  "#03A9F4", // Sky Blue
+  "#009688", // Teal
+  "#4DB6AC", // Light Teal
+  "#F06292", // Light Pink
+  "#EC407A", // Deep Pink
+  "#80E3A4", // Mint Green
+  "#66BB6A", // Soft Green
+];
+
+const StatBox6 = ({ devices }) => {
+  const { t } = useTranslation('dashboard');      
+  const router = useRouter(); 
   const [devicesData, setDevicesData] = useState([]);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
   const [socket, setSocket] = useState(null);
@@ -24,22 +30,23 @@ const StatBox8 = ({ admins }) => {
   const fetchDevicesAndSensorData = async (devices) => {
     try {
       const sensorDataPromises = devices.map(async (device) => {
-        const sensorTopic = await getSensorTopicByMacAddress(device.macAddress);
-        const latestReading = sensorTopic.readings[sensorTopic.readings.length - 1] || {};
+        console.log('Fetching sensor topic for MAC Address:', device.macAddress);
+        const sensorTopics = await getSensorTopicsByMacAddress(device.macAddress);
 
-        return {
+        console.log('Fetched sensor topics for MAC Address:', device.macAddress, sensorTopics);
+        const latestReading = sensorTopics[sensorTopics.length - 1]?.payload || {};
+        const dynamicKeys = Object.keys(latestReading).filter(key => key !== 'MAC' && key !== 'timestamp');
+        const dataObject = {
           device: device.deviceName,
-          Temperature: latestReading.Temperature || 0,
-          Salinity: latestReading.Salinity || 0,
-          PH: latestReading.PH || 0,
-          ORP: latestReading.ORP || 0,
-          Oxygen_Percent: latestReading.Oxygen_Percent || 0,
-          Oxygen_mgL: latestReading.Oxygen_mgL || 0,
-          Battery: latestReading.Battery || 0,
+          ...Object.fromEntries(dynamicKeys.map(key => [key, latestReading[key] || 0]))
         };
+
+        return dataObject;
       });
 
       const formattedDevicesData = await Promise.all(sensorDataPromises);
+      console.log('Formatted devices data:', formattedDevicesData);
+
       setDevicesData(formattedDevicesData);
     } catch (error) {
       console.error('Error fetching devices or sensor data:', error);
@@ -47,25 +54,10 @@ const StatBox8 = ({ admins }) => {
   };
 
   useEffect(() => {
-    const fetchDevicesByAdmin = async () => {
-      const token = localStorage.getItem('token');
-      const decodedToken = jwt.decode(token);
-      const loggedInAdminId = decodedToken?.userId;
-
-      if (loggedInAdminId) {
-        try {
-          const devices = await getDevicesByAdminId(loggedInAdminId);
-          await fetchDevicesAndSensorData(devices);
-        } catch (error) {
-          console.error('Error fetching devices or sensor data:', error);
-        }
-      } else {
-        console.error('Invalid token or user ID not found');
-      }
-    };
-
-    fetchDevicesByAdmin();
-  }, []);
+    if (devices && devices.length > 0) {
+      fetchDevicesAndSensorData(devices);
+    }
+  }, [devices]);
 
   useEffect(() => {
     const socketInstance = io('http://localhost:3001'); 
@@ -73,7 +65,6 @@ const StatBox8 = ({ admins }) => {
 
     socketInstance.on('sensorData', (newReading) => {
       console.log('New reading received:', newReading);
-      // Handle new sensor data received via WebSocket
     });
 
     return () => {
@@ -91,7 +82,7 @@ const StatBox8 = ({ admins }) => {
     setSelectedAdmin(admin);
     setDropdownOpen(false);
 
-
+    // Refetch devices and sensor data based on the selected admin ID
     if (adminId) {
       getDevicesByAdminId(adminId).then(fetchDevicesAndSensorData);
     }
@@ -101,12 +92,11 @@ const StatBox8 = ({ admins }) => {
     router.push('/SuperAdmin/Home/Devices');
   };
 
+  const allKeys = Array.from(new Set(devicesData.flatMap(data => Object.keys(data).filter(key => key !== 'device'))));
+  
   return (
     <div className='StatBoxContainer4'>
       <div className='relative'>
-        <div className='dotsImageContainer' onClick={toggleDropdown}>
-          <Image src={dots} width={20} height={20} alt='dots' />
-        </div>
         <div 
           className='ZoominImageContainer' 
           onClick={handleZoomClick} 
@@ -115,58 +105,32 @@ const StatBox8 = ({ admins }) => {
         >
           <Image src={isZoomHovered ? zoomBlue : zoom} width={20} height={20} alt='zoom' />
         </div>
-        {isDropdownOpen && (
-          <div className='dropdownMenu'>
-            <ul>
-              <li
-                className='p-2 hover:bg-gray-700 cursor-pointer'
-                onClick={() => {
-                  setSelectedAdminId(null);
-                  setSelectedAdmin(null);
-                  setDropdownOpen(false);
-                }}
-              >
-                <span className='fw600 f9'>{t('AllDevices')}</span>
-              </li>
-              {admins.map((admin, index) => (
-                <li
-                  key={index}
-                  className='p-2 hover:bg-gray-700 cursor-pointer'
-                  onClick={() => handleAdminSelect(admin._id)}
-                >
-                  <span className='fw600 f9'>{admin.firstName} {admin.lastName} :</span>
-                  <span className='f10'> {admin.email} </span>
-                </li>
+     
+        <div className="chart-container text-center pb-5 pr-5">
+          <h2 className="text-white pt-3 fw600 f14 pt-2 pb-2">
+            {t('Admin Device Sensor Composition')}
+          </h2>
+          <ResponsiveContainer width="100%" height={210}>
+            <BarChart data={devicesData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="device" tick={{ fill: 'white', fontSize: 10 }} />
+              <YAxis tick={{ fill: 'white', fontSize: 10 }} /> 
+              <Tooltip />
+              <Legend wrapperStyle={{ fontSize: '10px', paddingLeft: '50px' }} />
+              {allKeys.map((key, index) => (
+                <Bar 
+                  key={key} 
+                  dataKey={key} 
+                  stackId="a" 
+                  fill={colorPalette[index % colorPalette.length]} 
+                />
               ))}
-            </ul>
-          </div>
-        )}
-      </div>
-      <div className="chart-container text-center pb-5 pr-5">
-        <h2 className="text-white pt-3 fw600 f14 pt-2 pb-2">
-          {selectedAdmin 
-            ? `${selectedAdmin.firstName} ${selectedAdmin.lastName}'s Devices`
-            : t('DeviceSensor')}
-        </h2>
-        <ResponsiveContainer width="100%" height={210}>
-          <BarChart data={devicesData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="device" tick={{ fill: 'white', fontSize: 10 }} />
-            <YAxis tick={{ fill: 'white', fontSize: 10 }} />
-            <Tooltip />
-            <Legend wrapperStyle={{ fontSize: '10px', paddingLeft: '50px' }} />
-            <Bar dataKey="Temperature" stackId="a" fill="#5D69F3" />
-            <Bar dataKey="Salinity" stackId="a" fill="#04D5C7" />
-            <Bar dataKey="PH" stackId="a" fill="#FFBB28" />
-            <Bar dataKey="ORP" stackId="a" fill="#30b0c4" />
-            <Bar dataKey="Oxygen_Percent" stackId="a" fill="#8a2be2" />
-            <Bar dataKey="Oxygen_mgL" stackId="a" fill="#CE2D4F" />
-            <Bar dataKey="Battery" stackId="a" fill="#ff1493" />
-          </BarChart>
-        </ResponsiveContainer>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );
 };
 
-export default StatBox8;
+export default StatBox6;

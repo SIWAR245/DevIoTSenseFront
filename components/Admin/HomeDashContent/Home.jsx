@@ -17,9 +17,7 @@ import chevronD from '../../../public/assets/MainDash/chevronD.svg';
 import { useTranslation } from 'next-i18next';
 
 const HomeA = ({ endusers,devices, sensors}) => {
-    console.log('Endusers:', endusers);
-    console.log('Devices:', devices);
-    console.log('Sensors:', sensors);
+    
     const { t } = useTranslation('dashboard'); 
 
     return (
@@ -50,7 +48,7 @@ const HomeA = ({ endusers,devices, sensors}) => {
                     <StatBox3 devices={devices} />
                 </div>
                 <div className='mx-1'>
-                    <StatBox4  sensors={sensors}/>
+                    <StatBox4  sensors={sensors} devices={devices}/> 
                 </div>
                 <div className='mx-1'>
                     <StatBox5 />
@@ -61,10 +59,10 @@ const HomeA = ({ endusers,devices, sensors}) => {
                      <StatBox7 />
                 </div>
                 <div className='mx-1 '>
-                    <StatBox10 />
+                    <StatBox10 devices={devices} />
                 </div>
                 <div className='mx-1 '>
-                <StatBox6 />
+                <StatBox6 devices={devices} />
 
                 </div>
             </div>
@@ -73,7 +71,7 @@ const HomeA = ({ endusers,devices, sensors}) => {
                     <StatBox8 />
                 </div>
                 <div className='mx-1 '>
-                    <StatBox11 />
+                    <StatBox11 devices={devices} />
                 </div>
                 <div className='mx-1 '>
                     <StatBox9 />

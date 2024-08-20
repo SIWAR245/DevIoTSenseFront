@@ -39,11 +39,15 @@ export const getDevicesByAdminId = async (adminID) => {
 };
 
 
-export const getDevicesByClientId = async (adminID) => {
-  const response = await axios.get(`${API_URL}/client/${adminID}`);
-  return response.data;
+export const getDevicesByClientId = async (clientId) => {
+  try {
+    const response = await axios.get(`${API_URL}/client/${clientId}`);
+    return response.data;
+  } catch (error) {
+    console.error(`Error fetching devices for client ${clientId}:`, error);
+    throw error;
+  }
 };
-
 
 export const getDeviceByMacAddress = async (macAddress) => {
   const response = await axios.get(`${API_URL}/mac/${macAddress}`);

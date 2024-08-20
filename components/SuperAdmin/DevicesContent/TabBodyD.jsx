@@ -98,12 +98,13 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
     console.log(`Exporting data for device ${exportItem}`);
     setShowExportConfirmation(false);
   };
-
+  
   const handleDeleteClick = (deviceId) => {
     setShowDeleteConfirmation(true);
     setDeleteItem(deviceId);
   };
 
+  
   const handleExportClick = (deviceId) => {
     setExportItem(deviceId);
     setShowExportConfirmation(true); 
@@ -161,6 +162,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
     try {
       const device = await getDeviceById(deviceId);
       setDeviceSensors(device.sensors || []);
+      setEditDeviceData(device);
       setIsSensorsPopupVisible(true);
     } catch (error) {
       console.error('Failed to fetch device sensors:', error);
@@ -253,6 +255,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
       {showExportConfirmation && exportItem && (
         <ExportConfirmation
           item={{ deviceName: tableData.find(d => d._id === exportItem)?.deviceName }} 
+          deviceId={editDeviceData?._id} 
           onConfirmDelete={confirmExport} 
           onCancelDelete={() => setShowExportConfirmation(false)}
         />
