@@ -64,15 +64,53 @@ const SidebarA = () => {
                 <div className='flex'>
                     <h2 className='nunito f30 fw500 mt-3 ml-4'></h2>
                 </div>
-                    <nav className="mt-20 mx-3">
-                        <ul className="nunito">
-                            <li className={`mb-3 ${activePath === '/Admin/Home/home' ? 'active' : ''}`} onMouseEnter={() => setHovered('/Admin/Home/home')} onMouseLeave={() => setHovered('')}>
-                                <Link href="/Admin/Home/home" className="items-center flex">
-                                    <Image src={activePath === '/Admin/Home/home' || hovered === '/Admin/Home/home' ? dashboardW : dashboardG} alt='dashboard' width={18} id="dashboard-icon" className='ml-4' />
-                                    <p className="f14 fw200 ml-2">{t('dashboard')}</p>
-                                </Link>
-                            </li>
-                        </ul>
+                <nav className="mt-20 mx-3">
+
+                    <ul className="nunito">
+                        <li
+                            className={`mb-3 ${
+                                (activePath === '/Admin/Home/home' || 
+                                activePath === '/Admin/Home/SensorsReadings' || 
+                                activePath === '/Admin/Home/Devices') 
+                                ? 'active hovered' 
+                                : ''} ${
+                                hovered === '/Admin/Home/home' || 
+                                hovered === '/Admin/Home/SensorsReadings' || 
+                                hovered === '/Admin/Home/Devices' 
+                                ? 'hovered' 
+                                : ''}`}
+                            onMouseEnter={() => setHovered('/Admin/Home/home')}
+                            onMouseLeave={() => setHovered('')}
+                        >
+                            <Link
+                                href='/Admin/Home/home'
+                                className="items-center flex"
+                                onClick={() => setActivePath('/Admin/Home/home')}
+                            >
+                                <Image
+                                    src={(
+                                        activePath === '/Admin/Home/home' || 
+                                        activePath === '/Admin/Home/SensorsReadings' || 
+                                        activePath === '/Admin/Home/Device' ||
+                                        activePath === '/Admin/Home/Devices' ||
+                                        hovered === '/Admin/Home/home' || 
+                                        hovered === '/Admin/Home/SensorsReadings' || 
+                                        hovered === '/Admin/Home/Devices') 
+                                        ? dashboardW 
+                                        : dashboardG
+                                    }
+                                    alt='dashboard'
+                                    width={18}
+                                    id="dashboard-icon"
+                                    className='ml-4'
+                                />
+                                <p className="f14 fw200 ml-2">{t('dashboard')}</p>
+                            </Link>
+                        </li>
+                    </ul>
+
+
+
                         <ul className="nunito">
                           <li className={`mb-3 ${activePath === '/Admin/clients' ? 'active' : ''}`} onMouseEnter={() => setHovered('/Admin/clients')} onMouseLeave={() => setHovered('')}>
                             <Link href="/Admin/clients" className="items-center flex">

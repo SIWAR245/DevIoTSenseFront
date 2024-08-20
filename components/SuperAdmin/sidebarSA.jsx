@@ -56,7 +56,7 @@ const SidebarSA = () => {
     };
 
     useEffect(() => {
-        if (activePath === '/SuperAdmin/pulses' || activePath === '/SuperAdmin/units') {
+        if (activePath === '/SuperSuperAdmin/pulses' || activePath === '/SuperSuperAdmin/units') {
             setDropdownOpen(true);
         }
     }, [activePath]);
@@ -71,72 +71,91 @@ const SidebarSA = () => {
                     <nav className="mt-20 mx-3">
                     <ul className="nunito">
                         <li
-                            className={`mb-3 ${activePath === '/SuperAdmin/Home/home' || activePath === '/SuperAdmin/Home/SensorsReadings' ? 'active' : ''} ${hovered === '/SuperAdmin/Home/home' || hovered === '/SuperAdmin/Home/SensorsReadings' ? 'hovered' : ''}`}
-                            onMouseEnter={() => setHovered(activePath)}
+                            className={`mb-3 ${
+                                (activePath === '/SuperAdmin/Home/home' || 
+                                activePath === '/SuperAdmin/Home/SensorsReadings' || 
+                                activePath === '/SuperAdmin/Home/Devices') 
+                                ? 'active hovered' 
+                                : ''} ${
+                                hovered === '/SuperAdmin/Home/home' || 
+                                hovered === '/SuperAdmin/Home/SensorsReadings' || 
+                                hovered === '/SuperAdmin/Home/Devices' 
+                                ? 'hovered' 
+                                : ''}`}
+                            onMouseEnter={() => setHovered('/SuperAdmin/Home/home')}
                             onMouseLeave={() => setHovered('')}
-                          >
+                        >
                             <Link
-                              href={activePath === '/SuperAdmin/Home/home' || activePath === '/SuperAdmin/Home/SensorsReadings' ? '/SuperAdmin/Home/home' : '/SuperAdmin/Home/SensorsReadings'}
-                              className="items-center flex"
-                              onClick={() => setActivePath(activePath === '/SuperAdmin/Home/home' ? '/SuperAdmin/Home/SensorsReadings' : '/SuperAdmin/Home/home')}
+                                href='/SuperAdmin/Home/home'
+                                className="items-center flex"
+                                onClick={() => setActivePath('/SuperAdmin/Home/home')}
                             >
-                              <Image
-                                src={(activePath === '/SuperAdmin/Home/home' || activePath === '/SuperAdmin/Home/SensorsReadings' || hovered === '/SuperAdmin/Home/home' || hovered === '/SuperAdmin/Home/SensorsReadings') ? dashboardW : dashboardG}
-                                alt='dashboard'
-                                width={18}
-                                id="dashboard-icon"
-                                className='ml-4'
-                              />
-                            <p className="f14 fw200 ml-2">{t('dashboard')}</p>
-                        </Link>
-                    </li>
-                               
-                        </ul>
+                                <Image
+                                    src={(
+                                        activePath === '/SuperAdmin/Home/home' || 
+                                        activePath === '/SuperAdmin/Home/SensorsReadings' || 
+                                        activePath === '/SuperAdmin/Home/Device' ||
+                                        activePath === '/SuperAdmin/Home/Devices' ||
+                                        hovered === '/SuperAdmin/Home/home' || 
+                                        hovered === '/SuperAdmin/Home/SensorsReadings' || 
+                                        hovered === '/SuperAdmin/Home/Devices') 
+                                        ? dashboardW 
+                                        : dashboardG
+                                    }
+                                    alt='dashboard'
+                                    width={18}
+                                    id="dashboard-icon"
+                                    className='ml-4'
+                                />
+                                <p className="f14 fw200 ml-2">{t('dashboard')}</p>
+                            </Link>
+                        </li>
+                    </ul>
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/Admins' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/Admins')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/Admins" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/Admins' || hovered === '/SuperAdmin/Admins' ? adminW : adminG} alt='admins' width={18} id="admins-icon" className='ml-4' />
-                              <p className="f14 fw200 ml-2">{t('admins')}</p>
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/SuperAdmins' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/SuperAdmins')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/SuperAdmins" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/SuperAdmins' || hovered === '/SuperSuperAdmin/SuperAdmins' ? adminW : adminG} alt='Superadmins' width={18} id="Superadmins-icon" className='ml-4' />
+                              <p className="f14 fw200 ml-2">{t('Superadmins')}</p>
                             </Link>
                           </li>
                         </ul>
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/Clients' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/Clients')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/Clients" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/Clients' || hovered === '/SuperAdmin/Clients' ? teamW : teamG} alt='clients' width={18} id="clients-icon" className='ml-4' />
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/Clients' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/Clients')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/Clients" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/Clients' || hovered === '/SuperSuperAdmin/Clients' ? teamW : teamG} alt='clients' width={18} id="clients-icon" className='ml-4' />
                               <p className="f14 fw200 ml-2">{t('clients')}</p>
                             </Link>
                           </li>
                         </ul>
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/devices' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/devices')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/devices" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/devices' || hovered === '/SuperAdmin/devices' ? siteW : siteG} alt='device' width={18} id="device-icon" className='ml-4' />
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/devices' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/devices')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/devices" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/devices' || hovered === '/SuperSuperAdmin/devices' ? siteW : siteG} alt='device' width={18} id="device-icon" className='ml-4' />
                               <p className="f14 fw200 ml-2">{t('devices')}</p>
                             </Link>
                           </li>
                         </ul>
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/sensors' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/sensors')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/sensors" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/sensors' || hovered === '/SuperAdmin/sensors' ? sensorW : sensorG} alt='sensor' width={18} id="sensor-icon" className='ml-4'/>
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/sensors' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/sensors')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/sensors" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/sensors' || hovered === '/SuperSuperAdmin/sensors' ? sensorW : sensorG} alt='sensor' width={18} id="sensor-icon" className='ml-4'/>
                               <p className="f14 fw200 ml-2">{t('sensors')}</p>
                             </Link>
                           </li>
                         </ul>
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/sensorTypes' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/sensorTypes')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/sensorTypes" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/sensorTypes' || hovered === '/SuperAdmin/sensorTypes' ? sensorW : sensorG} alt='sensor' width={18} id="sensor-icon" className='ml-4'/>
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/sensorTypes' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/sensorTypes')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/sensorTypes" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/sensorTypes' || hovered === '/SuperSuperAdmin/sensorTypes' ? sensorW : sensorG} alt='sensor' width={18} id="sensor-icon" className='ml-4'/>
                               <p className="f14 fw200 ml-2">{t('sensor types')}</p>
                             </Link>
                           </li>
                         </ul>
                         
                         <ul className="nunito">
-                          <li className={`mb-3 ${activePath === '/SuperAdmin/complaints' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperAdmin/complaints')} onMouseLeave={() => setHovered('')}>
-                            <Link href="/SuperAdmin/complaints" className="items-center flex">
-                              <Image src={activePath === '/SuperAdmin/complaints' || hovered === '/SuperAdmin/complaints' ? msgW : msgG} alt='complaints' width={18} id="complaints-icon" className='ml-4' />
+                          <li className={`mb-3 ${activePath === '/SuperSuperAdmin/complaints' ? 'active' : ''}`} onMouseEnter={() => setHovered('/SuperSuperAdmin/complaints')} onMouseLeave={() => setHovered('')}>
+                            <Link href="/SuperSuperAdmin/complaints" className="items-center flex">
+                              <Image src={activePath === '/SuperSuperAdmin/complaints' || hovered === '/SuperSuperAdmin/complaints' ? msgW : msgG} alt='complaints' width={18} id="complaints-icon" className='ml-4' />
                               <p className="f14 fw200 ml-2">{t('complaints')}</p>
                             </Link>
                           </li>
@@ -151,9 +170,9 @@ const SidebarSA = () => {
                           </li>
                           {dropdownOpen && (
                             <ul className="dropdown">  
-                              <li className={`mb-3 ${activePath === '/SuperAdmin/units' ? 'active' : ''} dropdown-item`} onMouseEnter={() => setHovered('/SuperAdmin/units')} onMouseLeave={() => setHovered('')}>
-                                <Link href="/SuperAdmin/units" className="items-center flex">
-                                  <Image src={activePath === '/SuperAdmin/units' || hovered === '/SuperAdmin/units' ? settingsW : settingsG} alt='settings' width={18} height={18} className='ml-4' id="settings-icon" />
+                              <li className={`mb-3 ${activePath === '/SuperSuperAdmin/units' ? 'active' : ''} dropdown-item`} onMouseEnter={() => setHovered('/SuperSuperAdmin/units')} onMouseLeave={() => setHovered('')}>
+                                <Link href="/SuperSuperAdmin/units" className="items-center flex">
+                                  <Image src={activePath === '/SuperSuperAdmin/units' || hovered === '/SuperSuperAdmin/units' ? settingsW : settingsG} alt='settings' width={18} height={18} className='ml-4' id="settings-icon" />
                                   <p className="f14 fw200 ml-2">{t('units')}</p>
                                 </Link>
                               </li>
