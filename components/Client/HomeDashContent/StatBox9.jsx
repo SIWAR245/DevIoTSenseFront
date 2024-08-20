@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { getDevicesByClientId } from '@app/utils/apis/devices';
 import jwt from 'jsonwebtoken';
+import { useTranslation } from 'next-i18next';
 
 const LeafletMap = dynamic(() => import('./leafletMap'), {
   ssr: false
@@ -9,6 +10,8 @@ const LeafletMap = dynamic(() => import('./leafletMap'), {
 
 const StatBox9 = () => {
   const [markers, setMarkers] = useState([]);
+  const { t } = useTranslation('dashboard'); 
+
 
   useEffect(() => {
     const loadDevices = async () => {

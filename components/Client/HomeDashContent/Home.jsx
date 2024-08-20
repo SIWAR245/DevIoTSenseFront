@@ -14,15 +14,17 @@ import Image from 'next/image';
 import filter from '../../../public/assets/MainDash/filter.svg';
 import square from '../../../public/assets/MainDash/squareB.svg';
 import chevronD from '../../../public/assets/MainDash/chevronD.svg';
+import { useTranslation } from 'next-i18next';
 
 const HomeC = (devices) => {          
+    const { t } = useTranslation('dashboard'); 
 
 
 
     return (
         <>
-         <h1 className="pl-2 fw600 nunito white f30 mb-5 mt-5">Dashboard Overview</h1>
-         {/* <div className=' pl-2 filter-bar flex mb-2 '>
+            <h1 className="pl-2 fw600 f14 nunito white f30 pb-5 pt-2">{t('overview')}</h1>
+            {/* <div className=' pl-2 filter-bar flex mb-2 '>
             <Image src={filter} alt='filter' width={20} height={20} />
             <p className='white  f14 mx-2 nunito'> Filter : </p>
             <Image src={square} alt='square' width={23} height={30} className='ml-3' />
@@ -42,9 +44,7 @@ const HomeC = (devices) => {
             <div className=' pl-2 mx-1'>
                <StatBox1/>
             </div>
-            <div className='mx-1'>
-              <StatBox2  devices={devices}/>
-            </div>
+          
             <div className='mx-1'>
               <StatBox3  devices={devices}/>
             </div>
@@ -52,12 +52,12 @@ const HomeC = (devices) => {
               <StatBox4  devices={devices}/>
             </div>
             <div className='mx-1'>
-              <StatBox5/>
+              <StatBox5 devices={devices}/>
             </div>
         </div>
         <div className='mt-2 flex mx-2'>
             <div className='mx-1 '>
-                <StatBox6/>
+                <StatBox6 devices={devices}/>
             </div>
             <div className='mx-1 '>
                 <StatBox10/>
