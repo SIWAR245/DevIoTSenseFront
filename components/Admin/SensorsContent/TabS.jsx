@@ -41,7 +41,7 @@ const TableS = () => {
     const fetchAndSetup = async () => {
       await fetchSensorData();
 
-      const socket = io('http://localhost:3001'); // Connect to Socket.IO server
+      const socket = io('http://localhost:3001');
 
       socket.on('connect', () => {
         console.log('Connected to Socket.IO server');
@@ -63,7 +63,7 @@ const TableS = () => {
       });
 
       return () => {
-        socket.disconnect(); // Disconnect on component unmount
+        socket.disconnect(); 
       };
     };
 

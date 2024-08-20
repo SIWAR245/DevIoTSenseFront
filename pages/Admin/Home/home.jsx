@@ -17,7 +17,7 @@ const Home = ({ initialLanguage }) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-
+    
         const fetchEndusers = async () => {
             try {
                 const token = localStorage.getItem('token');
@@ -25,43 +25,47 @@ const Home = ({ initialLanguage }) => {
                     console.error('No token found.');
                     return;
                 }
-
+    
                 const decodedToken = jwt.decode(token);
-
+    
                 if (!decodedToken || !decodedToken.userId) {
                     console.error('Invalid token or unable to extract userId.');
                     return;
                 }
-
+    
                 const loggedInAdminId = decodedToken.userId;
-
+    
                 const endusersResponse = await axios.get('http://localhost:3008/users/role/enduser', {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
                 });
-
+    
                 const filteredEndusers = endusersResponse.data.filter(enduser => enduser.createdByAdmin === loggedInAdminId);
                 setEndusers(filteredEndusers);
-
+    
+                // Log the filtered end users
+                console.log('End users created by admin:', filteredEndusers);
+    
                 const devicesResponse = await getDevicesByAdminId(loggedInAdminId);
                 setDevices(devicesResponse);
-
+    
                 const sensorsMap = {};
                 for (const device of devicesResponse) {
                     const sensorsResponse = await fetchSensorsByDevice(device.id);
                     sensorsMap[device.id] = sensorsResponse;
                 }
                 setSensors(sensorsMap);
-
+    
             } catch (error) {
                 setError('Error fetching clients or devices');
                 console.error('Error fetching clients or devices', error);
             }
         };
-
+    
         fetchEndusers();
     }, [initialLanguage]);
+    
 
     return (
         <LayoutH>
