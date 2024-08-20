@@ -38,6 +38,7 @@ export const fetchSensorsByDevice = async (deviceId) => {
   }
 };
 
+
 export const createSensor = async (sensor) => {
   const response = await axios.post(API_URL, sensor);
   return response.data;

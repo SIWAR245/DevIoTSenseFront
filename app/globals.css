@@ -131,6 +131,13 @@
 .pl-8{
   padding-left: 2rem !important;
 }
-.pl-5555{
-  padding-left: 2rem !important;
+
+
+.custom-interval-input {
+  margin-left: 10px;
+  background-color: #24282F;
+  border:  1px solid #77797d;
+  height: 40px;
+  margin-bottom: 5px;
+  border-radius: 10px;
 }
