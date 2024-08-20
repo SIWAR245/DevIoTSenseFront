@@ -8,7 +8,7 @@ import EditSensor from './editSensor';
 import { fetchDevices, updateDeviceById } from '@app/utils/apis/devices';
 import { fetchSensors, deleteSensorById } from '@app/utils/apis/sensors';
 
-const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}) => {
+const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,refreshData}) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);

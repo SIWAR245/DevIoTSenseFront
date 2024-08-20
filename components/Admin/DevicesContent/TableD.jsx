@@ -24,7 +24,6 @@ const TableD = () => {
   const [refresh, setRefresh] = useState(false);
   const [deleteItems, setDeleteItems] = useState([]);
   const [allSelected, setAllSelected] = useState(false);
-  const [error, setError] = useState(null);
   const [filterOption, setFilterOption] = useState('');
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
@@ -175,7 +174,6 @@ const TableD = () => {
       filterData(filteredDevices, searchTerm, filterOption);
     } catch (error) {
       console.error('Error fetching devices:', error);
-      setError('Failed to fetch devices.');
     }
   };
   

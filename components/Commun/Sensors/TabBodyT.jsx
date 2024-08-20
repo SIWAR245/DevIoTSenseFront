@@ -7,11 +7,13 @@ import DeleteConfirmation from '@components/Commun/Popups/Sensors/DeleteConfirma
 import EditType from '../Popups/Sensors/editType';
 import { deleteSensorTypeById } from '@app/utils/apis/sensorTypes';
 
-const TableBodyT = ({ tableData, selectedRows, handleCheckboxChange }) => {
+const TableBodyT = ({ tableData, selectedRows, handleCheckboxChange,refreshData }) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [editSensorTypeData, setEditSensorTypeData] = useState(null);
+  const [refresh, setRefresh] = useState(false);
+
 
   const cancelDelete = () => {
     setShowDeleteConfirmation(false);
@@ -37,10 +39,13 @@ const TableBodyT = ({ tableData, selectedRows, handleCheckboxChange }) => {
   const handleConfirmDelete = async () => {
     try {
       await deleteSensorTypeById(deleteItem);
+      setRefresh(prev => !prev);
       setShowDeleteConfirmation(false);
     } catch (error) {
       console.error(error.message); 
     }
+
+    
   };
 
   const handleExportClick = () => {

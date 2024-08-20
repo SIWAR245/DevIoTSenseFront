@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import io from 'socket.io-client'; // Import Socket.IO client
+import io from 'socket.io-client'; 
 import TableHeaderS from '@components/Commun/Sensors/TabHeaderS'; 
 import TableBodyS from './TabBodyS';
 import deleteW from '@public/assets/Table/deleteW.svg';

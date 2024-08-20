@@ -36,11 +36,11 @@ const TableHeaderU = ({ handleHeaderCheckboxChange, allSelected }) => {
             checked={allSelected}
           />
         </th>
-        <th>{t('SensorType')}</th>
-        <th>{t('MeasuredParameter')}</th>
-        <th>{t('unitName')}</th>
-        <th>{t('Abbreviation')}</th> {/* New column header */}
-        <th className="flex justify-end headerrr">{t('actions')}</th>
+        <th className='center'>{t('SensorType')}</th>
+        <th className='center'>{t('MeasuredParameter')}</th>
+        <th className='center'>{t('unitName')}</th>
+        <th className='center'>{t('Abbreviation')}</th>
+        <th className="center">{t('actions')}</th>
       </tr>
     </thead>
   );

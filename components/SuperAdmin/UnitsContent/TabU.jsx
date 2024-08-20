@@ -18,6 +18,7 @@ const TableU = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [hovered, setHovered] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortOrder, setSortOrder] = useState(''); 
   const rowsPerPage = 11;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -32,13 +33,10 @@ const TableU = () => {
     ws.onmessage = (event) => {
       console.log('Raw WebSocket message:', event.data); 
 
-      // Check if the message is in JSON format
       if (isJson(event.data)) {
         try {
           const message = JSON.parse(event.data);
-          if (message.message === 'Unit created' || message.message === 'Unit updated') {
-            fetchUnitData();
-          } else if (message.message === 'Unit deleted') {
+          if (message.message === 'Unit created' || message.message === 'Unit updated' || message.message === 'Unit deleted') {
             fetchUnitData();
           }
         } catch (error) {
@@ -67,24 +65,38 @@ const TableU = () => {
     try {
       const units = await fetchUnits();
       setTableData(units);
-      filterData(units, searchTerm);
+      filterData(units, searchTerm, sortOrder); 
     } catch (error) {
       console.error('Error fetching units:', error);
     }
   };
 
-  const filterData = (data, searchTerm) => {
+  const filterData = (data, searchTerm, sortOrder) => {
+    let filtered = data;
+
+    // Filter by search term
     if (searchTerm) {
-      const filtered = data.filter(unit =>
-        Object.values(unit).some(value => 
+      filtered = filtered.filter(unit =>
+        Object.values(unit).some(value =>
           String(value).toLowerCase().includes(searchTerm.toLowerCase()) ||
           (typeof value === 'number' && value.toString().includes(searchTerm))
         )
       );
-      setFilteredData(filtered);
-    } else {
-      setFilteredData(data);
     }
+
+    // Apply sorting based on sortOrder
+    if (sortOrder) {
+      filtered.sort((a, b) => {
+        if (sortOrder === 'asc') {
+          return a.unitName.localeCompare(b.unitName);
+        } else if (sortOrder === 'desc') {
+          return b.unitName.localeCompare(a.unitName);
+        }
+        return 0;
+      });
+    }
+
+    setFilteredData(filtered);
   };
 
   const toggleForm = () => {
@@ -128,12 +140,18 @@ const TableU = () => {
 
   const handleSearchChange = (value) => {
     setSearchTerm(value);
-    filterData(tableData, value);
+    filterData(tableData, value, sortOrder); 
+  };
+
+  const handleSortChange = (sortOption) => {
+    const newSortOrder = sortOption === 'From A to Z' ? 'asc' : 'desc';
+    setSortOrder(newSortOrder);
+    filterData(tableData, searchTerm, newSortOrder); 
   };
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
-  const filterOptions = ['Option 1', 'Option 2', 'Option 3'];
+  const filterOptions = ['From A to Z', 'From Z to A'];
 
   const handleDeleteSelected = () => {
     setShowDeleteConfirmation(true);
@@ -180,7 +198,7 @@ const TableU = () => {
             )}
           </div>
           <div className="">
-            <DropdownFilter options={filterOptions} onChange={(option) => console.log('Selected option:', option)} />
+            <DropdownFilter options={filterOptions} onChange={handleSortChange} />
           </div>
         </div>
         <table className="table-auto">

@@ -252,6 +252,7 @@ const TableS = () => {
             handleEdit={handleEdit}
             selectedRows={selectedRows}
             handleCheckboxChange={handleCheckboxChange}
+            refreshData={() => setRefresh(!refresh)} 
           />
         </table>
         <div className="pagination-container">

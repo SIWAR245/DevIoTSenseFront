@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import SidebarA from './sidebarA';
 import Content from '../content';
-import Navbar from '@components/Commun/navbar';
+import Navbar from './navbar';
 import { useTranslation } from 'next-i18next';
 
 const LayoutH= ({ children }) => {

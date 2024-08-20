@@ -72,6 +72,22 @@ const StatBox6 = ({ devices }) => {
     };
   }, []);
 
+  const toggleDropdown = () => {
+    setDropdownOpen(!isDropdownOpen);
+  };
+
+  const handleAdminSelect = (adminId) => {
+    const admin = admins.find(admin => admin._id === adminId);
+    setSelectedAdminId(adminId);
+    setSelectedAdmin(admin);
+    setDropdownOpen(false);
+
+    // Refetch devices and sensor data based on the selected admin ID
+    if (adminId) {
+      getDevicesByAdminId(adminId).then(fetchDevicesAndSensorData);
+    }
+  };
+
   const handleZoomClick = () => {
     router.push('/SuperAdmin/Home/Devices');
   };
