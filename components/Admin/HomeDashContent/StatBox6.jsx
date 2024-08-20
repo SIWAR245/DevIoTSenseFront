@@ -82,14 +82,13 @@ const StatBox6 = ({ devices }) => {
     setSelectedAdmin(admin);
     setDropdownOpen(false);
 
-    // Refetch devices and sensor data based on the selected admin ID
     if (adminId) {
       getDevicesByAdminId(adminId).then(fetchDevicesAndSensorData);
     }
   };
 
   const handleZoomClick = () => {
-    router.push('/SuperAdmin/Home/Devices');
+    router.push('/Admin/Home/Devices');
   };
 
   const allKeys = Array.from(new Set(devicesData.flatMap(data => Object.keys(data).filter(key => key !== 'device'))));
@@ -108,7 +107,7 @@ const StatBox6 = ({ devices }) => {
      
         <div className="chart-container text-center pb-5 pr-5">
           <h2 className="text-white pt-3 fw600 f14 pt-2 pb-2">
-            {t('Admin Device Sensor Composition')}
+            {t('DeviceSensor')}
           </h2>
           <ResponsiveContainer width="100%" height={210}>
             <BarChart data={devicesData}>

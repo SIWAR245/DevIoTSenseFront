@@ -137,7 +137,7 @@ const StatBox10 = ({ devices }) => {
   };
 
   const handleZoomClick = () => {
-    router.push('/SuperAdmin/Home/SensorsReadings?SensorId=66b6bc7f67042ef658e20f83');
+    router.push('/Admin/Home/SensorsReadings?SensorId=66b6bc7f67042ef658e20f83');
   };
 
   return (

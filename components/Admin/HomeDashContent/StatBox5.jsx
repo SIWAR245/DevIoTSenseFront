@@ -57,16 +57,7 @@ const StatBox5 = () => {
         </div>
       </div>
       
-      <div className='pl-3 pt-2'>
-        <h2 className='nunito f20 white'>Devices</h2>
-        <ul className='pl-4 list-disc'>
-          {devices.map((device, index) => (
-            <li key={index} className='nunito f16 white'>
-              {device.deviceName}
-            </li>
-          ))}
-        </ul>
-      </div>
+    
     </div>
   );
 };
