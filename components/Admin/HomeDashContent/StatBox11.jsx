@@ -1,46 +1,80 @@
-import React, { PureComponent } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import React, { useState, useEffect } from 'react';
+import {
+  Tooltip, Legend,
+  RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+  ResponsiveContainer
+} from 'recharts';
+import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
+import { fetchSensorsByDevice } from '@app/utils/apis/sensors';
+import { useTranslation } from 'next-i18next';
 
-// Sample data for IoT sensors
-const data = [
-  { name: 'Temperature Sensors', value: 350 },
-  { name: 'Humidity Sensors', value: 250 },
-  { name: 'Pressure Sensors', value: 200 },
-  { name: 'Motion Sensors', value: 150 },
-];
+const CustomPolarAngleAxisTick = ({ x, y, value }) => (
+  <text x={x} y={y} fill="white" fontSize={10} textAnchor="middle" dy={5}>
+    {value}
+  </text>
+);
 
+const StatBox11 = ({ devices }) => {
+  const { t } = useTranslation('dashboard');
+  const [sensorTypeData, setSensorTypeData] = useState([]);
 
-// Colors for each slice
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+  useEffect(() => {
+    const loadSensorData = async () => {
+      try {
+        // Log the received devices
+        console.log('Received devices:', devices);
 
-export default class SensorPieChart extends PureComponent {
-  static demoUrl = 'https://codesandbox.io/s/pie-chart-with-sensor-data-7ux0o';
+        if (devices.length === 0) {
+          console.log('No devices found.');
+          return;
+        }
 
-  render() {
-    
-    return (
-      <div className='StatBoxContainer5 rounded-lg p-3'>
-        <h1 className='text-white font-bold text-center text-lg mb-1'>Sensor Status Overview</h1>
+        const device = devices[0]; // Get the first device
+        console.log('Selected device:', device);
 
-        <ResponsiveContainer width="100%" height={180}>
-          <PieChart>
-            <Pie
-              data={data}
-              cx="50%"
-              cy="50%"
-              innerRadius={45}
-              outerRadius={70}
-              fill="#8884d8"
-              paddingAngle={5}
-              dataKey="value"
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-    );
-  }
-}
+        const sensors = device.sensors || []; // Extract sensors from the device
+        console.log('Sensors:', sensors);
+
+        const typeCounts = sensors.reduce((acc, sensor) => {
+          if (sensor.ref) {
+            acc[sensor.ref] = (acc[sensor.ref] || 0) + 1;
+          }
+          return acc;
+        }, {});
+        
+        console.log('Sensor type counts:', typeCounts);
+
+        const formattedData = Object.keys(typeCounts).map(type => ({
+          type,
+          count: typeCounts[type]
+        }));
+
+        console.log('Formatted data:', formattedData);
+
+        setSensorTypeData(formattedData);
+      } catch (error) {
+        console.error('Error fetching sensor data:', error);
+      }
+    };
+
+    loadSensorData();
+  }, [devices]);
+
+  return (
+    <div className='StatBoxContainer5 rounded-lg shadow-md pl-4 pr-4'>
+      <h3 className="text-white font-bold text-center text-lg pt-2">{t('Distribution')}</h3>
+      <ResponsiveContainer width="100%" height={200}>
+        <RadarChart data={sensorTypeData}>
+          <PolarGrid />
+          <PolarAngleAxis dataKey="type" tick={<CustomPolarAngleAxisTick />} />
+          <PolarRadiusAxis />
+          <Radar name="Sensors" dataKey="count" stroke="#04D5C7" fill="#5D69F3" fillOpacity={0.6} />
+          <Tooltip />
+          <Legend />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+export default StatBox11;

@@ -15,7 +15,7 @@ import filter from '../../../public/assets/MainDash/filter.svg';
 import square from '../../../public/assets/MainDash/squareB.svg';
 import chevronD from '../../../public/assets/MainDash/chevronD.svg';
 
-const HomeC = () => {          
+const HomeC = (devices) => {          
 
 
 
@@ -43,13 +43,13 @@ const HomeC = () => {
                <StatBox1/>
             </div>
             <div className='mx-1'>
-              <StatBox2/>
+              <StatBox2  devices={devices}/>
             </div>
             <div className='mx-1'>
-              <StatBox3/>
+              <StatBox3  devices={devices}/>
             </div>
             <div className='mx-1'>
-              <StatBox4/>
+              <StatBox4  devices={devices}/>
             </div>
             <div className='mx-1'>
               <StatBox5/>
@@ -71,7 +71,7 @@ const HomeC = () => {
                 <StatBox8/>
             </div>
             <div className='mx-1 '>
-                <StatBox11/>
+                <StatBox11 devices={devices}/>
             </div>
             <div className='mx-1 '>
                 <StatBox9/>

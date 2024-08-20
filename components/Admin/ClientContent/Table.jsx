@@ -52,7 +52,6 @@ const Table = () => {
         }
       });
   
-      // Filter endusers by checking if loggedInAdminId is included in createdByAdmin array
       const filteredEndusers = response.data.filter(enduser => 
         Array.isArray(enduser.createdByAdmin) && enduser.createdByAdmin.includes(loggedInAdminId)
       );
