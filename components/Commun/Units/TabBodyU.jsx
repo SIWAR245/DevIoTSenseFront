@@ -56,12 +56,12 @@ const TableBodyU = ({ tableData, selectedRows, handleCheckboxChange, handleDelet
                 onChange={() => handleCheckboxChange(row._id)}
               />
             </td>
-            <td><div className="box-cell f12">{row.SensorType}</div></td>
-            <td><div className="box-cell f12">{row.MeasuredParameter}</div></td>
-            <td><div className="box-cell f12">{row.unitName}</div></td>
-            <td><div className="box-cell f12">{row.Abbreviation}</div></td> 
-            <td className='text-center pl23'>
-              <div className="flex justify-end">
+            <td className='center'><div className="box-cell f12">{row.SensorType}</div></td>
+            <td className='center'><div className="box-cell f12">{row.MeasuredParameter}</div></td>
+            <td className='center'><div className="box-cell f12">{row.unitName}</div></td>
+            <td className='center'><div className="box-cell f12">{row.Abbreviation}</div></td> 
+            <td className='center'>
+              <div className='center'>
                 <button onClick={() => handleEditClick(row._id)}>
                   <Image src={edit} alt='edit' width={20} height={20} />
                 </button>

@@ -54,11 +54,9 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
       const device = devices.find(device => device._id === deviceID);
       if (!device) throw new Error(`Device with ID ${deviceID} not found`);
 
-      // Remove the sensor from the device's sensors array
       const updatedSensors = device.sensors.filter(sensor => sensor.id !== sensorID);
       await updateDeviceById(deviceID, { sensors: updatedSensors });
 
-      // Delete the sensor from the database
       await deleteSensorById(deleteItem);
 
       setRefresh(prev => !prev);

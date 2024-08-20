@@ -20,7 +20,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
   const [editDeviceData, setEditDeviceData] = useState(null);
   const [exportItem, setExportItem] = useState(null); 
   const [deviceSensors, setDeviceSensors] = useState([]);
-  const [clientsData, setClientsData] = useState({});
+  const [clientsData, setClientsData] = useState({}); 
   const [adminsData, setAdminsData] = useState({});
   const [toggleStatus, setToggleStatus] = useState({}); 
 

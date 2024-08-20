@@ -37,12 +37,21 @@ const NotificationPopup = ({ onClose }) => {
     }, []);
 
     const filteredNotifications = filter === 'All'
-        ? notifications.filter(notification => !approvedNotifications.has(notification._id))
-        : notifications.filter(notification => notification.type === filter && !approvedNotifications.has(notification._id));
+        ? notifications.filter(notification => 
+            !approvedNotifications.has(notification._id) &&
+            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+        )
+        : notifications.filter(notification => 
+            notification.type === filter &&
+            !approvedNotifications.has(notification._id) &&
+            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+        );
 
     const sortedNotifications = filteredNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-    const totalNotificationCount = notifications.length;
+    const totalNotificationCount = notifications.filter(notification => 
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+    ).length;
 
     const markAllAsRead = async () => {
         console.log("Marking all notifications as read");
@@ -56,6 +65,7 @@ const NotificationPopup = ({ onClose }) => {
             console.error('Failed to mark all notifications as read:', error);
         }
     };
+
 
     const handleFilterChange = (newFilter) => {
         setFilter(newFilter);

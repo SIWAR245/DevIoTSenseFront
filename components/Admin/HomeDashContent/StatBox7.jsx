@@ -1,77 +1,148 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import image1 from '../../../public/assets/Table/cl4.jpg';
-import image2 from '../../../public/assets/Table/cl5.jpg';
-import image3 from '../../../public/assets/Table/cl2.jpg';
+import axios from 'axios';
+import { useTranslation } from 'next-i18next';
+import { useRouter } from 'next/router';
+import { getAllComplaints } from '@app/utils/apis/complaints';
+import { getDeviceById } from '@app/utils/apis/devices';
 
 const StatBox7 = () => {
+    const { t } = useTranslation('dashboard');
+    const router = useRouter();
+    const [recentComplaints, setRecentComplaints] = useState([]);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const fetchRecentComplaints = async () => {
+            try {
+                const currentUserId = localStorage.getItem('userId'); 
+                const allComplaints = await getAllComplaints();
+
+                const filteredComplaints = await Promise.all(allComplaints.map(async (complaint) => {
+                    try {
+                        const device = await getDeviceById(complaint.deviceId);
+                        if (device && device.adminID === currentUserId) {
+                            return complaint; 
+                        }
+                    } catch (deviceError) {
+                        console.error('Error fetching device:', deviceError);
+                    }
+                    return null; 
+                }));
+                
+                const validComplaints = filteredComplaints.filter(complaint => complaint !== null);
+
+                const sortedComplaints = validComplaints.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                const recentComplaints = sortedComplaints.slice(0, 3);
+
+                const enrichedComplaints = await Promise.all(recentComplaints.map(async (complaint) => {
+                    try {
+                        const user = await fetchEnduserById(complaint.userId);
+                        const device = await getDeviceById(complaint.deviceId);
+
+                        return {
+                            ...complaint,
+                            userEmail: user?.email || 'N/A',
+                            userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
+                            deviceName: device?.deviceName || 'Unknown Device',
+                        };
+                    } catch (enrichmentError) {
+                        console.error('Error enriching complaint:', enrichmentError);
+                        return {
+                            ...complaint,
+                            userEmail: 'N/A',
+                            userImage: 'public/assets/Navbar/pic.jpg',
+                            deviceName: 'Unknown Device',
+                        };
+                    }
+                }));
+
+                setRecentComplaints(enrichedComplaints);
+            } catch (error) {
+                console.error('Error fetching recent complaints:', error);
+                setError('Failed to load complaints.');
+            }
+        };
+
+        fetchRecentComplaints();
+    }, []);
+
+    const fetchEnduserById = async (userId) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios.get('http://localhost:3008/users/role/enduser', {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const endUsers = response.data;
+            return endUsers.find(user => user._id === userId);
+        } catch (error) {
+            console.error('Error fetching end user:', error);
+            return null;
+        }
+    };
+
+    const getValidImageSrc = (src) => {
+        if (!src) return '/assets/Navbar/pic.jpg'; 
+        return src.startsWith('http') || src.startsWith('/') ? src : `http://localhost:3008/uploads/${src}`;
+    };
+
+    const handleViewClick = () => {
+        router.push('/Admin/complaints');
+    };
+
     return (
         <div className='StatBoxContainer4 p-4 bg-gray-900 rounded-lg shadow-md'>
             <div className='flex justify-between items-center mb-3'>
-                <h1 className='text-white font-semibold text-sm'>Last Complaints</h1>
-                <p className='text-[#5D69F3] text-xs cursor-pointer hover:underline'>View All</p>
+                <h1 className='text-white font-semibold text-sm'>{t('Last Complaints')}</h1>
+                <p 
+                    className='text-[#5D69F3] text-xs cursor-pointer hover:underline'
+                    onClick={handleViewClick}
+                >
+                    {t('View')}
+                </p>
             </div>
-            <div className='space-y-2'>
-                <div className='flex items-center'>
-                    <div className='profile-container'>
-                        <Image 
-                            src={image1} 
-                            alt="Complaint Image" 
-                            id="profile-pic" 
-                            className='rounded-full high-quality-image'
-                        />
-                    </div>
-                    <div className='ml-2 text-xs'>
-                        <p className='text-white font-medium'>John Doe, <span className='text-gray-400'>JohnDoeMsres@gmail.com</span></p>
-                        <p className='text-gray-500 text-[10px]'>
-                            Date: <span className='text-[#5D69F3] font-semibold'>2024-07-23</span> | 
-                            Device: <span className='text-[#CE2D4F] font-semibold'>Temp Sensor</span> | 
-                            Status: <span className='text-[#04D5C7] font-semibold'>Pending</span>
-                        </p>
-                        <p className='text-gray-300 mt-1 text-[10px]'>Issue: Inaccurate data.</p>
-                    </div>
+            {error ? (
+                <p className='text-red-500'>{error}</p>
+            ) : (
+                <div className='space-y-2'>
+                    {recentComplaints.length === 0 ? (
+                        <p className='text-gray-400'>No recent complaints to show.</p>
+                    ) : (
+                        recentComplaints.map((complaint, index) => (
+                            <div key={complaint._id}>
+                                <div className='flex items-center'>
+                                    <div className='profile-container'>
+                                        <Image 
+                                            src={getValidImageSrc(complaint.userImage)} 
+                                            alt="User Image" 
+                                            className='rounded-full high-quality-image'
+                                            width={40}
+                                            height={40}
+                                        />
+                                    </div>
+                                    <div className='ml-2 text-xs'>
+                                        <p className='text-white font-medium'>
+                                            {complaint.userName || 'Unknown User'}, <span className='text-gray-400'>{complaint.userEmail}</span>
+                                        </p>
+                                        <p className='text-gray-500 text-[10px]'>
+                                            Date: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
+                                            Device: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
+                                            Status: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                        </p>
+                                        <p className='text-gray-300 mt-1 text-[10px]'>Issue: {complaint.subject}</p>
+                                    </div>
+                                </div>
+                                {index < recentComplaints.length - 1 && (
+                                    <hr className='border-gray-700 my-2'/>
+                                )}
+                            </div>
+                        ))
+                    )}
                 </div>
-                <hr className='border-t border-gray-700'/>
-                <div className='flex items-center'>
-                    <div className='profile-container'>
-                        <Image 
-                            src={image2} 
-                            alt="Complaint Image" 
-                            id="profile-pic" 
-                            className='rounded-full high-quality-image'
-                        />
-                    </div>
-                    <div className='ml-2 text-xs'>
-                        <p className='text-white font-medium'>Jane Smith, <span className='text-gray-400'>JaneSmithIoT@gmail.com</span></p>
-                        <p className='text-gray-500 text-[10px]'>
-                            Date: <span className='text-[#5D69F3] font-semibold'>2024-07-22</span> | 
-                            Device: <span className='text-[#CE2D4F] font-semibold'>Motion Sensor</span> | 
-                            Status: <span className='text-[#04D5C7] font-semibold'>Resolved</span>
-                        </p>
-                        <p className='text-gray-300 mt-1 text-[10px]'>Issue: Connectivity Issue.</p>
-                    </div>
-                </div>
-                <hr className='border-t border-gray-700'/>
-                <div className='flex items-center'>
-                    <div className='profile-container'>
-                        <Image 
-                            src={image3} 
-                            alt="Complaint Image" 
-                            id="profile-pic" 
-                            className='rounded-full high-quality-image'
-                        />
-                    </div>
-                    <div className='ml-2 text-xs'>
-                        <p className='text-white font-medium'>Alice Johnson, <span className='text-gray-400'>AliceJohnsonIoT@gmail.com</span></p>
-                        <p className='text-gray-500 text-[10px]'>
-                            Date: <span className='text-[#5D69F3] font-semibold'>2024-07-21</span> | 
-                            Device: <span className='text-[#CE2D4F] font-semibold'>Humidity Sensor</span> | 
-                            Status: <span className='text-[#04D5C7] font-semibold'>In Progress</span>
-                        </p>
-                        <p className='text-gray-300 mt-1 text-[10px]'>Issue: Sensor malfunction.</p>
-                    </div>
-                </div>
-            </div>
+            )}
         </div>
     );
 };

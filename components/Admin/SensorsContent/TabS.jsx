@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import io from 'socket.io-client'; // Import Socket.IO client
+import io from 'socket.io-client'; 
 import TableHeaderS from '@components/Commun/Sensors/TabHeaderS'; 
 import TableBodyS from './TabBodyS';
 import deleteW from '@public/assets/Table/deleteW.svg';
@@ -41,7 +41,7 @@ const TableS = () => {
     const fetchAndSetup = async () => {
       await fetchSensorData();
 
-      const socket = io('http://localhost:3001'); // Connect to Socket.IO server
+      const socket = io('http://localhost:3001'); 
 
       socket.on('connect', () => {
         console.log('Connected to Socket.IO server');
@@ -63,7 +63,7 @@ const TableS = () => {
       });
 
       return () => {
-        socket.disconnect(); // Disconnect on component unmount
+        socket.disconnect(); 
       };
     };
 

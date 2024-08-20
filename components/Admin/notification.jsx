@@ -37,12 +37,21 @@ const NotificationPopup = ({ onClose }) => {
     }, []);
 
     const filteredNotifications = filter === 'All'
-        ? notifications.filter(notification => !approvedNotifications.has(notification._id))
-        : notifications.filter(notification => notification.type === filter && !approvedNotifications.has(notification._id));
+        ? notifications.filter(notification => 
+            !approvedNotifications.has(notification._id) &&
+            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+        )
+        : notifications.filter(notification => 
+            notification.type === filter &&
+            !approvedNotifications.has(notification._id) &&
+            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+        );
 
     const sortedNotifications = filteredNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-    const totalNotificationCount = notifications.length;
+    const totalNotificationCount = notifications.filter(notification => 
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+    ).length;
 
     const markAllAsRead = async () => {
         console.log("Marking all notifications as read");
@@ -93,11 +102,11 @@ const NotificationPopup = ({ onClose }) => {
                 </button>
             </div>
             <div className="notification-filters">
-                {['All', 'Devices', 'Sensors', 'Clients','Complaints'].map(type => (
+                {['All', 'Devices', 'Sensors', 'Clients', 'Complaints'].map(type => (
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
                         {type === 'All' ? 'All' : type}
                         {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
-                        {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
+                        {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type && !(notification.actionRequired && (notification.status === 'approved' || notification.status === 'rejected'))).length}</span>}
                     </button>
                 ))}
             </div>

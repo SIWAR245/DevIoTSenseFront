@@ -46,7 +46,9 @@ const TableT = () => {
 
     socket.on('sensorTypeUpdate', (data) => {
       console.log('Received Socket.IO message:', data);
-      fetchSensorTypeData();
+      if (['Sensor Type created', 'Sensor Type deleted', 'Sensor Type updated'].includes(data.message)) {
+        fetchSensorTypeData(); 
+      }
     });
 
     socket.on('disconnect', () => {
@@ -54,8 +56,8 @@ const TableT = () => {
     });
 
     return () => {
-      socket.off('sensorTypeUpdate');
-      socket.disconnect();
+      socket.off('sensorTypeUpdate'); 
+      socket.disconnect(); 
     };
   }, [refresh]);
 
@@ -82,9 +84,9 @@ const TableT = () => {
     }
 
     if (filterOption === 'Yes') {
-      filtered = filtered.filter(sensor => sensor.pulse === 'No');
-    } else if (filterOption === 'No') {
       filtered = filtered.filter(sensor => sensor.pulse === 'Yes');
+    } else if (filterOption === 'No') {
+      filtered = filtered.filter(sensor => sensor.pulse === 'No');
     }
 
     setFilteredData(filtered);

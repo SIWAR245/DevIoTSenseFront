@@ -91,7 +91,7 @@ const StatBox8 = ({ admins }) => {
     setSelectedAdmin(admin);
     setDropdownOpen(false);
 
-    // Refetch devices and sensor data based on the selected admin ID
+
     if (adminId) {
       getDevicesByAdminId(adminId).then(fetchDevicesAndSensorData);
     }

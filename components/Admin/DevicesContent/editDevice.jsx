@@ -182,8 +182,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         setShowErrorAlert(true);
     }
   };
-
-  
+ 
   const sendDeviceNotification = async (changesMessage) => {
     try {
       const notificationType = 'Devices';
@@ -230,7 +229,6 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     return changes.length > 0 ? `In ${deviceDetails}\n${changes.join('\n')}` : `No client changes detected`;
   };
 
-
   if (!isOpen) {
     return null;
   }
@@ -244,18 +242,17 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       </button>
       <form onSubmit={handleSubmit} noValidate>
       <div className="form-group">
+      <div className='flex'>
           <input
             type="text"
             id="deviceName"
             name="deviceName"
-            className="input-field"
+            className="input-field mr-2"
             placeholder="Device Name"
             value={deviceData.deviceName}
             onChange={handleChange}
             readOnly
           />
-        </div>
-        <div className="form-group">
           <input
             type="text"
             id="macAddress"
@@ -265,6 +262,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.macAddress}
             readOnly
           />
+          </div>
         </div>
         <div className="form-group">
         <div className='flex'>

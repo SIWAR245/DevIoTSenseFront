@@ -4,18 +4,32 @@ import { useRouter } from 'next/router';
 import axios from 'axios';
 import io from 'socket.io-client';
 import Notification from '/public/assets/Navbar/bell.svg';
-import Pic from '/public/assets/Navbar/picture.jpg';
-import NotificationPopup from './notification'; 
+import NotificationPopup from '@components/Admin/notification';
 import Badge from '@components/Commun/badge';
+import DefaultProfilePic from '/public/assets/Navbar/pic.jpg'; // Default image
+
+const SERVER_URL = 'http://localhost:3008'; // URL where your server is running
 
 const Navbar = () => {
   const [language, setLanguage] = useState('en');
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [profileImage, setProfileImage] = useState(null);
+  const [imageError, setImageError] = useState(false);
   const router = useRouter();
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
+    const storedLanguage = localStorage.getItem('language');
+    if (storedLanguage) {
+      setLanguage(storedLanguage);
+    }
+
+    const profileImageUrl = localStorage.getItem('profileImage');
+    if (profileImageUrl) {
+      setProfileImage(profileImageUrl);
+    }
+
     const newSocket = io('http://localhost:3010', {
       transports: ['websocket'],
       cors: {
@@ -106,6 +120,23 @@ const Navbar = () => {
     }
   };
 
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  const getImageSrc = () => {
+    if (imageError) {
+      return DefaultProfilePic; // Return default image on error
+    }
+
+    if (profileImage) {
+      // If profileImage is a relative path, prepend the server URL
+      return profileImage.startsWith('data:image/') ? profileImage : `${SERVER_URL}/uploads/${profileImage}`;
+    }
+
+    return DefaultProfilePic; // Return default image if profileImage is null
+  };
+
   return (
     <nav className="navbar fixed flex justify-between items-center bg p-4 z-10 w-full">
       <div className="flex items-center ml-auto">
@@ -132,7 +163,15 @@ const Navbar = () => {
 
         <div className="profile-container mt-2 mr-2 flex items-center justify-center">
           <button className="flex items-center justify-center text-white p-0 m-0">
-            <Image src={Pic} alt="pic" id="profile-pic" className="m-0" />
+            <Image
+              src={getImageSrc()}
+              alt="profile pic"
+              id="profile-pic"
+              className="m-0 rounded-full"
+              width={30}
+              height={30}
+              onError={handleImageError}
+            />
           </button>
         </div>
       </div>
