@@ -2,8 +2,8 @@
 //pages/SuperAdmin/SensorsReadings.jsx
 import { getTranslations } from '@app/utils/getTranslations';
 import { useEffect, useState } from 'react';
-import LayoutH from '@components/SuperAdmin/layoutH';
-import Sensor from '@components/SuperAdmin/HomeDashContent/SensorReadings';
+import LayoutH from '@components/Client/layoutH';
+import Sensor from '@components/Client/HomeDashContent/SensorReadings';
 
 
 const SensorsReadings = (initialLanguage) => {
