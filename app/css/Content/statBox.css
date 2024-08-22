@@ -25,6 +25,14 @@
     border-radius: 10px;
     
 }
+
+.StatBoxContainerClient10{
+    width: 831px;
+    height: 260px;
+    background-color: #24282F !important;
+    border-radius: 10px;
+
+}
 .StatBoxContainer4 {
     position: relative;
   }

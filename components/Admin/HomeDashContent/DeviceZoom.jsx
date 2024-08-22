@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
-import dayjs from 'dayjs';
+import jwt from 'jsonwebtoken';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import adminG from '@public/assets/Sidebar/adminG.svg';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
+import { getDevicesByAdminId } from '@app/utils/apis/devices';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 
 const colorPalette = [
@@ -20,50 +20,15 @@ const colorPalette = [
   "#66BB6A", // Soft Green
 ];
 
-const Device = ({ admins }) => {
+const Device = () => {
   const router = useRouter();
-  const [filter, setFilter] = useState('Journalier');
   const [selectedDevice, setSelectedDevice] = useState('');
   const [devices, setDevices] = useState([]);
   const [devicesData, setDevicesData] = useState([]);
-  const [selectedAdminId, setSelectedAdminId] = useState(null);
-  const [selectedAdmin, setSelectedAdmin] = useState(null);
+  const [adminInfo, setAdminInfo] = useState({ firstName: '', lastName: '', email: '' });
 
   const handleReturnClick = () => {
     router.push('/Admin/Home/home');
-  };
-
-  const handleFilterChange = (newFilter) => {
-    setFilter(newFilter);
-    const now = dayjs();
-    let filteredData = [];
-
-    switch (newFilter) {
-      case 'Journalier':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'day')
-        );
-        break;
-      case 'Hebdomadaire':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'week')
-        );
-        break;
-      case 'Mensuelle':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'month')
-        );
-        break;
-      case 'Annuelle':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'year')
-        );
-        break;
-      default:
-        filteredData = devicesData;
-    }
-
-    setDevicesData(filteredData);
   };
 
   const fetchDevicesAndSensorData = async (devices) => {
@@ -82,57 +47,55 @@ const Device = ({ admins }) => {
 
       const formattedDevicesData = await Promise.all(sensorDataPromises);
       setDevicesData(formattedDevicesData);
+      console.log("Fetched sensor data for devices:", formattedDevicesData);
     } catch (error) {
       console.error('Error fetching devices or sensor data:', error);
     }
   };
 
-  const fetchAllDevices = async () => {
-    try {
-      const devices = await fetchDevices();
-      await fetchDevicesAndSensorData(devices);
-      setDevices(devices);
-    } catch (error) {
-      console.error('Error fetching all devices:', error);
-    }
-  };
-
   useEffect(() => {
-    if (selectedAdminId) {
-      const fetchDevicesByAdmin = async () => {
-        try {
-          const devices = await getDevicesByAdminId(selectedAdminId);
-          await fetchDevicesAndSensorData(devices);
-          setDevices(devices);
-          const admin = admins.find(admin => admin._id === selectedAdminId);
-          setSelectedAdmin(admin);
-        } catch (error) {
-          console.error('Error fetching devices for admin:', error);
-        }
-      };
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        const decodedToken = jwt.decode(token);
+        console.log("Decoded token:", decodedToken);
 
-      fetchDevicesByAdmin();
+        if (decodedToken) {
+          const { userId, firstName, lastName, email } = decodedToken;
+          setAdminInfo({ firstName, lastName, email });
+
+          const fetchDevicesByAdmin = async () => {
+            try {
+              const devices = await getDevicesByAdminId(userId);
+              console.log("Fetched devices:", devices);
+              await fetchDevicesAndSensorData(devices);
+              setDevices(devices);
+            } catch (error) {
+              console.error('Error fetching devices for admin:', error);
+            }
+          };
+
+          fetchDevicesByAdmin();
+        } else {
+          console.error('No admin details found in the token');
+        }
+      } catch (error) {
+        console.error('Invalid token:', error);
+      }
     } else {
-      fetchAllDevices();
-      setSelectedAdmin(null);
+      console.error('No token found in localStorage');
     }
-  }, [selectedAdminId, admins]);
+  }, []);
 
   useEffect(() => {
     if (selectedDevice) {
       const selectedDeviceData = devices.find(dev => dev._id === selectedDevice);
+      console.log("Selected device data:", selectedDeviceData);
       if (selectedDeviceData) {
         fetchDevicesAndSensorData([selectedDeviceData]);
       }
-    } else {
-      fetchAllDevices();
     }
   }, [selectedDevice]);
-
-  const handleAdminSelect = (adminId) => {
-    setSelectedAdminId(adminId);
-    setSelectedDevice(''); 
-  };
 
   return (
     <>
@@ -145,18 +108,12 @@ const Device = ({ admins }) => {
       <div className='flex justify-between items-start'>
         <div className="flex space-x-4 items-center">
           <div className="relative">
-            <select
-              value={selectedAdminId || ''}
-              onChange={(e) => handleAdminSelect(e.target.value)}
-              className="inputSensorReadings pl-8"
-            >
-              <option value="" disabled hidden>Select an Admin</option>
-              {admins.map((admin) => (
-                <option key={admin._id} value={admin._id}>
-                  {admin.firstName} {admin.lastName} : {admin.email}
-                </option>
-              ))}
-            </select>
+            <input
+              type="text"
+              value={`${adminInfo.email}`}
+              readOnly
+              className="inputSensorReadings read-only pl-8"
+            />
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
               <Image src={adminG} width={20} height={20} alt='admin' />
             </div>
@@ -178,20 +135,6 @@ const Device = ({ admins }) => {
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
               <Image src={deviceG} width={20} height={20} alt='device' />
             </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end ml-4">
-          <div className="notification-filters">
-            {['Journalier', 'Hebdomadaire', 'Mensuelle', 'Annuelle'].map(type => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                className={`filter-button ${filter === type ? 'active' : ''}`}
-              >
-                {type}
-              </button>
-            ))}
           </div>
         </div>
       </div>

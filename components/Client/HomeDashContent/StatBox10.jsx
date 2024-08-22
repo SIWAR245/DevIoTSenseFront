@@ -34,6 +34,11 @@ const roundValues = (data, decimalPlaces) => {
 };
 
 const StatBox10 = ({ devices }) => {
+  // Extract the devices array from the devices object
+  const devicesArray = devices?.devices || [];
+  
+  console.log('Devices prop:', devicesArray); // Log the devices prop
+
   const { t } = useTranslation('dashboard');
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -141,7 +146,7 @@ const StatBox10 = ({ devices }) => {
   };
 
   return (
-    <div className='StatBoxContainer4 relative rounded-lg pl-5'>
+    <div className='StatBoxContainerClient10 relative rounded-lg pl-5'>
       <div className='relative'>
         <div className='dotsImageContainer' onClick={toggleDropdown}>
           <Image src={dots} width={20} height={20} alt='dots' />
@@ -156,7 +161,7 @@ const StatBox10 = ({ devices }) => {
                     className='p-2 hover:bg-gray-700 cursor-pointer text-sm'
                     onClick={() => handleDeviceSelect('')}
                   >
-                    {devices.find(device => device._id === selectedDevice)?.deviceName}
+                    {devicesArray.find(device => device._id === selectedDevice)?.deviceName}
                   </li>
                   {sensors.map((sensor) => (
                     <li
@@ -176,7 +181,7 @@ const StatBox10 = ({ devices }) => {
                   >
                     {t('AllDevices')}
                   </li>
-                  {devices.map((device) => (
+                  {devicesArray.map((device) => (
                     <li
                       key={device._id}
                       className='p-2 hover:bg-gray-700 cursor-pointer text-sm'
@@ -203,24 +208,24 @@ const StatBox10 = ({ devices }) => {
 
       <div className="chart-container" style={{ textAlign: 'center' }}>
         <h2 className="text-white font-bold text-center f14 pt-3 pb-3">
-        {selectedDevice === ''
-          ? t('selectDevice')
-          : selectedSensor
-          ? t('sensorDataFor', { sensorType })
-          : t('selectSensor')}
-      </h2>
+          {selectedDevice === ''
+            ? t('selectDevice')
+            : selectedSensor
+            ? t('sensorDataFor', { sensorType })
+            : t('selectSensor')}
+        </h2>
 
         <LineChart
-          width={370}
+          width={770}
           height={240}
-          data={last20Readings}  // Use the last 20 readings here
+          data={last20Readings}  
           margin={{ top: 10, bottom: 37 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
           <XAxis 
             dataKey="timestamp" 
             tick={{ fill: '#ffffff', fontSize: 8 }} 
-            tickFormatter={(tick) => dayjs(tick).format('HH:mm')} 
+            tickFormatter={(tick) => dayjs(tick).format('HH:mm a')} 
           />
           <YAxis 
             domain={[rangeMin, rangeMax]} 

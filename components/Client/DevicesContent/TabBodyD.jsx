@@ -6,13 +6,15 @@ import DeleteConfirmation from '@components/Commun/Popups/Devices/DeleteConfirma
 import SensorsPopup from '@components/Commun/Popups/Devices/SensorsPopup';
 import { getDeviceById, deleteDeviceById } from '@app/utils/apis/devices';
 import { fetchSensors } from '@app/utils/apis/sensors';
-
+import ExportConfirmation from '@components/Commun/Popups/Devices/ExportModel';
 const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData, token }) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [isSensorsPopupVisible, setIsSensorsPopupVisible] = useState(false);
   const [deviceSensors, setDeviceSensors] = useState([]);
+  const [showExportConfirmation, setShowExportConfirmation] = useState(false); 
+  const [exportItem, setExportItem] = useState(null); 
 
   const handleDeleteClick = (deviceId) => {
     setShowDeleteConfirmation(true);
@@ -48,10 +50,17 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
     setDeviceSensors([]);
   };
 
+ 
+  const handleExportClick = (deviceId) => {
+    setExportItem(deviceId);
+    setShowExportConfirmation(true); 
+  };
+
   const handleButtonClick = async (deviceId) => {
     try {
       const device = await getDeviceById(deviceId);
       setDeviceSensors(device.sensors || []);
+      setEditDeviceData(device);
       setIsSensorsPopupVisible(true);
     } catch (error) {
       console.error('Failed to fetch device sensors:', error);
@@ -91,7 +100,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
             </td>
             <td className="text-center">
               <div className="flex justify-center ">
-                <button onClick={() => handleDeleteClick(row._id)}>
+              <button onClick={() => handleExportClick(row._id)}> 
                   <Image src={exportIcon} alt='export' width={20} height={20} />
                 </button>
                 <button onClick={() => handleDeleteClick(row._id)}>
@@ -113,6 +122,14 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
         <SensorsPopup
           closePopup={closePopup}
           sensors={deviceSensors}
+        />
+      )}
+       {showExportConfirmation && exportItem && (
+        <ExportConfirmation
+          item={{ deviceName: tableData.find(d => d._id === exportItem)?.deviceName }} 
+          deviceId={exportItem}
+          isOpen={showExportConfirmation}
+          onClose={() => setShowExportConfirmation(false)} 
         />
       )}
     </>

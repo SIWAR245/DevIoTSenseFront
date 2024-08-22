@@ -228,17 +228,13 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
     return buf;
   };
 
-  const handleExport = (sensor) => {
-    console.log('Handling export for sensor:', sensor);
-
-    // Extract data for each selected sensor within the specified date range and frequency
-    const extractedData = sensor.selectedSensors.flatMap(sensorRef =>
-        extractSensorData(sensorRef, sensor.startDate, sensor.endDate, sensor.frequency, sensor.customFrequency)
-    );
-
+  const handleExport = () => {
+    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
+    const extractedData = extractSensorData(startDate, endDate, frequency, customFrequency);
+  
     console.log('Extracted Data:', extractedData);
-
-    switch (sensor.format) {
+  
+    switch (exportFormat) {
       case 'csv':
         exportToCSV(extractedData);
         break;
@@ -249,9 +245,12 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
         exportToPDF(extractedData);
         break;
       default:
-        console.error('Unsupported format');
+        console.error('Unknown export format:', exportFormat);
     }
+    
+    handleCancel(); // Close the popup after export
   };
+  
 
   const handleSave = () => {
     console.log('Saving sensors:', sensorData);
