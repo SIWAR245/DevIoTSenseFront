@@ -9,7 +9,7 @@ import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
-const ExportAll = ({ closePopup, sensors, deviceId }) => {
+const ExportAll = ({ closePopup, deviceId }) => {
   const [sensorData, setSensorData] = useState([
     { 
       export: false, 
@@ -18,7 +18,6 @@ const ExportAll = ({ closePopup, sensors, deviceId }) => {
       frequency: '',
       customFrequency: '',
       format: 'csv',
-      selectedSensors: []
     },
   ]);
 
@@ -81,7 +80,6 @@ const ExportAll = ({ closePopup, sensors, deviceId }) => {
       const { payload } = topic;
       const timestamp = new Date(payload.timestamp).getTime();
 
-      // Filter by date range
       if ((start && timestamp < start) || (end && timestamp > end)) {
         return [];
       }
@@ -99,7 +97,6 @@ const ExportAll = ({ closePopup, sensors, deviceId }) => {
       return [];
     });
 
-    // Apply frequency filtering
     let intervalMs;
     switch (frequency) {
       case 'seconds':
