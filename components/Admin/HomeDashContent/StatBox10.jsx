@@ -213,14 +213,14 @@ const StatBox10 = ({ devices }) => {
         <LineChart
           width={370}
           height={240}
-          data={last20Readings}  // Use the last 20 readings here
+          data={last20Readings}  
           margin={{ top: 10, bottom: 37 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
           <XAxis 
             dataKey="timestamp" 
             tick={{ fill: '#ffffff', fontSize: 8 }} 
-            tickFormatter={(tick) => dayjs(tick).format('HH:mm')} 
+            tickFormatter={(tick) => dayjs(tick).format('HH:mm a')} 
           />
           <YAxis 
             domain={[rangeMin, rangeMax]} 

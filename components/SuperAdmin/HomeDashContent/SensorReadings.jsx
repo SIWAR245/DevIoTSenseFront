@@ -175,7 +175,7 @@ const Sensor = () => {
   };
 
   const formatXAxisTick = (timestamp) => {
-    return dayjs(timestamp).local().format('h:mm '); 
+    return dayjs(timestamp).local().format('h:mm a '); 
   };
 
   const handleFilterChange = (filterType) => {

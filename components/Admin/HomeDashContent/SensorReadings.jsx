@@ -18,14 +18,14 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import io from 'socket.io-client';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css'; 
-import { fetchDevices } from '../../../app/utils/apis/devices';
+import { getDevicesByAdminId } from '../../../app/utils/apis/devices';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
+import jwt from 'jsonwebtoken';
 
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
@@ -62,13 +62,24 @@ const Sensor = () => {
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
   const [thresholdMax, setThresholdMax] = useState(50); 
-  const [filter, setFilter] = useState('Journalier'); // Default filter
+  const [filter, setFilter] = useState('Journalier'); 
 
   useEffect(() => {
     const getDevices = async () => {
       try {
-        const devicesData = await fetchDevices();
-        setDevices(devicesData);
+        const token = localStorage.getItem('token');
+        if (token) {
+          const decodedToken = jwt.decode(token);
+          const adminId = decodedToken?.userId;
+          if (adminId) {
+            const devicesData = await getDevicesByAdminId(adminId);
+            setDevices(devicesData);
+          } else {
+            console.error('No adminId found in the token');
+          }
+        } else {
+          console.error('No token found in localStorage');
+        }
       } catch (error) {
         console.error('Error fetching devices:', error);
       }
@@ -238,29 +249,6 @@ const Sensor = () => {
             ))}
           </div>
         </div>
-        {/* <div className="flex space-x-4 items-center">
-          <DatePicker
-            selected={startDate}
-            onChange={(date) => setStartDate(date)}
-            selectsStart
-            startDate={startDate}
-            endDate={endDate}
-            placeholderText="Select Start Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }}
-          />
-          <DatePicker
-            selected={endDate}
-            onChange={(date) => setEndDate(date)}
-            selectsEnd
-            startDate={startDate}
-            endDate={endDate}
-            minDate={startDate}
-            placeholderText="Select End Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }} 
-          />
-        </div> */}
       </div>
       <div className="SensorReadingsContainer relative">
         <div style={{ textAlign: 'center' }}>
