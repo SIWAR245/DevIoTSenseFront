@@ -430,11 +430,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         const newAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
         if (oldAdmin) {
-          await sendAdminNotification(oldAdmin._id, 'Device Assignment Changed', `You have been removed from "${deviceData.deviceName}".`);
+          await sendAdminNotification(oldAdmin._id, 'Devices', `You have been removed from "${deviceData.deviceName}".`);
         }
 
         if (newAdmin) {
-          await sendAdminNotification(newAdmin._id, 'Device Assigned to You', `You have been assigned to the "${deviceData.deviceName}".`);
+          await sendAdminNotification(newAdmin._id, 'Devices', `You have been assigned to the "${deviceData.deviceName}".`);
         }
       }
 
@@ -456,7 +456,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const token = localStorage.getItem('token');
       const timestamp = new Date().toISOString();
   
-      await sendNotification('admin', adminId, message, 'Device Assignement Changed', timestamp, title, false);
+      await sendNotification('admin', adminId, message, 'Devices', timestamp, title, false);
       console.log(`Notification sent to admin ${adminId}`);
     } catch (error) {
       console.error('Error sending admin notification:', error);
