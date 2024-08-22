@@ -47,7 +47,7 @@ const StatBox10 = () => {
   const [thresholdMin, setThresholdMin] = useState(6);
   const [thresholdMax, setThresholdMax] = useState(9);
   const [sensorTopic, setSensorTopic] = useState(null);
-  const [last20Readings, setLast20Readings] = useState([]);  // State for the last 20 readings
+  const [last20Readings, setLast20Readings] = useState([]);  
   const [dataKey, setDataKey] = useState('');
   const [socket, setSocket] = useState(null);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
@@ -104,7 +104,7 @@ const StatBox10 = () => {
                 const roundedLast20Readings = roundedAllReadings.slice(-20);
 
                 setSensorTopic(topicData);
-                setLast20Readings(roundedLast20Readings);  // Set the last 20 readings
+                setLast20Readings(roundedLast20Readings);  
               } else {
                 console.error('Invalid topic data:', topicData);
               }
