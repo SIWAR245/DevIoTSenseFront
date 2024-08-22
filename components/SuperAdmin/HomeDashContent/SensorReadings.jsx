@@ -62,7 +62,7 @@ const Sensor = () => {
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
   const [thresholdMax, setThresholdMax] = useState(50); 
-  const [filter, setFilter] = useState('Journalier'); // Default filter
+  const [filter, setFilter] = useState('Journalier'); 
 
   useEffect(() => {
     const getDevices = async () => {
@@ -113,7 +113,6 @@ const Sensor = () => {
 
                 console.log('All Readings:', allReadings);
 
-                // Filter readings based on the selected date range
                 if (startDate && endDate) {
                   allReadings = allReadings.filter(reading => {
                     const readingDate = dayjs(reading.timestamp).local();
@@ -121,7 +120,6 @@ const Sensor = () => {
                   });
                 }
 
-                // Apply the selected filter
                 if (filter === 'Journalier') {
                   allReadings = allReadings.filter(reading => {
                     return dayjs(reading.timestamp).isSame(dayjs(), 'day');
@@ -177,7 +175,7 @@ const Sensor = () => {
   };
 
   const formatXAxisTick = (timestamp) => {
-    return dayjs(timestamp).local().format('h:mm A'); 
+    return dayjs(timestamp).local().format('h:mm '); 
   };
 
   const handleFilterChange = (filterType) => {

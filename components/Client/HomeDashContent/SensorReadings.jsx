@@ -62,7 +62,7 @@ const Sensor = () => {
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
   const [thresholdMax, setThresholdMax] = useState(50); 
-  const [filter, setFilter] = useState('Journalier'); // Default filter
+  const [filter, setFilter] = useState('Journalier'); 
 
   useEffect(() => {
     const getDevices = async () => {
@@ -101,45 +101,49 @@ const Sensor = () => {
         setThresholdMin(sensor.thresholdMin || 0); 
         setThresholdMax(sensor.thresholdMax || 50); 
         setDataKey(sensor.type);
-
+  
         if (sensor.macAddress) {
           const fetchData = async () => {
             try {
               const topicData = await getSensorTopicsByMacAddress(sensor.macAddress);
               console.log('Fetched topic data:', topicData);
-
+  
               if (topicData && Array.isArray(topicData)) {
                 let allReadings = topicData.map(data => data.payload);
-
+  
                 console.log('All Readings:', allReadings);
-
-                // Filter readings based on the selected date range
+  
+                // Filter by date range if startDate and endDate are provided
                 if (startDate && endDate) {
                   allReadings = allReadings.filter(reading => {
                     const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isAfter(startDate) && readingDate.isBefore(endDate);
+                    return readingDate.isAfter(dayjs(startDate).startOf('day')) && readingDate.isBefore(dayjs(endDate).endOf('day'));
                   });
                 }
-
-                // Apply the selected filter
+  
+                // Apply the filter based on the selected filter type
                 if (filter === 'Journalier') {
                   allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'day');
+                    const readingDate = dayjs(reading.timestamp).local();
+                    return readingDate.isBetween(dayjs().startOf('day'), dayjs().endOf('day'), null, '[]');
                   });
                 } else if (filter === 'Hebdomadaire') {
                   allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'week');
+                    const readingDate = dayjs(reading.timestamp).local();
+                    return readingDate.isSame(dayjs(), 'week');
                   });
                 } else if (filter === 'Mensuelle') {
                   allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'month');
+                    const readingDate = dayjs(reading.timestamp).local();
+                    return readingDate.isSame(dayjs(), 'month');
                   });
                 } else if (filter === 'Annuelle') {
                   allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'year');
+                    const readingDate = dayjs(reading.timestamp).local();
+                    return readingDate.isSame(dayjs(), 'year');
                   });
                 }
-
+  
                 const roundedReadings = roundValues(allReadings, 2);
                 setSensorTopic(topicData);
                 setReadings(roundedReadings);
@@ -150,20 +154,22 @@ const Sensor = () => {
               console.error('Error fetching sensor topic:', error);
             }
           };
-
+  
           fetchData();
-
+  
+          // Setup socket.io connection
           const socketInstance = io('http://localhost:3001');
           setSocket(socketInstance);
-
+  
           socketInstance.on('sensorData', (newReading) => {
-            setReadings((prevReadings) => {
+            setReadings(prevReadings => {
               const updatedReadings = [...prevReadings, newReading];
               const roundedReadings = roundValues(updatedReadings, 2);
               return roundedReadings;
             });
           });
-
+  
+          // Clean up socket connection on unmount or dependency change
           return () => {
             if (socketInstance) socketInstance.disconnect();
           };
@@ -171,13 +177,14 @@ const Sensor = () => {
       }
     }
   }, [selectedSensor, sensors, startDate, endDate, filter]);
+  
 
   const handleReturnClick = () => {
-    router.push('/SuperAdmin/Home/home');
+    router.push('/Client/Home/home');
   };
 
   const formatXAxisTick = (timestamp) => {
-    return dayjs(timestamp).local().format('h:mm A'); 
+    return dayjs(timestamp).local().format('h:mm '); 
   };
 
   const handleFilterChange = (filterType) => {

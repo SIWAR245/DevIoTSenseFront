@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { getDevicesByClientId } from '@app/utils/apis/devices';
 import jwt from 'jsonwebtoken';
-import { useTranslation } from 'next-i18next';
 
 const LeafletMap = dynamic(() => import('./leafletMap'), {
   ssr: false
@@ -10,8 +9,6 @@ const LeafletMap = dynamic(() => import('./leafletMap'), {
 
 const StatBox9 = () => {
   const [markers, setMarkers] = useState([]);
-  const { t } = useTranslation('dashboard'); 
-
 
   useEffect(() => {
     const loadDevices = async () => {
@@ -26,9 +23,9 @@ const StatBox9 = () => {
           throw new Error('Invalid token');
         }
 
-        const loggedInClient = decodedToken.userId;
+        const loggedInAdminId = decodedToken.userId;
 
-        const devices = await getDevicesByClientId(loggedInClient);
+        const devices = await getDevicesByClientId(loggedInAdminId);
 
         const markersData = devices.map(device => {
           const coordinates = device.location?.coordinates || [0, 0];
@@ -47,7 +44,12 @@ const StatBox9 = () => {
 
           return {
             position: coordinates,
-            popupContent: `Device ${device.deviceName}`,
+            popupContent: {
+              ref: device.ref,
+              deviceName: device.deviceName,
+              status: device.status,
+              deviceId: device._id 
+            },
             iconUrl: iconUrl
           };
         });
@@ -70,3 +72,5 @@ const StatBox9 = () => {
 };
 
 export default StatBox9;
+
+

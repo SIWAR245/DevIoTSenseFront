@@ -30,7 +30,7 @@ const Device = ({ admins }) => {
   const [selectedAdmin, setSelectedAdmin] = useState(null);
 
   const handleReturnClick = () => {
-    router.push('/SuperAdmin/Home/home');
+    router.push('/Client/Home/home');
   };
 
   const handleFilterChange = (newFilter) => {
