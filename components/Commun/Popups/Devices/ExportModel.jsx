@@ -25,6 +25,7 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
           const device = await getDeviceById(deviceId);
           if (device) {
             const topics = await getSensorTopicsByMacAddress(device.macAddress);
+            console.log('Fetched Sensor Topics:', topics); // Log to verify
             setSensorTopics(topics);
           }
         } catch (error) {
@@ -32,7 +33,7 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
         }
       }
     };
-
+  
     fetchDeviceData();
   }, [deviceId]);
 
@@ -42,15 +43,18 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
   };
 
   const extractSensorData = (startDate, endDate, frequency, customFrequency) => {
-    const start = startDate ? new Date(startDate).getTime() : null;
-    const end = endDate ? new Date(endDate).getTime() : null;
+    console.log('Extracting data with params:', { startDate, endDate, frequency, customFrequency });
 
+    const start = startDate ? new Date(startDate).getTime() : -Infinity;
+    const end = endDate ? new Date(endDate).getTime() : Infinity;
+
+    // Extract and filter data based on timestamp range
     const extractedData = sensorTopics.flatMap(topic => {
       const { payload } = topic;
-      if (!payload) return [];
+      if (!payload || !payload.timestamp) return [];
 
       const timestamp = new Date(payload.timestamp).getTime();
-      if ((start && timestamp < start) || (end && timestamp > end)) return [];
+      if (timestamp < start || timestamp > end) return [];
 
       return Object.entries(payload)
         .filter(([key]) => key !== 'timestamp' && key !== 'macAddress')
@@ -61,6 +65,7 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
         }));
     });
 
+    // Determine the interval for frequency filtering
     let intervalMs;
     switch (frequency) {
       case 'seconds':
@@ -76,20 +81,23 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
         intervalMs = 86400000;
         break;
       case 'custom':
-        intervalMs = customFrequency ? customFrequency * 60000 : null;
+        intervalMs = customFrequency ? parseInt(customFrequency, 10) * 60000 : null;
         break;
       default:
         intervalMs = null;
     }
 
     if (intervalMs) {
+      // Filter data based on intervalMs
       return extractedData.filter((_, index) => index % Math.round(intervalMs / 60000) === 0);
     }
 
+    console.log('Extracted Data:', extractedData);
     return extractedData;
   };
 
   const exportToCSV = (data) => {
+    console.log('Exporting to CSV with data:', data);
     const csvRows = [
       ['Sensor Reference', 'Timestamp', 'Data Value'],
       ...data.map(item => [
@@ -98,13 +106,15 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
         item.value,
       ]),
     ];
-
+  
     const csvContent = csvRows.map(row => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     saveAs(blob, 'sensor_data.csv');
+    console.log('CSV export completed');
   };
 
   const exportToExcel = (data) => {
+    console.log('Exporting to Excel with data:', data);
     const worksheet = XLSX.utils.json_to_sheet(data.map(item => ({
       Reference: item.reference,
       Timestamp: formatTimestamp(item.timestamp),
@@ -113,9 +123,11 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'SensorData');
     XLSX.writeFile(workbook, 'sensor_data.xlsx');
+    console.log('Excel export completed');
   };
 
   const exportToPDF = (data) => {
+    console.log('Exporting to PDF with data:', data);
     const docDefinition = {
       content: [
         { text: 'Sensor Data', style: 'header' },
@@ -140,6 +152,7 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
       },
     };
     pdfMake.createPdf(docDefinition).download('sensor_data.pdf');
+    console.log('PDF export completed');
   };
 
   const handleCancel = () => {
@@ -149,10 +162,8 @@ const ExportConfirmation = ({ deviceId, item, onClose }) => {
   };
 
   const handleExport = () => {
-    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
     const extractedData = extractSensorData(startDate, endDate, frequency, customFrequency);
-
-    console.log('Extracted Data:', extractedData);
+    console.log('Extracted Data for Export:', extractedData);
 
     switch (exportFormat) {
       case 'csv':
