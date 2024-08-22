@@ -18,14 +18,14 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import io from 'socket.io-client';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css'; 
-import { fetchDevices } from '../../../app/utils/apis/devices';
+import { getDevicesByClientId } from '../../../app/utils/apis/devices';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
+import jwt from 'jsonwebtoken';
 
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
@@ -67,8 +67,19 @@ const Sensor = () => {
   useEffect(() => {
     const getDevices = async () => {
       try {
-        const devicesData = await fetchDevices();
-        setDevices(devicesData);
+        const token = localStorage.getItem('token');
+        if (token) {
+          const decodedToken = jwt.decode(token);
+          const adminId = decodedToken?.userId;
+          if (adminId) {
+            const devicesData = await getDevicesByClientId(adminId);
+            setDevices(devicesData);
+          } else {
+            console.error('No adminId found in the token');
+          }
+        } else {
+          console.error('No token found in localStorage');
+        }
       } catch (error) {
         console.error('Error fetching devices:', error);
       }
@@ -101,49 +112,43 @@ const Sensor = () => {
         setThresholdMin(sensor.thresholdMin || 0); 
         setThresholdMax(sensor.thresholdMax || 50); 
         setDataKey(sensor.type);
-  
+
         if (sensor.macAddress) {
           const fetchData = async () => {
             try {
               const topicData = await getSensorTopicsByMacAddress(sensor.macAddress);
               console.log('Fetched topic data:', topicData);
-  
+
               if (topicData && Array.isArray(topicData)) {
                 let allReadings = topicData.map(data => data.payload);
-  
+
                 console.log('All Readings:', allReadings);
-  
-                // Filter by date range if startDate and endDate are provided
+
                 if (startDate && endDate) {
                   allReadings = allReadings.filter(reading => {
                     const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isAfter(dayjs(startDate).startOf('day')) && readingDate.isBefore(dayjs(endDate).endOf('day'));
+                    return readingDate.isAfter(startDate) && readingDate.isBefore(endDate);
                   });
                 }
-  
-                // Apply the filter based on the selected filter type
+
                 if (filter === 'Journalier') {
                   allReadings = allReadings.filter(reading => {
-                    const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isBetween(dayjs().startOf('day'), dayjs().endOf('day'), null, '[]');
+                    return dayjs(reading.timestamp).isSame(dayjs(), 'day');
                   });
                 } else if (filter === 'Hebdomadaire') {
                   allReadings = allReadings.filter(reading => {
-                    const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isSame(dayjs(), 'week');
+                    return dayjs(reading.timestamp).isSame(dayjs(), 'week');
                   });
                 } else if (filter === 'Mensuelle') {
                   allReadings = allReadings.filter(reading => {
-                    const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isSame(dayjs(), 'month');
+                    return dayjs(reading.timestamp).isSame(dayjs(), 'month');
                   });
                 } else if (filter === 'Annuelle') {
                   allReadings = allReadings.filter(reading => {
-                    const readingDate = dayjs(reading.timestamp).local();
-                    return readingDate.isSame(dayjs(), 'year');
+                    return dayjs(reading.timestamp).isSame(dayjs(), 'year');
                   });
                 }
-  
+
                 const roundedReadings = roundValues(allReadings, 2);
                 setSensorTopic(topicData);
                 setReadings(roundedReadings);
@@ -154,22 +159,20 @@ const Sensor = () => {
               console.error('Error fetching sensor topic:', error);
             }
           };
-  
+
           fetchData();
-  
-          // Setup socket.io connection
+
           const socketInstance = io('http://localhost:3001');
           setSocket(socketInstance);
-  
+
           socketInstance.on('sensorData', (newReading) => {
-            setReadings(prevReadings => {
+            setReadings((prevReadings) => {
               const updatedReadings = [...prevReadings, newReading];
               const roundedReadings = roundValues(updatedReadings, 2);
               return roundedReadings;
             });
           });
-  
-          // Clean up socket connection on unmount or dependency change
+
           return () => {
             if (socketInstance) socketInstance.disconnect();
           };
@@ -177,14 +180,13 @@ const Sensor = () => {
       }
     }
   }, [selectedSensor, sensors, startDate, endDate, filter]);
-  
 
   const handleReturnClick = () => {
     router.push('/Client/Home/home');
   };
 
   const formatXAxisTick = (timestamp) => {
-    return dayjs(timestamp).local().format('h:mm '); 
+    return dayjs(timestamp).local().format('h:mm A'); 
   };
 
   const handleFilterChange = (filterType) => {
@@ -247,29 +249,6 @@ const Sensor = () => {
             ))}
           </div>
         </div>
-        {/* <div className="flex space-x-4 items-center">
-          <DatePicker
-            selected={startDate}
-            onChange={(date) => setStartDate(date)}
-            selectsStart
-            startDate={startDate}
-            endDate={endDate}
-            placeholderText="Select Start Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }}
-          />
-          <DatePicker
-            selected={endDate}
-            onChange={(date) => setEndDate(date)}
-            selectsEnd
-            startDate={startDate}
-            endDate={endDate}
-            minDate={startDate}
-            placeholderText="Select End Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }} 
-          />
-        </div> */}
       </div>
       <div className="SensorReadingsContainer relative">
         <div style={{ textAlign: 'center' }}>

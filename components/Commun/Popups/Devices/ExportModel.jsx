@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import pdfMake from 'pdfmake';
+import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import export1 from '@public/assets/popupDeleteModal/exportTeal.svg'; 
 import { getDeviceById } from '@app/utils/apis/devices';
@@ -10,7 +10,7 @@ import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
-const ExportConfirmation = ({ deviceId, item,onClose }) => {
+const ExportConfirmation = ({ deviceId, item, onClose }) => {
   const [exportFormat, setExportFormat] = useState('csv');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -147,8 +147,12 @@ const ExportConfirmation = ({ deviceId, item,onClose }) => {
       onClose();
     }
   };
+
   const handleExport = () => {
+    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
     const extractedData = extractSensorData(startDate, endDate, frequency, customFrequency);
+
+    console.log('Extracted Data:', extractedData);
 
     switch (exportFormat) {
       case 'csv':
@@ -163,24 +167,24 @@ const ExportConfirmation = ({ deviceId, item,onClose }) => {
       default:
         console.error('Unknown export format:', exportFormat);
     }
-    handleCancel();
 
+    handleCancel(); // Close the popup after export
   };
 
   return (
-    <div className="darkgrey delete-confirmation-overlay">
-      <div className="delete-confirmation-container">
-        <div className='confirmation-message center mb-5'>
-          <div className='mb-2 center1'>
+    <div className="sensors-popup-overlay">
+      <div className="sensors-popup">
+        <div className="confirmation-message center mb-5">
+          <div className="mb-2 center1">
             <Image src={export1} alt="export" width={50} height={50} />
           </div>
           <p>
-            <span className='fw600 f20 center'>Are you sure?</span><br />
-            <span className='f14'>You want to export all the data of the selected device?</span>
-            <span className='fw600 f12'> {item.deviceName}</span>
+            <span className="fw600 f20 center">Are you sure?</span><br />
+            <span className="f14">You want to export all the data of the selected device?</span>
+            <span className="fw600 f12"> {item.deviceName}</span>
           </p>
         </div>
-        <div className="export-options">
+        <div className="sensors-popup-input-container">
           <label>
             Format:
             <select value={exportFormat} onChange={(e) => setExportFormat(e.target.value)}>
@@ -189,24 +193,26 @@ const ExportConfirmation = ({ deviceId, item,onClose }) => {
               <option value="pdf">PDF</option>
             </select>
           </label>
-          <label>
-            Start Date:
-            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-          </label>
-          <label>
-            End Date:
-            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-          </label>
-          <label>
-            Frequency:
-            <select value={frequency} onChange={(e) => setFrequency(e.target.value)}>
-              <option value="seconds">Every Few Seconds</option>
-              <option value="minutes">Every Few Minutes</option>
-              <option value="hours">Every Few Hours</option>
-              <option value="days">Every Few Days</option>
-              <option value="custom">Custom</option>
-            </select>
-          </label>
+          <div className='flex'>
+            <label>
+              Start Date:
+              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </label>
+            <label>
+              End Date:
+              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            </label>
+            <label>
+              Frequency:
+              <select value={frequency} onChange={(e) => setFrequency(e.target.value)}>
+                <option value="seconds">Every Few Seconds</option>
+                <option value="minutes">Every Few Minutes</option>
+                <option value="hours">Every Few Hours</option>
+                <option value="days">Every Few Days</option>
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+          </div>
           {frequency === 'custom' && (
             <label>
               Custom Frequency (minutes):
@@ -220,8 +226,8 @@ const ExportConfirmation = ({ deviceId, item,onClose }) => {
         </div>
 
         <div className="button-container">
-          <button className="confirm-button" onClick={handleExport}>Yes, Export All</button>
-          <button className="cancel-button" onClick={handleCancel}>No, Cancel</button>
+          <button className="export-button" onClick={handleExport}>Yes, Export All</button>
+          <button className="export-button" onClick={handleCancel}>No, Cancel</button>
         </div>
       </div>
     </div>

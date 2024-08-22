@@ -60,11 +60,9 @@ const HomeC = (devices) => {
                 <StatBox6 devices={devices}/>
             </div>
             <div className='mx-1 '>
-                <StatBox10/>
+                <StatBox10 devices={devices}/>
             </div>
-            <div className='mx-1 '>
-                <StatBox7/>
-            </div>
+           
         </div>
         <div className='mt-2 flex mx-2'>
             <div className='mx-1 '>
