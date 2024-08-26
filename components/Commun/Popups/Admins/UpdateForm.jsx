@@ -63,7 +63,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
 
     try {
       const response = await axios.put(
-        `http://localhost:3008/users/updateAdmin/${adminData._id}`,
+        `http://162.19.25.155:3008/users/updateAdmin/${adminData._id}`,
         formData,
         {
           headers: {
@@ -93,7 +93,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
   };
 
   useEffect(() => {
-    const socket = new WebSocket('ws://localhost:3008');
+    const socket = new WebSocket('ws://162.19.25.155:3008');
 
     socket.onopen = () => {
       console.log('WebSocket connection established');
@@ -155,7 +155,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
           <div className="image-container flex justify-center items-center" onClick={handleFileSelect}>
             <Image
               className="selected-image"
-              src={adminData && adminData.profileImage ? `http://localhost:3008/uploads/${adminData.profileImage}` : profilePlaceholder}
+              src={adminData && adminData.profileImage ? `http://162.19.25.155:3008/uploads/${adminData.profileImage}` : profilePlaceholder}
               alt="placeholder"
               width={80}
               height={80}

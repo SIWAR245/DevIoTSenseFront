@@ -60,7 +60,7 @@ const AddClient = ({ isOpen, onClose }) => {
     }
 
     try {
-      const userResponse = await axios.get(`http://localhost:3008/users/email/${email}`);
+      const userResponse = await axios.get(`http://162.19.25.155:3008/users/email/${email}`);
       if (userResponse.status === 200) {
         setErrorMessage('User already exists.');
         setShowErrorAlert(true);
@@ -107,7 +107,7 @@ const AddClient = ({ isOpen, onClose }) => {
     }
 
     const response = await axios.post(
-      'http://localhost:3008/users/endusers',
+      'http://162.19.25.155:3008/users/endusers',
       formData,
       {
         headers: {

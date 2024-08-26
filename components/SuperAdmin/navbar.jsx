@@ -16,10 +16,10 @@ const Navbar = () => {
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
-    const newSocket = io('http://localhost:3010', {
+    const newSocket = io('http://162.19.25.155:3010', {
       transports: ['websocket'],
       cors: {
-        origin: 'http://localhost:3000',
+        origin: 'http://162.19.25.155:3000',
       },
     });
     setSocket(newSocket);
@@ -41,7 +41,7 @@ const Navbar = () => {
       }
 
       try {
-        const response = await axios.get(`http://localhost:3010/api/user/${userId}/notifications/unread`);
+        const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}/notifications/unread`);
         setNotificationCount(response.data.length);
       } catch (error) {
         console.error('Failed to fetch notification count:', error);
@@ -56,7 +56,7 @@ const Navbar = () => {
       }
 
       try {
-        const response = await axios.get(`http://localhost:3010/api/user/${userId}/notifications/unread`);
+        const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}/notifications/unread`);
         setNotificationCount(response.data.length);
       } catch (error) {
         console.error('Failed to fetch notification count:', error);
@@ -97,8 +97,8 @@ const Navbar = () => {
       }
 
       try {
-        await axios.patch(`http://localhost:3010/api/user/${userId}/notifications`);
-        const response = await axios.get(`http://localhost:3010/api/user/${userId}/notifications/unread`);
+        await axios.patch(`http://162.19.25.155:3010/api/user/${userId}/notifications`);
+        const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}/notifications/unread`);
         setNotificationCount(response.data.length);
       } catch (error) {
         console.error('Failed to update notification status:', error);

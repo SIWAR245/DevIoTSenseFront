@@ -12,7 +12,7 @@ import { fetchSensors, updateSensorById, deleteSensorById } from '@app/utils/api
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes'; 
 import { fetchDevices, updateDeviceById } from '@app/utils/apis/devices';
 
-const socket = io('http://localhost:3001'); 
+const socket = io('http://162.19.25.155:3001'); 
 
 const TableS = () => {
   const [tableData, setTableData] = useState([]);

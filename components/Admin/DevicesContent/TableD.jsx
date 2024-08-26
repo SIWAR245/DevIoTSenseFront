@@ -40,7 +40,7 @@ const TableD = () => {
     console.log("Setting up payment reminder check...");
     setupPaymentReminderCheck();
   
-    const ws = new WebSocket('ws://localhost:4002');
+    const ws = new WebSocket('ws://162.19.25.155:4002');
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (['Device created', 'Device updated', 'Device deleted'].includes(data.message)) {
@@ -294,7 +294,7 @@ const TableD = () => {
 
   const checkApprovalStatus = async (notificationId) => {
     try {
-        const response = await axios.get(`http://localhost:3010/api/notifications/${notificationId}/status`);
+        const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
         const notification = response.data;
  
         if (notification) {

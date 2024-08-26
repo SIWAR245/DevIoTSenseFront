@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:4002/devices';
+const API_URL = 'http://162.19.25.155:4002/devices';
 
 export const fetchDevices = async () => {
   const response = await axios.get(API_URL);

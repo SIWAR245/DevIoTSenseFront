@@ -79,7 +79,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchCountries(),
         fetchStates(),
         fetchSensors(),
-        axios.get('http://localhost:3008/users/role/enduser', {
+        axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
