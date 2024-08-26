@@ -41,7 +41,7 @@ const TableS = () => {
   useEffect(() => {
     fetchSensorData();
 
-    const socket = io('http://localhost:3001'); 
+    const socket = io('http://162.19.25.155:3001'); 
 
     socket.on('connect', () => {
       console.log('Connected to Socket.IO server');

@@ -29,6 +29,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
     status: 'Suspended',
     latitude: '', 
     longitude: '',
+    frequency: '' ,
     paymentStatus: false,  
     paymentDate: new Date()
   });
@@ -48,13 +49,13 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           fetchCountries(),
           fetchStates(),
           fetchSensorTypes(),
-          axios.get('http://localhost:3008/users/role/admin', {
+          axios.get('http://162.19.25.155:3008/users/role/admin', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
           }).then(response => response.data),
       
-          axios.get('http://localhost:3008/users/role/enduser', {
+          axios.get('http://162.19.25.155:3008/users/role/enduser', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
@@ -100,7 +101,6 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   
     if (name === 'sensors') {
       const selectedSensor = sensorTypes.find(sensor => sensor.sensorReference === value);
-  
       if (selectedSensor) {
         setDeviceData(prevData => ({
           ...prevData,
@@ -109,37 +109,43 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
       }
     } else if (name === 'countryId') {
       const selectedCountry = countries.find(country => String(country.id) === value);
-      setDeviceData({
-        ...deviceData,
+      setDeviceData(prevData => ({
+        ...prevData,
         countryId: value,
         countryName: selectedCountry ? selectedCountry.name : '',
-      });
+      }));
     } else if (name === 'admin') {
       const selectedAdmin = admins.find(admin => admin._id === value);
-      setDeviceData({
-        ...deviceData,
+      setDeviceData(prevData => ({
+        ...prevData,
         adminID: selectedAdmin ? selectedAdmin._id : '',
-      });
+      }));
     } else {
-      setDeviceData({ ...deviceData, [name]: value });
+      setDeviceData(prevData => ({ ...prevData, [name]: value }));
     }
   };
-   
+  
   const validateForm = () => {
-    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID','sensors', 'status'];
+    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID', 'sensors', 'status', 'frequency'];
   
     const macAddressRegex = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
-  
+    
     for (const field of requiredFields) {
       if (!deviceData[field] || (field === 'sensors' && deviceData.sensors.length === 0)) {
-        setAlertMessage('Please fill in all the required fields !');
+        setAlertMessage('Please fill in all the required fields!');
         setShowErrorAlert(true);
         return false;
       }
     }
   
     if (deviceData.macAddress && !macAddressRegex.test(deviceData.macAddress)) {
-      setAlertMessage('Please enter a valid MAC address !');
+      setAlertMessage('Please enter a valid MAC address!');
+      setShowErrorAlert(true);
+      return false;
+    }
+  
+    if (deviceData.frequency && (isNaN(deviceData.frequency) || deviceData.frequency <= 0)) {
+      setAlertMessage('Please enter a valid frequency value!');
       setShowErrorAlert(true);
       return false;
     }
@@ -213,7 +219,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -227,7 +233,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           const updateData = { createdByAdmin: updatedCreatedByAdmin };
   
           const updateResponse = await axios.put(
-            `http://localhost:3008/users/updateEndUser/${clientId}`,
+            `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
             updateData,
             {
               headers: {
@@ -274,6 +280,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           status: '',
           latitude: '',
           longitude: '',
+          frequency: '' ,
           paymentStatus: false,
           paymentDate: new Date()
         });
@@ -503,6 +510,17 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             <option value="Suspended">Suspended</option>
           </select>
         </div>
+        <div className="form-group">
+        <input
+            type="number"
+            id="frequency"
+            name="frequency"
+            className="input-field"
+            placeholder="Frequency (seconds)"
+            value={deviceData.frequency}
+            onChange={handleChange}
+        />
+          </div>
         <div className="form-group">
           <button type="submit" className="submit-button">Add</button>
         </div>

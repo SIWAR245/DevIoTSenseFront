@@ -35,7 +35,7 @@ const Home = ({ initialLanguage }) => {
     
                 const loggedInAdminId = decodedToken.userId;
     
-                const endusersResponse = await axios.get('http://localhost:3008/users/role/enduser', {
+                const endusersResponse = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },

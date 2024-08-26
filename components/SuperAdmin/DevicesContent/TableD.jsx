@@ -37,7 +37,7 @@ const TableD = () => {
 
   useEffect(() => {
     fetchDeviceData();
-    const ws = new WebSocket('ws://localhost:4002');
+    const ws = new WebSocket('ws://162.19.25.155:4002');
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);

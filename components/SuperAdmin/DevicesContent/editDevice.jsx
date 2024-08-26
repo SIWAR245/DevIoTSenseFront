@@ -30,6 +30,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     longitude: '',
     paymentStatus: false,  
     paymentDate: '',
+    frequency: '',
   });
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
@@ -49,7 +50,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         latitude: location?.coordinates[1] || '', 
         longitude: location?.coordinates[0] || '',
         paymentStatus: initialDeviceData.paymentStatus || false,  
-        paymentDate: initialDeviceData.paymentDate || '',  
+        paymentDate: initialDeviceData.paymentDate || '', 
+        frequency: initialDeviceData.frequency || '', 
       });
       setInitialAdminID(initialDeviceData.adminID);
     } else {
@@ -67,6 +69,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         longitude: '',
         paymentStatus: false,
         paymentDate: '',
+        frequency: '',
         
       });
       setInitialAdminID('');
@@ -99,13 +102,13 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchSensors(),
         fetchSensorTypes(),
         
-        axios.get('http://localhost:3008/users/role/admin', {
+        axios.get('http://162.19.25.155:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         }).then(response => response.data),
     
-        axios.get('http://localhost:3008/users/role/enduser', {
+        axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -145,6 +148,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       ...deviceData,
       adminID: value,
       admin: admins.find(admin => admin._id === value)?.firstName || ''
+    });
+  } else if (name === 'frequency') {
+    setDeviceData({
+      ...deviceData,
+      frequency: value,
     });
   } else if (name === 'sensors') {
     const sensorsUUID = uuidv4();
@@ -217,7 +225,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   };
   
   const validateForm = () => {
-    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID', 'sensors', 'status'];
+    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID', 'sensors', 'status', 'frequency'];
+
     
     const macAddressRegex = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
 
@@ -237,7 +246,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   };
 
   const getChangesMessage = (deviceName, initialData, updatedData) => {
-    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status'];
+    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status','frequency'];
     const changes = [];
 
     for (const key of fieldsToCheck) {
@@ -349,10 +358,9 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const token = localStorage.getItem('token');
       const adminObjectId = deviceData.adminID;
 
-      // Update client createdByAdmin field
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
 
@@ -361,7 +369,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
           if (!updatedCreatedByAdmin.includes(adminObjectId)) {
             await axios.put(
-              `http://localhost:3008/users/updateEndUser/${clientId}`,
+              `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
               { createdByAdmin: [...updatedCreatedByAdmin, adminObjectId] },
               { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
             );
@@ -466,7 +474,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const updateClientCreatedByAdmin = async (clientId, adminId) => {
     try {
       const token = localStorage.getItem('token');
-      const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
@@ -474,7 +482,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const updatedCreatedByAdmin = clientData.createdByAdmin.filter(id => id !== adminId);
 
       await axios.put(
-        `http://localhost:3008/users/updateEndUser/${clientId}`,
+        `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
         { createdByAdmin: updatedCreatedByAdmin },
         { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
       );
@@ -692,6 +700,17 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             <option value="Maintenance">Maintenance</option>
           </select>
         </div>
+        <div className='form-group' >
+          <input
+            type="text"
+            id="frequency"
+            name="frequency"
+            value={deviceData.frequency}
+            onChange={handleChange}
+            className='input-field'
+            placeholder='Frequency (seconds)'
+          />
+      </div>
         <button type="submit" className="submit-button">
           Update
         </button>

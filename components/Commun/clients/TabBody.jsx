@@ -269,7 +269,7 @@ const TableBody = ({ tableData, handleEdit, selectedRows, handleCheckboxChange ,
             <td className="flex items-center">
               <div className='profile-container'>
               <Image
-                  src={row.profileImage ? `http://localhost:3008/uploads/${row.profileImage}` : profilePlaceholder}
+                  src={row.profileImage ? `http://162.19.25.155:3008/uploads/${row.profileImage}` : profilePlaceholder}
                   alt={`${row.firstName} ${row.lastName}`}
                   width={50}
                   height={50}
