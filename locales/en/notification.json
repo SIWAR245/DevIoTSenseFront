@@ -1,0 +1,13 @@
+{
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "all": "All",
+    "devices": "Devices",
+    "sensors": "Sensors",
+    "clients": "Clients",
+    "complaints": "Complaints",
+    "approve": "Approve",
+    "reject": "Reject",
+    "notificationCount": "{{count}}"
+  }
+  

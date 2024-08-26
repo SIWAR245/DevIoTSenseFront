@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import edit from '../../../public/assets/Table/edit.svg';
 import clear from '../../../public/assets/Table/delete.svg';
-import DeleteConfirmation from '@components/Commun/Popups/Sensors/DeleteConfirmationModal';
+import DeleteConfirmation from '../Popups/Units/DeleteConfirmationModal';
 import EditUnit from '@components/Commun/Popups/Units/editUnit';
 import { deleteUnitById } from '@app/utils/apis/units'; 
 

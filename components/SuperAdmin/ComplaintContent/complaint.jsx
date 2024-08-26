@@ -5,6 +5,7 @@ import { getAllComplaints } from '@app/utils/apis/complaints';
 
 const ComplaintPage = () => {
   const [complaints, setComplaints] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(null);  // Ensure this state exists
   const [filteredComplaints, setFilteredComplaints] = useState([]);
   const [counts, setCounts] = useState({
     Total: 0,
@@ -31,17 +32,17 @@ const ComplaintPage = () => {
       }
     };
 
-    fetchComplaints(); 
+    fetchComplaints();
 
-    wsRef.current = new WebSocket('ws://localhost:4002');
+    wsRef.current = new WebSocket('ws://162.19.25.155:4002');
 
     wsRef.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log('WebSocket message received:', data); // Log received data
+        console.log('WebSocket message received:', data);
 
         if (data.type === 'COMPLAINT_DELETED' || data.type === 'COMPLAINT_UPDATED' || data.type === 'COMPLAINT_CREATED') {
-          fetchComplaints(); // Re-fetch complaints on any update
+          fetchComplaints();
         }
       } catch (error) {
         console.error('Error handling WebSocket message:', error);
@@ -50,7 +51,7 @@ const ComplaintPage = () => {
 
     return () => {
       if (wsRef.current) {
-        wsRef.current.close(); // Cleanup WebSocket on component unmount
+        wsRef.current.close();
       }
     };
   }, [filter]);
@@ -96,7 +97,7 @@ const ComplaintPage = () => {
 
   const handleFilterChange = (newFilter) => {
     setFilter(newFilter);
-    applyFilter(complaints, newFilter); 
+    applyFilter(complaints, newFilter);
   };
 
   const handleDataRefresh = async () => {
@@ -163,6 +164,8 @@ const ComplaintPage = () => {
       <div className="nunito">
         <TabC 
           tableData={filteredComplaints} 
+          selectedDate={selectedDate} 
+          setSelectedDate={setSelectedDate} 
           onRefresh={handleDataRefresh} 
         />
       </div>

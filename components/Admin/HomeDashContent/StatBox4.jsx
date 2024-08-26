@@ -7,7 +7,6 @@ import { useTranslation } from 'next-i18next';
 const StatBox4 = ({ devices }) => {
   const { t } = useTranslation('dashboard');
 
-  // Assuming devices is an array of objects, each containing a sensors array.
   const sensorsCount = devices?.reduce((acc, device) => acc + (device.sensors?.length || 0), 0) || 0;
 
   useEffect(() => {

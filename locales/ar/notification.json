@@ -1,0 +1,13 @@
+{
+    "notifications": "الإشعارات",
+    "markAllRead": "علامة الكل كمقروء",
+    "all": "الكل",
+    "devices": "الأجهزة",
+    "sensors": "أجهزة الاستشعار",
+    "clients": "العملاء",
+    "complaints": "الشكاوى",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "notificationCount": "{{count}}"
+  }
+  

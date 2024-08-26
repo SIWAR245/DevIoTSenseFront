@@ -9,8 +9,10 @@ import eyeC from '../../../../public/assets/iconsLogin/eyeC.svg';
 import eyeO from '../../../../public/assets/iconsLogin/eyeO.svg';
 import profilePlaceholder from '../../../../public/assets/profile.svg'; 
 import axios from 'axios';
+import { useTranslation } from 'next-i18next';
 
 const AddAdmin = ({ isOpen, onClose }) => {
+  const { t } = useTranslation('form');
   const fileInputRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
@@ -47,34 +49,34 @@ const AddAdmin = ({ isOpen, onClose }) => {
     const role = 'admin';
 
     if (!firstName || !lastName || !email || !password ) {
-      setErrorMessage('Please fill in all the fields.');
+      setErrorMessage(t('Please fill in all the fields.'));
       setShowErrorAlert(true);
       return;
     }
 
     if (!validateEmail(email)) {
-      setErrorMessage('Please enter a valid email address.');
+      setErrorMessage(t('Please enter a valid email address.'));
       setShowErrorAlert(true);
       return;
     }
 
     if (!validatePassword(password)) {
-      setErrorMessage('Password must be at least 8 characters long, including a number, an uppercase letter, and a special character.');
+      setErrorMessage(t('Password must be at least 8 characters long, including a number, an uppercase letter, and a special character.'));
       setShowErrorAlert(true);
       return;
     }
 
 
     try {
-      const userResponse = await axios.get(`http://localhost:3008/users/email/${email}`);
+      const userResponse = await axios.get(`http://162.19.25.155:3008/users/email/${email}`);
       if (userResponse.status === 200) {
-        setErrorMessage('User already exists.');
+        setErrorMessage(t('User already exists.'));
         setShowErrorAlert(true);
         return;
       }
     } catch (error) {
       if (error.response && error.response.status !== 404) {
-        setErrorMessage('Error checking user existence.');
+        setErrorMessage(t('Error checking user existence.'));
         setShowErrorAlert(true);
         return;
       }
@@ -104,7 +106,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
       }
 
       const response = await axios.post(
-        'http://localhost:3008/users/admins',
+        'http://162.19.25.155:3008/users/admins',
         formData,
         {
           headers: {
@@ -124,7 +126,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
       }
     } catch (error) {
       console.error('Error creating user:', error);
-      setErrorMessage('Error creating user. Please try again.');
+      setErrorMessage(t('Error creating user. Please try again.'));
       setShowErrorAlert(true);
     }
   };
@@ -177,7 +179,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" width={25} height={25} />
       </button>
-      {showSuccessAlert && <SuccessAlert message="Admin added successfully!" onClose={closeSuccessAlert} />}
+      {showSuccessAlert && <SuccessAlert message={t("Admin added successfully!")} onClose={closeSuccessAlert} />}
       {showErrorAlert && <ErrorAlert message={errorMessage} onClose={closeErrorAlert} />}
 
       <form className="mt-5" onSubmit={handleSubmit}>
@@ -206,7 +208,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
               id="firstName"
               name="firstName"
               className="input-field mr-2"
-              placeholder="First Name"
+              placeholder={t('First Name')}
               required
             />
             <input
@@ -214,7 +216,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
               id="lastName"
               name="lastName"
               className="input-field"
-              placeholder="Last Name"
+              placeholder={t('Last Name')}
               required
             />
           </div>
@@ -225,7 +227,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
             id="email"
             name="email"
             className="input-field"
-            placeholder="Email"
+            placeholder={t('Email')}
             required
             pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
             title="Enter a valid email address"
@@ -251,7 +253,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
               id="password"
               name="password"
               className="input-field"
-              placeholder="Password"
+              placeholder={t('Password')}
               required
             />
             <Image

@@ -21,18 +21,18 @@ const TableBodyC = ({ tableData, selectedRows, handleCheckboxChange, onDataUpdat
             for (const row of tableData) {
                 try {
                     const deviceData = await getDeviceById(row.deviceId);
-                    deviceDetailsMap[row.deviceId] = deviceData || {};  // Set to empty object if undefined
+                    deviceDetailsMap[row.deviceId] = deviceData || {};  
                 } catch (error) {
                     console.error(`Failed to fetch device details for ID: ${row.deviceId}`, error);
-                    deviceDetailsMap[row.deviceId] = {};  // Set to empty object on error
+                    deviceDetailsMap[row.deviceId] = {};  
                 }
 
                 try {
                     const sensorData = await fetchSensorBySensorID(row.sensorId);
-                    sensorDetailsMap[row.sensorId] = sensorData || {};  // Set to empty object if undefined
+                    sensorDetailsMap[row.sensorId] = sensorData || {};  
                 } catch (error) {
                     console.error(`Failed to fetch sensor details for ID: ${row.sensorId}`, error);
-                    sensorDetailsMap[row.sensorId] = {};  // Set to empty object on error
+                    sensorDetailsMap[row.sensorId] = {};  
                 }
             }
 

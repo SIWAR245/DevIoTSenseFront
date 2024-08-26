@@ -10,10 +10,6 @@ import StatBox8 from './StatBox8';
 import StatBox9 from './StatBox9';
 import StatBox10 from './StatBox10';
 import StatBox11 from './StatBox11';
-import Image from 'next/image';
-import filter from '../../../public/assets/MainDash/filter.svg';
-import square from '../../../public/assets/MainDash/squareB.svg';
-import chevronD from '../../../public/assets/MainDash/chevronD.svg';
 import { useTranslation } from 'next-i18next';
 
 const {HomeA} = ({ endusers,devices, sensors}) => {

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3008/users';
+const API_URL = 'http://162.19.25.155:3008/users';
 
 export const getAllAdmins = async (token) => {
     try {

@@ -48,7 +48,7 @@ const DeviceZ = (props) => {
 }
 
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale, ['HeaderSensorsTab', 'sidebar', 'logout']);
+    const translations = await getTranslations(locale, ['HeaderSensorsTab', 'sidebar', 'logout','common','form']);
     const devices = await fetchDevices();
     const sensors = await fetchSensors();
     return {
