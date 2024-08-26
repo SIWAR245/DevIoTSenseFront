@@ -32,12 +32,12 @@ const StatBox7 = () => {
 
                 setRecentComplaints(enrichedComplaints);
             } catch (error) {
-                console.error('Error fetching recent complaints:', error);
+                console.error(t('fetchComplaintsError'), error);
             }
         };
 
         fetchRecentComplaints();
-    }, []);
+    }, [t]);
 
     const fetchEnduserById = async (userId) => {
         try {
@@ -51,7 +51,7 @@ const StatBox7 = () => {
             const endUsers = response.data;
             return endUsers.find(user => user._id === userId);
         } catch (error) {
-            console.error('Error fetching end user:', error);
+            console.error(t('fetchEnduserError'), error);
             return null;
         }
     };
@@ -73,7 +73,7 @@ const StatBox7 = () => {
                     className='text-[#5D69F3] text-xs cursor-pointer hover:underline'
                     onClick={handleViewClick}
                 >
-                    {t('View')}
+                    {t('ViewAll')}
                 </p>
             </div>
             <div className='space-y-2'>
@@ -83,7 +83,7 @@ const StatBox7 = () => {
                             <div className='profile-container'>
                                 <Image 
                                     src={getValidImageSrc(complaint.userImage)} 
-                                    alt="User Image" 
+                                    alt={t('UserImageAlt')} 
                                     className='rounded-full high-quality-image'
                                     width={40}
                                     height={40}
@@ -94,11 +94,11 @@ const StatBox7 = () => {
                                     {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
                                 </p>
                                 <p className='text-gray-500 text-[10px]'>
-                                    Date: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
-                                    Device: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
-                                    Status: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                    {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
+                                    {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
+                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
                                 </p>
-                                <p className='text-gray-300 mt-1 text-[10px]'>Issue: {complaint.subject}</p>
+                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
                             </div>
                         </div>
                         {index < recentComplaints.length - 1 && (

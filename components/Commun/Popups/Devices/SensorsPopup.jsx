@@ -242,6 +242,8 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
       sensor.customFrequency
     );
   
+    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
+   
     console.log('Extracted Data:', extractedData);
   
     switch (sensor.format) {

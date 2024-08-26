@@ -1,1 +1,22 @@
-{"actionDue":"Action due","clientId":"ID du client","clientName":"Nom du client","complaintDetails":"Détails de la plainte","dateTime":"Date et heure","lastCommunication":"Dernière communication","lastRecordedData":"Dernières données enregistrées","sensorId":"ID du capteur","sensorStatus":"État du capteur","sensorType":"Type de capteur","sensorUrgency":"Urgence du capteur","status":"Statut"}
+{
+    "actionDue": "Action due",
+    "clientId": "ID du client",
+    "clientName": "Nom du client",
+    "complaintDetails": "Détails de la plainte",
+    "dateTime": "Date et heure",
+    "lastCommunication": "Dernière communication",
+    "lastRecordedData": "Dernières données enregistrées",
+    "sensorId": "ID du capteur",
+    "sensor": "Capteur",
+    "sensorStatus": "État du capteur",
+    "sensorType": "Type de capteur",
+    "sensorUrgency": "Urgence du capteur",
+    "status": "Statut",
+    "ComplaintStatus": "Statut de la plainte",
+    "category": "Catégorie",
+    "urgency": "Urgence",
+    "deviceName": "Nom de l'appareil",
+    "MacAdress": "Adresse MAC",
+    "ComplaintSubject": "Sujet de la plainte"
+  }
+  

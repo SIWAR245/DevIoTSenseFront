@@ -19,8 +19,6 @@ const colorPalette = [
   "#EC407A", // Deep Pink
   "#80E3A4", // Mint Green
   "#66BB6A", // Soft Green
-
-  // New Colors
   "#FFC107", // Amber - Adds warmth and brightness
   "#FF5722", // Deep Orange - Provides a vibrant pop
   "#9E9E9E", // Medium Gray - Offers neutrality and balance
@@ -178,7 +176,7 @@ const StatBox6 = ({ admins }) => {
               ? t('Admin Device Sensor Composition', { firstName: selectedAdmin.firstName, lastName: selectedAdmin.lastName }) 
               : t('DeviceSensor')}
           </h2>
-          <ResponsiveContainer width="100%" height={210}>
+          <ResponsiveContainer width="96%" height={210}>
             <BarChart data={devicesData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="device" tick={{ fill: 'white', fontSize: 10 }} />

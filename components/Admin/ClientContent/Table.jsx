@@ -360,7 +360,7 @@ const Table = () => {
             )}
           </div>
           <div className='flex mt-2 mb-1'>
-            <DateFilter onChange={handleDateFilterChange} />
+            <DateFilter onChange={handleDateFilterChange}  />
             <DropdownFilter
               options={sortOptions}
               onChange={handleSortChange}

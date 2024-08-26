@@ -11,8 +11,10 @@ import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation'
 import AddDevice from '@components/Commun/Popups/Devices/addDevice';
 import { fetchDevices, deleteDeviceById, updateDeviceById } from '@app/utils/apis/devices';
 import { fetchSensors, deleteSensorById } from '@app/utils/apis/sensors';
+import { useTranslation } from 'react-i18next';
 
 const TableD = () => { 
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -195,7 +197,7 @@ const TableD = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t('Delete Selected')}
                 imageSrc={deleteW}
                 altText="delete"
               />

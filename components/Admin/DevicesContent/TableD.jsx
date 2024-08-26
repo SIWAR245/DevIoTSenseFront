@@ -10,7 +10,7 @@ import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation'
 import { getDevicesByAdminId, updateDeviceById, getDeviceById } from '@app/utils/apis/devices';
 import { notifySuperadminsWithAction, sendNotification } from '@app/utils/apis/notifications';
 import axios from 'axios';
-
+import { useTranslation } from 'react-i18next';
 
 const TableD = () => {
   const [tableData, setTableData] = useState([]);
@@ -27,6 +27,7 @@ const TableD = () => {
   const [filterOption, setFilterOption] = useState('');
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
+  const { t } = useTranslation('form');
 
   const filterOptions = {
     'All devices': '',
@@ -412,7 +413,7 @@ const TableD = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />

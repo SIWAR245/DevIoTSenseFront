@@ -11,6 +11,7 @@ import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation'
 import { fetchSensors, updateSensorById, deleteSensorById } from '@app/utils/apis/sensors'; 
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
 import { getDevicesByAdminId, updateDeviceById } from '@app/utils/apis/devices';
+import { useTranslation } from 'next-i18next';
 
 const filterOptions = {
   'All sensors': '',
@@ -36,6 +37,7 @@ const TableS = () => {
   const [filterOption, setFilterOption] = useState('');
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
+  const { t } = useTranslation('form');
   
   useEffect(() => {
     const fetchAndSetup = async () => {
@@ -245,7 +247,7 @@ const TableS = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />

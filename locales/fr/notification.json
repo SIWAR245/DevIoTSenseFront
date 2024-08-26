@@ -1,0 +1,13 @@
+{
+    "notifications": "Notifications",
+    "markAllRead": "Marquer tout comme lu",
+    "all": "Tout",
+    "devices": "Appareils",
+    "sensors": "Capteurs",
+    "clients": "Clients",
+    "complaints": "Plaintes",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "notificationCount": "{{count}}"
+  }
+  

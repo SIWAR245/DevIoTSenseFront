@@ -21,7 +21,7 @@ const Admins = ({ initialLanguage }) => {
 };
 
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderClientsTab','sidebar','logout']);
+    const translations = await getTranslations(locale,['HeaderClientsTab','sidebar','logout','common','form']);
     return {
         props: {
             initialLanguage: locale,

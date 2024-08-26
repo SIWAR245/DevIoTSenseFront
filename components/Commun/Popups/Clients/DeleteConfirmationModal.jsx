@@ -1,9 +1,13 @@
 import React from 'react';
 import Image from 'next/image';
 import clear from '@public/assets/popupDeleteModal/clearPop.svg';
+import { useTranslation } from 'react-i18next';
 
 const DeleteConfirmation = ({ item, onConfirmDelete, onCancelDelete }) => {
-  console.log(item);
+  const { t } = useTranslation('form');
+
+  if (!item) return null;
+
   return (
     <div className="darkgrey delete-confirmation-overlay">
       <div className="delete-confirmation-container">
@@ -13,20 +17,18 @@ const DeleteConfirmation = ({ item, onConfirmDelete, onCancelDelete }) => {
           </div>
 
           <p>
-            <span className='fw600 f20 center'>Are you sure?</span><br />
-            <span className='f14'>You want to delete the Client </span>
-            <span className='fw600 f12'>{item.firstName}</span>,
-            <span className='fw600 f12'>{item.lastName}</span>
-            <span className='f14'> with email </span>
-            <span className='fw600 f12'>{item.email}</span>
-
-            <span className='f14'>?</span>
+            <span className='fw600 f20 center'>{t('confirmationTitle')}</span><br />
+            <span className='f14'>{t('confirmationMessage', { 
+              firstName: item.firstName,
+              lastName: item.lastName,
+              email: item.email
+            })}</span>
           </p>
         </div>
 
         <div className="button-container">
-          <button className="confirm-button" onClick={onConfirmDelete}>Yes, Delete</button>
-          <button className="cancel-button" onClick={onCancelDelete}>No, Cancel</button>
+          <button className="confirm-button" onClick={onConfirmDelete}>{t('confirmButton')}</button>
+          <button className="cancel-button" onClick={onCancelDelete}>{t('cancelButton')}</button>
         </div>
       </div>
     </div>

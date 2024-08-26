@@ -26,7 +26,7 @@ import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
 import jwt from 'jsonwebtoken';
-
+import { useTranslation } from 'next-i18next';
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
 
@@ -62,7 +62,8 @@ const Sensor = () => {
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
   const [thresholdMax, setThresholdMax] = useState(50); 
-  const [filter, setFilter] = useState('Journalier'); 
+  const [filter, setFilter] = useState('Journalier');
+  const { t } = useTranslation('dashboard');  
 
   useEffect(() => {
     const getDevices = async () => {
@@ -198,7 +199,7 @@ const Sensor = () => {
       <button className="pt-5" onClick={handleReturnClick} style={{ cursor: 'pointer' }}>
         <Image src={returnIcon} alt="return" width={30} height={30} />
       </button>
-      <h2 className="text-white font-bold text-center pb-5 f25">Sensor Data</h2>
+      <h2 className="text-white font-bold text-center pb-5 f25">{t('Sensor Data')}</h2>
       <div className="flex justify-between items-start">
         <div className="flex space-x-4 items-center">
           <div className="relative">
@@ -207,7 +208,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Device</option>
+              <option value="" disabled hidden>{t('selectDevice')}</option>
               {devices.map((device) => (
                 <option key={device._id} value={device._id}>
                   {device.deviceName}
@@ -224,7 +225,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedSensor(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Sensor</option>
+              <option value="" disabled hidden>{t('selectSensor')}</option>
               {sensors.map((sensor) => (
                 <option key={sensor._id} value={sensor._id}>
                   {sensor.type}:({sensor.state})
@@ -232,13 +233,13 @@ const Sensor = () => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={sensorG} width={20} height={20} alt="sensor" />
+              <Image src={sensorG} width={20} height={20} alt={t('sensor')}/>
             </div>
           </div>
         </div>
         <div className="flex flex-col items-end ml-4">
           <div className="notification-filters">
-            {['Journalier', 'Hebdomadaire', 'Mensuelle', 'Annuelle'].map(type => (
+          {[t('Journalier'), t('Hebdomadaire'), t('Mensuelle'), t('Annuelle')].map(type => (
               <button
                 key={type}
                 onClick={() => handleFilterChange(type)}

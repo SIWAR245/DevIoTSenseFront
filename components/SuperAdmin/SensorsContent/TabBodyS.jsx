@@ -96,7 +96,6 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
             </td>
             <td className='pl23 center f10'>{row.startIndex}</td>
             <td className='pl23 center f10'>{row.coefficient}</td>
-            <td className='pl23 center f10'>{row.params}</td>
             <td className='text-center '>
               <div className="flex">
                 <button onClick={() => handleEditClick(row._id)}>

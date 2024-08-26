@@ -12,8 +12,10 @@ import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation'
 import AddAdmin from '@components/Commun/Popups/Admins/AddForm';
 import axios from 'axios';
 import { updateDeviceById, getDevicesByAdminId } from '@app/utils/apis/devices';
+import { useTranslation } from 'react-i18next';
 
 const Table = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -157,7 +159,6 @@ const Table = () => {
     }
   };
   
-
   const handleEdit = (id) => {
     console.log('Editing admin with id:', id);
   };
@@ -222,7 +223,7 @@ const Table = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />
