@@ -12,8 +12,10 @@ import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation'
 import AddAdmin from '@components/Commun/Popups/Admins/AddForm';
 import axios from 'axios';
 import { updateDeviceById, getDevicesByAdminId } from '@app/utils/apis/devices';
+import { useTranslation } from 'react-i18next';
 
 const Table = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -34,7 +36,7 @@ const Table = () => {
     const fetchAdmins = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.get('http://localhost:3008/users/role/admin', {
+        const response = await axios.get('http://162.19.25.155:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -49,7 +51,7 @@ const Table = () => {
 
     fetchAdmins();
 
-    const ws = new WebSocket('ws://localhost:3008');
+    const ws = new WebSocket('ws://162.19.25.155:3008');
 
     ws.onopen = () => {
       console.log('Connected to WebSocket server');
@@ -121,7 +123,7 @@ const Table = () => {
       ));
 
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3008/users/role/enduser', {
+      const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -133,7 +135,7 @@ const Table = () => {
         if (enduser.createdByAdmin.includes(id)) {
           const updatedCreatedByAdmin = enduser.createdByAdmin.filter(adminId => adminId !== id);
           await axios.put(
-            `http://localhost:3008/users/updateEndUser/${enduser._id}`,
+            `http://162.19.25.155:3008/users/updateEndUser/${enduser._id}`,
             { createdByAdmin: updatedCreatedByAdmin },
             {
               headers: {
@@ -145,7 +147,7 @@ const Table = () => {
         }
       }));
   
-      await axios.delete(`http://localhost:3008/users/${id}`, {
+      await axios.delete(`http://162.19.25.155:3008/users/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -157,7 +159,6 @@ const Table = () => {
     }
   };
   
-
   const handleEdit = (id) => {
     console.log('Editing admin with id:', id);
   };
@@ -222,7 +223,7 @@ const Table = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />

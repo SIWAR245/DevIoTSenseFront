@@ -46,7 +46,7 @@ const Table = () => {
   
       const loggedInAdminId = decodedToken.userId; 
   
-      const response = await axios.get('http://localhost:3008/users/role/enduser', {
+      const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -66,7 +66,7 @@ const Table = () => {
 
   useEffect(() => {
     fetchEndusers();
-    const ws = new WebSocket('ws://localhost:3008');
+    const ws = new WebSocket('ws://162.19.25.155:3008');
 
     ws.onopen = () => {
       console.log('Connected to WebSocket server');
@@ -137,13 +137,13 @@ const Table = () => {
   
       const userId = decodedToken.userId;
   
-      const clientResponse = await axios.get(`http://localhost:3008/users/${id}`, {
+      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
       const clientName = clientData.firstName && clientData.lastName ? `${clientData.firstName} ${clientData.lastName}` : 'Unknown Client';
   
-      const userResponse = await axios.get(`http://localhost:3008/users/${userId}`, {
+      const userResponse = await axios.get(`http://162.19.25.155:3008/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const userData = userResponse.data;
@@ -193,7 +193,7 @@ const Table = () => {
   
   const checkApprovalStatus = async (notificationId, clientId) => {
     try {
-      const response = await axios.get(`http://localhost:3010/api/notifications/${notificationId}/status`);
+      const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
       const notification = response.data;
   
       if (!notification) {
@@ -220,7 +220,7 @@ const Table = () => {
       if (actionStatus === 'approved') {
         try {
         
-          const userResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const userResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token')}`,
             },
@@ -235,7 +235,7 @@ const Table = () => {
           const updatedAdmins = user.createdByAdmin.filter(adminId => adminId !== userId);
 
           const updateResponse = await axios.put(
-            `http://localhost:3008/users/updateEndUser/${clientId}`,
+            `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
             { createdByAdmin: updatedAdmins },
             {
               headers: {
@@ -360,7 +360,7 @@ const Table = () => {
             )}
           </div>
           <div className='flex mt-2 mb-1'>
-            <DateFilter onChange={handleDateFilterChange} />
+            <DateFilter onChange={handleDateFilterChange}  />
             <DropdownFilter
               options={sortOptions}
               onChange={handleSortChange}

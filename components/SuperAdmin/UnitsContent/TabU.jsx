@@ -28,7 +28,7 @@ const TableU = () => {
 
   useEffect(() => {
     fetchUnitData();
-    const ws = new WebSocket('ws://localhost:3004'); 
+    const ws = new WebSocket('ws://162.19.25.155:3004'); 
 
     ws.onmessage = (event) => {
       console.log('Raw WebSocket message:', event.data); 

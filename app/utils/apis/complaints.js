@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3004/complaints';
+const API_URL = 'http://162.19.25.155:3004/complaints';
 
 export const createComplaint = async (complaintData) => {
     try {

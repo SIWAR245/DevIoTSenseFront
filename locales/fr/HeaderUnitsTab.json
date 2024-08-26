@@ -1,1 +1,7 @@
-{"actions":"Actions","name":"Unité"}
+{
+    "SensorType": "Type de Capteur",
+    "MeasuredParameter": "Paramètre Mesuré",
+    "unitName": "Nom de l'Unité",
+    "Abbreviation": "Abréviation",
+    "actions": "Actions"
+  }

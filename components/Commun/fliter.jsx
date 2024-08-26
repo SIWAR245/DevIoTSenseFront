@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Filter from '/public/assets/filter.svg';
+import { useTranslation } from 'next-i18next';
 
 function DropdownFilter({ options, onChange }) {
+  const { t } = useTranslation('common'); 
   const [selectedOption, setSelectedOption] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
@@ -20,8 +22,8 @@ function DropdownFilter({ options, onChange }) {
     <div className="dropdown-filter-container">
       <button className="dropdown-toggle" onClick={toggleDropdown}>
         <div className="icon-container">
-          <Image src={Filter} alt="filter-icon" className="filter-icon" width={18} height={18} />
-          <span className="placeholder-text">{selectedOption || 'Filter'}</span>
+          <Image src={Filter} alt={t('filterIconAlt')} className="filter-icon" width={18} height={18} />
+          <span className="placeholder-text">{selectedOption || t('filter')}</span>
         </div>
       </button>
       {isOpen && (

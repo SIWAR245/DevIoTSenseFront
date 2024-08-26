@@ -11,8 +11,10 @@ import axios from 'axios';
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
 import { v4 as uuidv4 } from 'uuid'; 
 import { sendNotification } from '@app/utils/apis/notifications';
+import { useTranslation } from 'next-i18next';
 
 const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
+  const { t } = useTranslation('form');
   const [alertMessage, setAlertMessage] = useState('');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [showErrorAlert, setShowErrorAlert] = useState(false);
@@ -30,6 +32,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     longitude: '',
     paymentStatus: false,  
     paymentDate: '',
+    frequency: '',
   });
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
@@ -49,7 +52,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         latitude: location?.coordinates[1] || '', 
         longitude: location?.coordinates[0] || '',
         paymentStatus: initialDeviceData.paymentStatus || false,  
-        paymentDate: initialDeviceData.paymentDate || '',  
+        paymentDate: initialDeviceData.paymentDate || '', 
+        frequency: initialDeviceData.frequency || '', 
       });
       setInitialAdminID(initialDeviceData.adminID);
     } else {
@@ -67,6 +71,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         longitude: '',
         paymentStatus: false,
         paymentDate: '',
+        frequency: '',
         
       });
       setInitialAdminID('');
@@ -99,13 +104,13 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchSensors(),
         fetchSensorTypes(),
         
-        axios.get('http://localhost:3008/users/role/admin', {
+        axios.get('http://162.19.25.155:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         }).then(response => response.data),
     
-        axios.get('http://localhost:3008/users/role/enduser', {
+        axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -120,7 +125,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       setClients(allClientsData);
     } catch (error) {
       console.error('Error fetching initial data:', error);
-      setAlertMessage('Error fetching initial data');
+      setAlertMessage(t('Error fetching initial data'));
       setShowErrorAlert(true);
     }
   };
@@ -145,6 +150,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       ...deviceData,
       adminID: value,
       admin: admins.find(admin => admin._id === value)?.firstName || ''
+    });
+  } else if (name === 'frequency') {
+    setDeviceData({
+      ...deviceData,
+      frequency: value,
     });
   } else if (name === 'sensors') {
     const sensorsUUID = uuidv4();
@@ -211,25 +221,26 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       }
     } catch (error) {
       console.error('Error removing sensor:', error.response ? error.response.data : error.message);
-      setAlertMessage('Error removing sensor');
+      setAlertMessage(t('Error removing sensor'));
       setShowErrorAlert(true);
     }
   };
   
   const validateForm = () => {
-    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID', 'sensors', 'status'];
+    const requiredFields = ['deviceName', 'macAddress', 'countryId', 'state', 'adminID', 'sensors', 'status', 'frequency'];
+
     
     const macAddressRegex = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
 
     for (const field of requiredFields) {
       if (!deviceData[field]) {
-        setAlertMessage('Please fill in all the required fields !');
+        setAlertMessage(t('Please fill in all the required fields !'));
         setShowErrorAlert(true);
         return false;
       }
     }
     if (deviceData.macAddress && !macAddressRegex.test(deviceData.macAddress)) {
-      setAlertMessage('Please enter a valid MAC address !');
+      setAlertMessage(t('Please enter a valid MAC address !'));
       setShowErrorAlert(true);
       return false;
     }
@@ -237,7 +248,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   };
 
   const getChangesMessage = (deviceName, initialData, updatedData) => {
-    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status'];
+    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status','frequency'];
     const changes = [];
 
     for (const key of fieldsToCheck) {
@@ -247,7 +258,9 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         if (updatedValue !== initialValue &&
             (updatedValue !== '' && updatedValue != null && !Number.isNaN(updatedValue))) {
             const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            changes.push(`In ${deviceName}, the  ${formattedKey} is changed to ${updatedValue}`);
+            changes.push(
+              `${t('In')} ${deviceName}, ${t('the')} ${t(formattedKey)} ${t('is changed to')} ${updatedValue}`
+          );
         }
     }
 
@@ -280,8 +293,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
        
         const sensorsMessage = sensorsMessageParts.length === 1
-            ? `In device ${deviceName}, a new sensor added ${sensorsMessageParts[0]}`
-            : `In device ${deviceName}, new sensors added: ${sensorsMessageParts.join(', ')}`;
+        ? `${t('In device')} ${deviceName}, ${t('a new sensor added')} ${sensorsMessageParts[0]}`
+        : `${t('In device')} ${deviceName}, ${t('new sensors added')}: ${sensorsMessageParts.join(', ')}`;
         
         changes.push(sensorsMessage);
     }
@@ -295,8 +308,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   try {
       const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
       if (selectedAdmin) {
-          const notificationType = 'Devices';
-          const title = 'Device Update';
+          const notificationType = t('Devices');
+          const title = t('Device Update');
           const read = false;
           const changesMessage = getChangesMessage(deviceData.deviceName, initialDeviceData, updatedDeviceData);
           const notificationMessage = `\n${changesMessage}`;
@@ -349,10 +362,9 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const token = localStorage.getItem('token');
       const adminObjectId = deviceData.adminID;
 
-      // Update client createdByAdmin field
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
 
@@ -361,14 +373,14 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
           if (!updatedCreatedByAdmin.includes(adminObjectId)) {
             await axios.put(
-              `http://localhost:3008/users/updateEndUser/${clientId}`,
+              `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
               { createdByAdmin: [...updatedCreatedByAdmin, adminObjectId] },
               { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
             );
           }
         } catch (error) {
           console.error('Error updating client createdByAdmin:', error.response ? error.response.data : error.message);
-          setAlertMessage('Error updating client');
+          setAlertMessage(t('Error updating client'));
           setShowErrorAlert(true);
         }
       }));
@@ -382,12 +394,12 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
           const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
           if (selectedClient && selectedAdmin) {
-            const notificationType = 'Devices';
-            const title = 'Client Added';
-            const titleClient = 'Device Assignement Update';
+            const notificationType = t('Devices');
+            const title = t('Client Added');
+            const titleClient = t('Device Assignement Update');
             const read = false;
-            const notificationMessage = `In ${deviceData.deviceName}, a new client is added: "${selectedClient.firstName} ${selectedClient.lastName}"`;
-            const notificationMessageClient = `You have been added to "${deviceData.deviceName}"`;
+            const notificationMessage = `${t('In')} ${deviceData.deviceName}, ${t('a new client is added')}: "${selectedClient.firstName} ${selectedClient.lastName}"`;
+            const notificationMessageClient = `${t('You have been added to')} "${deviceData.deviceName}"`;
             const timestamp = new Date().toISOString();
 
             await sendNotification('client', clientId, notificationMessageClient, notificationType, timestamp, titleClient, read);
@@ -404,14 +416,14 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
           const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
           if (selectedClient && selectedAdmin) {
-            const notificationType = 'Devices';
-            const title = 'Client Removed';
-            const titleClient = 'Device Assignement';
+            const notificationType = t('Devices');
+            const title = t('Client Removed');
+            const titleClient = t('Device Assignment');
             const read = false;
-            const notificationMessageClient = `You have been removed from "${deviceData.deviceName}"`;
-            const notificationMessage = `In ${deviceData.deviceName}, a client is removed: "${selectedClient.firstName} ${selectedClient.lastName}"`;
+            const notificationMessageClient = `${t('You have been removed from')} "${deviceData.deviceName}"`;
+            const notificationMessage = `${t('In')} ${deviceData.deviceName}, ${t('a client is removed')}: "${selectedClient.firstName} ${selectedClient.lastName}"`;
             const timestamp = new Date().toISOString();
-
+    
             await sendNotification('client', clientId, notificationMessageClient, notificationType, timestamp, titleClient, read);
             await sendNotification('admin', selectedAdmin._id, notificationMessage, notificationType, timestamp, title, read);
           }
@@ -430,11 +442,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         const newAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
         if (oldAdmin) {
-          await sendAdminNotification(oldAdmin._id, 'Devices', `You have been removed from "${deviceData.deviceName}".`);
+          await sendAdminNotification(oldAdmin._id, t('Devices'),  `${t('You have been removed from')} "${deviceData.deviceName}".`);
         }
 
         if (newAdmin) {
-          await sendAdminNotification(newAdmin._id, 'Devices', `You have been assigned to the "${deviceData.deviceName}".`);
+          await sendAdminNotification(newAdmin._id, t('Devices'),`${t('You have been assigned to')} "${deviceData.deviceName}".`);
         }
       }
 
@@ -445,7 +457,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       }, 2000);
     } catch (error) {
       console.error('Error updating device:', error);
-      setAlertMessage('Error updating device');
+      setAlertMessage(t('Error updating device'));
       setShowErrorAlert(true);
     }
   };
@@ -456,7 +468,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const token = localStorage.getItem('token');
       const timestamp = new Date().toISOString();
   
-      await sendNotification('admin', adminId, message, 'Devices', timestamp, title, false);
+      await sendNotification('admin', adminId, message, t('Devices'), timestamp, title, false);
       console.log(`Notification sent to admin ${adminId}`);
     } catch (error) {
       console.error('Error sending admin notification:', error);
@@ -466,7 +478,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const updateClientCreatedByAdmin = async (clientId, adminId) => {
     try {
       const token = localStorage.getItem('token');
-      const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
@@ -474,7 +486,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const updatedCreatedByAdmin = clientData.createdByAdmin.filter(id => id !== adminId);
 
       await axios.put(
-        `http://localhost:3008/users/updateEndUser/${clientId}`,
+        `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
         { createdByAdmin: updatedCreatedByAdmin },
         { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
       );
@@ -482,7 +494,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       console.log('Client successfully updated');
     } catch (error) {
       console.error('Error updating client createdByAdmin:', error.response ? error.response.data : error.message);
-      setAlertMessage('Error updating client');
+      setAlertMessage(t('Error updating client'));
       setShowErrorAlert(true);
     }
   };
@@ -511,7 +523,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Device updated successfully!" onClose={handleCloseAlerts} />}
+      {showSuccessAlert && <SuccessAlert message={t('Device updated successfully!')} onClose={handleCloseAlerts} />}
       {showErrorAlert && <ErrorAlert message={alertMessage} onClose={handleCloseAlerts} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -524,7 +536,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
               id="deviceName"
               name="deviceName"
               className="input-field mr-2"
-              placeholder="Device Name"
+              placeholder={t('Device Name')}
               value={deviceData.deviceName}
               onChange={handleChange}
             />
@@ -533,7 +545,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="macAddress"
             name="macAddress"
             className="input-field"
-            placeholder="Mac Address"
+            placeholder={t('Mac Address')}
             value={deviceData.macAddress}
             onChange={handleChange}
           />
@@ -548,7 +560,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
               value={deviceData.countryId}
               onChange={handleChange}
             >
-              <option value="" disabled>Select Country</option>
+              <option value="" disabled>{t('Select Country')}</option>
               {countries.map((country) => (
                 <option key={country.id} value={country.id}>
                   {country.name}
@@ -562,7 +574,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.state}
             onChange={handleChange}
           >
-            <option value="" disabled>Select State</option>
+            <option value="" disabled>{t('Select State')}</option>
             {states
               .filter((state) => state.country_id === parseInt(deviceData.countryId))
               .map((state) => (
@@ -580,7 +592,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="latitude"
             name="latitude"
             className="input-field mr-2"
-            placeholder="Latitude"
+            placeholder={t('Latitude')}
             value={deviceData.latitude}
             onChange={handleChange}
           />
@@ -589,7 +601,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="longitude"
             name="longitude"
             className="input-field"
-            placeholder="Longitude"
+            placeholder={t('Longitude')}
             value={deviceData.longitude}
             onChange={handleChange}
           />
@@ -603,7 +615,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.adminID}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Admin</option>
+            <option value="" disabled>{t('Select Admin')}</option>
             {admins.map((admin) => (
               <option key={admin._id} value={admin._id}>
                 {admin.firstName} {admin.lastName}
@@ -626,7 +638,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             }
           }}
           >
-            <option value="" disabled>Select Client</option>
+            <option value="" disabled>{t('Select Client')}</option>
             {clients
             .filter(client => !deviceData.clientsIDs.includes(client._id)) 
             .map(client => (
@@ -660,7 +672,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             onChange={handleChange}
             value=""
           >
-            <option value="" disabled>Select Sensor</option>
+            <option value="" disabled>{t('Select Sensor')}</option>
             {sensorTypes.map((sensor) => (
               <option key={sensor._id} value={sensor._id}>
                 {sensor.sensorReference}
@@ -686,14 +698,25 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.status}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Status</option>
-            <option value="In use">In Use</option>
-            <option value="Suspended">Suspended</option>
-            <option value="Maintenance">Maintenance</option>
+            <option value="" disabled>{t('Select Status')}</option>
+            <option value="In use">{t('In use')}</option>
+            <option value="Maintenance">{t('Maintenance')}</option>
+            <option value="Suspended">{t('Suspended')}</option>
           </select>
         </div>
+        <div className='form-group' >
+          <input
+            type="text"
+            id="frequency"
+            name="frequency"
+            value={deviceData.frequency}
+            onChange={handleChange}
+            className='input-field'
+            placeholder='Frequency (seconds)'
+          />
+      </div>
         <button type="submit" className="submit-button">
-          Update
+        {t('Update')}
         </button>
       </form>
     </div>

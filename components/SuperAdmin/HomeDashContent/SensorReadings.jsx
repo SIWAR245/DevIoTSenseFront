@@ -7,7 +7,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip, 
   Legend,
   Brush,
   Label,
@@ -18,7 +18,6 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import io from 'socket.io-client';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css'; 
 import { fetchDevices } from '../../../app/utils/apis/devices';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
@@ -26,7 +25,7 @@ import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
-
+import { useTranslation } from 'next-i18next';
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
 
@@ -63,6 +62,15 @@ const Sensor = () => {
   const [thresholdMin, setThresholdMin] = useState(0);
   const [thresholdMax, setThresholdMax] = useState(50); 
   const [filter, setFilter] = useState('Journalier'); 
+  const [language, setLanguage] = useState('en'); 
+  const { t } = useTranslation('dashboard'); 
+
+  useEffect(() => {
+    const storedLanguage = localStorage.getItem('language');
+    if (storedLanguage) { 
+      setLanguage(storedLanguage);
+    }
+  }, []);
 
   useEffect(() => {
     const getDevices = async () => {
@@ -151,7 +159,7 @@ const Sensor = () => {
 
           fetchData();
 
-          const socketInstance = io('http://localhost:3001');
+          const socketInstance = io('http://162.19.25.155:3001');
           setSocket(socketInstance);
 
           socketInstance.on('sensorData', (newReading) => {
@@ -185,9 +193,9 @@ const Sensor = () => {
   return (
     <>
       <button className="pt-5" onClick={handleReturnClick} style={{ cursor: 'pointer' }}>
-        <Image src={returnIcon} alt="return" width={30} height={30} />
+        <Image src={returnIcon} alt={t('return')} width={30} height={30} />
       </button>
-      <h2 className="text-white font-bold text-center pb-5 f25">Sensor Data</h2>
+      <h2 className="text-white font-bold text-center pb-5 f25">{t('Sensor Data')}</h2>
       <div className="flex justify-between items-start">
         <div className="flex space-x-4 items-center">
           <div className="relative">
@@ -196,7 +204,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Device</option>
+              <option value="" disabled hidden>{t('selectDevice')}</option>
               {devices.map((device) => (
                 <option key={device._id} value={device._id}>
                   {device.deviceName}
@@ -204,7 +212,7 @@ const Sensor = () => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={deviceG} width={20} height={20} alt="device" />
+              <Image src={deviceG} width={20} height={20} alt={t('device')} />
             </div>
           </div>
           <div className="relative">
@@ -213,7 +221,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedSensor(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Sensor</option>
+              <option value="" disabled hidden>{t('selectSensor')}</option>
               {sensors.map((sensor) => (
                 <option key={sensor._id} value={sensor._id}>
                   {sensor.type}:({sensor.state})
@@ -221,13 +229,13 @@ const Sensor = () => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={sensorG} width={20} height={20} alt="sensor" />
+              <Image src={sensorG} width={20} height={20} alt={t('sensor')} />
             </div>
           </div>
         </div>
         <div className="flex flex-col items-end ml-4">
           <div className="notification-filters">
-            {['Journalier', 'Hebdomadaire', 'Mensuelle', 'Annuelle'].map(type => (
+            {[t('Journalier'), t('Hebdomadaire'), t('Mensuelle'), t('Annuelle')].map(type => (
               <button
                 key={type}
                 onClick={() => handleFilterChange(type)}
@@ -238,29 +246,6 @@ const Sensor = () => {
             ))}
           </div>
         </div>
-        {/* <div className="flex space-x-4 items-center">
-          <DatePicker
-            selected={startDate}
-            onChange={(date) => setStartDate(date)}
-            selectsStart
-            startDate={startDate}
-            endDate={endDate}
-            placeholderText="Select Start Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }}
-          />
-          <DatePicker
-            selected={endDate}
-            onChange={(date) => setEndDate(date)}
-            selectsEnd
-            startDate={startDate}
-            endDate={endDate}
-            minDate={startDate}
-            placeholderText="Select End Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }} 
-          />
-        </div> */}
       </div>
       <div className="SensorReadingsContainer relative">
         <div style={{ textAlign: 'center' }}>
@@ -272,14 +257,14 @@ const Sensor = () => {
                 tickFormatter={formatXAxisTick} 
                 tick={{ fill: '#ffffff' }}
               >
-                <Label value="Time" offset={0} position="insideBottom" fill="#ffffff" />
+                <Label value={t('Time')} offset={0} position="insideBottom" fill="#ffffff" />
               </XAxis>
               <YAxis
                 tickFormatter={formatYAxisTick} 
                 tick={{ fill: '#ffffff' }}
                 domain={[rangeMin, rangeMax]}
               >
-                <Label value="Value" angle={-90} position="insideLeft" fill="#ffffff" />
+                <Label value={t('Value')} angle={-90} position="insideLeft" fill="#ffffff" />
               </YAxis>
               <Tooltip 
                 formatter={(value, name) => [value, name]} 
@@ -298,7 +283,7 @@ const Sensor = () => {
               <Brush dataKey="timestamp" height={30} stroke="#5D69F3" />
               <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Range Min" 
+                  value={t('Range Min')} 
                   position="left" 
                   offset={19} 
                   fill="#ffffff" 
@@ -307,7 +292,7 @@ const Sensor = () => {
               </ReferenceLine>
               <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Range Max" 
+                  value={t('Range Max')} 
                   className='pt-5'
                   position="left" 
                   offset={22} 
@@ -318,7 +303,7 @@ const Sensor = () => {
               <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
                   className='pt-2'
-                  value="Threshold Min" 
+                  value={t('Threshold Min')} 
                   position="left" 
                   offset={22} 
                   fill="#ffffff" 
@@ -327,7 +312,7 @@ const Sensor = () => {
               </ReferenceLine>
               <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Threshold Max" 
+                  value={t('Threshold Max')} 
                   position="left" 
                   offset={22} 
                   fill="#ffffff" 

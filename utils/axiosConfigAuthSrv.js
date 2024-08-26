@@ -3,7 +3,7 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:3389', 
+  baseURL: 'http://162.19.25.155:3389', 
 });
 
 axiosInstance.interceptors.request.use(

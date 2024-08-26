@@ -7,8 +7,11 @@ import 'react-phone-input-2/lib/style.css';
 import PhoneInput from 'react-phone-input-2';
 import profilePlaceholder from '../../../../public/assets/profile.svg';
 import axios from 'axios';
+import { useTranslation } from 'next-i18next';
+
 
 const UpdateClient = ({ isOpen, onClose, clientData }) => {
+  const { t } = useTranslation('form');
   const fileInputRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
@@ -16,7 +19,6 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
   const [errorMessage, setErrorMessage] = useState('');
   const [phone, setPhone] = useState('');
   const [token, setToken] = useState('');
-  const [role, setRole] = useState('');
   const [profileImage, setProfileImage] = useState('');
   const [clientDataState, setClientDataState] = useState(clientData);
 
@@ -42,7 +44,6 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
     if (clientData) {
       setPhone(clientData.phoneNumber || '');
       setProfileImage(clientData.profileImage || '');
-      setRole(clientData.role || 'enduser');
     }
   }, [clientData]);
 
@@ -63,7 +64,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
 
     try {
       const response = await axios.put(
-        `http://localhost:3008/users/updateEndUser/${clientData._id}`,
+        `http://162.19.25.155:3008/users/updateEndUser/${clientData._id}`,
         formData,
         {
           headers: {
@@ -85,7 +86,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
       }
     } catch (error) {
       console.error('Error updating Client:', error);
-      setErrorMessage('Error updating Client. Please try again.');
+      setErrorMessage(t('Error updating Client. Please try again.'));
       setShowErrorAlert(true);
     }
   };
@@ -120,7 +121,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" width={25} height={25} />
       </button>
-      {showSuccessAlert && <SuccessAlert message="Client updated successfully!" onClose={closeSuccessAlert} />}
+      {showSuccessAlert && <SuccessAlert message={t('Client updated successfully!')} onClose={closeSuccessAlert} />}
       {showErrorAlert && <ErrorAlert message={errorMessage} onClose={closeErrorAlert} />}
 
       <form className="mt-5" onSubmit={handleSubmit}>
@@ -132,7 +133,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
           <div className="image-container flex justify-center items-center" onClick={handleFileSelect}>
             <Image
               className="selected-image"
-              src={clientData && clientData.profileImage ? `http://localhost:3008/uploads/${clientData.profileImage}` : profilePlaceholder}
+              src={clientData && clientData.profileImage ? `http://162.19.25.155:3008/uploads/${clientData.profileImage}` : profilePlaceholder}
               alt="placeholder"
               width={80}
               height={80}
@@ -159,7 +160,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
               id="firstName"
               name="firstName"
               className="input-field mr-2"
-              placeholder="First Name"
+              placeholder={t('First Name')}
               defaultValue={clientData && clientData.firstName ? clientData.firstName : ''}
               required
             />
@@ -168,7 +169,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
               id="lastName"
               name="lastName"
               className="input-field"
-              placeholder="Last Name"
+              placeholder={t('Last Name')}
               defaultValue={clientData && clientData.lastName ? clientData.lastName : ''}
               required
             />
@@ -181,7 +182,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
             id="email"
             name="email"
             className="input-field read-only"
-            placeholder="Email"
+            placeholder={t('Email')}
             defaultValue={clientData && clientData.email ? clientData.email : ''}
             readOnly
             required
@@ -202,24 +203,9 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
           />
         </div>
 
-        <div className="form-group select-container">
-          <select
-            id="State"
-            name="role"
-            className="input-field custom-select"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            required
-          >  
-            <option value="" disabled>Select Role</option>
-            <option value="secondaryadmin">Secondary Admin</option>
-            <option value="enduser">End User</option>
-          </select>
-        </div>
-
         <div className="flex justify-center items-center">
           <button type="submit" className="submit-button">
-            Update
+          {t('Update')}
           </button>
         </div>
       </form>

@@ -26,7 +26,7 @@ const NotificationPopup = ({ onClose }) => {
             }
 
             try {
-                const response = await axios.get(`http://localhost:3010/api/user/${userId}`);
+                const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}`);
                 setNotifications(response.data);
             } catch (error) {
                 console.error('Failed to fetch notifications:', error);
@@ -59,7 +59,7 @@ const NotificationPopup = ({ onClose }) => {
             const userId = localStorage.getItem('userId');
             if (!userId) throw new Error('User ID not found');
             
-            await axios.post(`http://localhost:3010/api/notifications/markAllAsRead`, { userId });
+            await axios.post(`http://162.19.25.155:3010/api/notifications/markAllAsRead`, { userId });
             setNotifications(prevNotifications => prevNotifications.map(notification => ({ ...notification, read: true })));
         } catch (error) {
             console.error('Failed to mark all notifications as read:', error);
@@ -75,7 +75,7 @@ const NotificationPopup = ({ onClose }) => {
             const userId = localStorage.getItem('userId');
             if (!userId) throw new Error('User ID not found');
 
-            await axios.patch(`http://localhost:3010/api/notifications/action`, {
+            await axios.patch(`http://162.19.25.155:3010/api/notifications/action`, {
                 notificationId,
                 actionStatus: action,
             });

@@ -5,8 +5,11 @@ import SuccessAlert from '@components/Commun/Alerts/success-alert';
 import ErrorAlert from '@components/Commun/Alerts/error-alert'; 
 import { updateSensorById } from '@app/utils/apis/sensors'; 
 import { fetchUnits } from '@app/utils/apis/units'; 
+import { useTranslation } from 'react-i18next';
+
 
 const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
+  const { t } = useTranslation('form');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [showErrorAlert, setShowErrorAlert] = useState(false);
   const [errorAlertMessage, setErrorAlertMessage] = useState('');
@@ -33,14 +36,14 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
     
     for (const field of requiredFields) {
       if (!sensorData[field]) {
-        setErrorAlertMessage('Please fill in all the required fields !');
+        setErrorAlertMessage(t('Please fill in all the required fields !'));
         setShowErrorAlert(true);
         return false;
       }
     }
     
     if (showAdditionalFields && (sensorData.pulse === 'Yes') && (!sensorData.coefficient || !sensorData.startIndex)) {
-      setErrorAlertMessage('Please fill in all the required fields !');
+      setErrorAlertMessage(t('Please fill in all the required fields !'));
       setShowErrorAlert(true);
       return false;
     }
@@ -72,7 +75,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
       }, 2000);
     } catch (error) {
       console.error('Error updating sensor:', (error.response?.data?.message || error.message));
-      setErrorAlertMessage('Error updating sensor: ' + (error.response?.data?.message || error.message));
+      setErrorAlertMessage(t('Error updating sensor:') + (error.response?.data?.message || error.message));
       setShowErrorAlert(true);
     }
   };
@@ -118,7 +121,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Sensor updated successfully!" onClose={closeSuccessAlert} />}
+      {showSuccessAlert && <SuccessAlert message={t('Sensor updated successfully!')} onClose={closeSuccessAlert} />}
       {showErrorAlert && <ErrorAlert message={errorAlertMessage} onClose={closeErrorAlert} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -130,7 +133,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
             id="sensorReference"
             name="sensorReference"
             className="input-field"
-            placeholder="Sensor Reference"
+            placeholder={t('Sensor Reference')}
             value={sensorData.sensorReference || ''}
             onChange={handleChange}
             readOnly
@@ -142,7 +145,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
             id="sensorName"
             name="sensorName"
             className="input-field"
-            placeholder="Sensor Name"
+            placeholder={t('Sensor Name')}
             value={sensorData.sensorName || ''}
             onChange={handleChange}
             readOnly
@@ -157,7 +160,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
             onChange={handleChange}
             disabled
           >
-            <option value="" disabled>Select Unit</option>
+            <option value="" disabled>{t('Select Unit')}</option>
             {units.map((unit) => (
               <option key={unit._id} value={unit.unitName}>{unit.unitName}</option>
             ))}
@@ -170,7 +173,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
               id="rangeMin"
               name="rangeMin"
               className="input-field mr-2"
-              placeholder="Range Min"
+              placeholder={t('Range Min')}
               value={sensorData.rangeMin || ''}
               onChange={handleChange}
               
@@ -180,7 +183,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
               id="rangeMax"
               name="rangeMax"
               className="input-field"
-              placeholder="Range Max"
+              placeholder={t('Range Max')}
               value={sensorData.rangeMax || ''}
               onChange={handleChange}
               
@@ -194,7 +197,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
               id="thresholdMin"
               name="thresholdMin"
               className="input-field mr-2"
-              placeholder="Threshold Min"
+              placeholder={t('Threshold Min')}
               value={sensorData.thresholdMin || ''}
               onChange={handleChange}
             />
@@ -203,7 +206,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
               id="thresholdMax"
               name="thresholdMax"
               className="input-field"
-              placeholder="Threshold Max"
+              placeholder={t('Threshold Max')}
               value={sensorData.thresholdMax || ''}
               onChange={handleChange}
             />
@@ -217,9 +220,9 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
             value={sensorData.state || ''}
             onChange={handleChange}
           >
-             <option value="" disabled>Select State</option>
-            <option value="Enabled">Enabled</option>
-            <option value="Disabled">Disabled</option>
+            <option value="" disabled>{t('Select State')}</option>
+            <option value="Enabled">{t('Enabled')}</option>
+            <option value="Disabled">{t('Disabled')}</option>
           </select>
         </div>
         <div className="form-group select-container">
@@ -231,9 +234,9 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
             onChange={handlePulseChange}
             disabled
           >
-            <option value="" disabled>Select Pulse</option>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
+            <option value="" disabled>{t('Select Pulse')}</option>
+            <option value="Yes">{t('Yes')}</option>
+            <option value="No">{t('No')}</option>
           </select>
         </div>
         {showAdditionalFields && (
@@ -244,7 +247,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
                 id="coefficient"
                 name="coefficient"
                 className="input-field"
-                placeholder="Coefficient"
+                placeholder={t('Coefficient')}
                 value={sensorData.coefficient || ''}
                 onChange={handleChange}
                 disabled
@@ -256,7 +259,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
                 id="startIndex"
                 name="startIndex"
                 className="input-field"
-                placeholder="Start Index"
+                placeholder={t('Start Index')}
                 value={sensorData.startIndex || ''}
                 onChange={handleChange}
               />
@@ -264,7 +267,7 @@ const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
           </>
         )}
         <div className="form-group">
-          <button type="submit" className="submit-button">Update</button>
+          <button type="submit" className="submit-button">{t('Update')}</button>
         </div>
       </form>
     </div>

@@ -32,7 +32,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
           throw new Error('No token found in localStorage.');
         }
 
-        const response = await axios.get('http://localhost:3008/users/role/enduser', {
+        const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -57,7 +57,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
           throw new Error('No token found in localStorage.');
         }
 
-        const response = await axios.get('http://localhost:3008/users/role/admin', {
+        const response = await axios.get('http://162.19.25.155:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }

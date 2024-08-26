@@ -12,7 +12,7 @@ import TableHeaderT from '@components/Commun/Sensors/TabHeaderT';
 import TableBodyT from '@components/Commun/Sensors/TabBodyT';
 import AddType from '@components/Commun/Popups/Sensors/addType';
 
-const socket = io('http://localhost:3001'); 
+const socket = io('http://162.19.25.155:3001'); 
 
 const TableT = () => {
   const [tableData, setTableData] = useState([]);

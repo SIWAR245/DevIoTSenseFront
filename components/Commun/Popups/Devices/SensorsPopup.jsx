@@ -159,23 +159,20 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
   const exportToCSV = (data) => {
     console.log('Exporting to CSV with data:', data);
     const csvRows = [
-      ['Sensor Reference', 'Timestamp', 'Data Value']
+      ['Sensor Reference', 'Timestamp', 'Data Value'],
+      ...data.map(item => [
+        item.reference,
+        formatTimestamp(item.timestamp),
+        item.value,
+      ]),
     ];
-
-    data.forEach(topic => {
-      csvRows.push([
-        topic.reference,
-        formatTimestamp(topic.timestamp),
-        topic.value
-      ]);
-    });
-
+  
     const csvContent = csvRows.map(row => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    saveAs(blob, 'export.csv');
+    saveAs(blob, 'sensor_data.csv');
     console.log('CSV export completed');
   };
-
+  
   const exportToExcel = (data) => {
     console.log('Exporting to Excel with data:', data);
     const worksheet = XLSX.utils.json_to_sheet(data.map(topic => ({
@@ -228,13 +225,28 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
     return buf;
   };
 
-  const handleExport = () => {
-    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
-    const extractedData = extractSensorData(startDate, endDate, frequency, customFrequency);
+  const handleExport = (sensor) => {
+    console.log('Handling export with params:', {
+      startDate: sensor.startDate,
+      endDate: sensor.endDate,
+      frequency: sensor.frequency,
+      customFrequency: sensor.customFrequency,
+      format: sensor.format
+    });
   
+    const extractedData = extractSensorData(
+      sensor.selectedSensors[0], 
+      sensor.startDate,
+      sensor.endDate,
+      sensor.frequency,
+      sensor.customFrequency
+    );
+  
+    console.log('Handling export with params:', { startDate, endDate, frequency, customFrequency });
+   
     console.log('Extracted Data:', extractedData);
   
-    switch (exportFormat) {
+    switch (sensor.format) {
       case 'csv':
         exportToCSV(extractedData);
         break;
@@ -245,10 +257,10 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
         exportToPDF(extractedData);
         break;
       default:
-        console.error('Unknown export format:', exportFormat);
+        console.error('Unknown export format:', sensor.format);
     }
-    
-    handleCancel(); // Close the popup after export
+  
+    closePopup(); 
   };
   
 
@@ -360,7 +372,7 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
                   </select>
                 </label>
                 <button className="export-button" onClick={() => handleExport(sensor)}>Export</button>
-              </div>
+                </div>
             )}
           </div>
         ))}
