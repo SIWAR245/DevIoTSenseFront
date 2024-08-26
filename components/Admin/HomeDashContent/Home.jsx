@@ -16,7 +16,7 @@ import square from '../../../public/assets/MainDash/squareB.svg';
 import chevronD from '../../../public/assets/MainDash/chevronD.svg';
 import { useTranslation } from 'next-i18next';
 
-const HomeA = ({ endusers,devices, sensors}) => {
+const {HomeA} = ({ endusers,devices, sensors}) => {
     
     const { t } = useTranslation('dashboard'); 
 
