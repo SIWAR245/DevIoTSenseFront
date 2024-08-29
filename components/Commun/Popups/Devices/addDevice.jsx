@@ -52,13 +52,13 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           fetchCountries(),
           fetchStates(),
           fetchSensorTypes(),
-          axios.get('http://localhost:3008/users/role/admin', {
+          axios.get('http://162.19.25.155:3008/users/role/admin', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
           }).then(response => response.data),
       
-          axios.get('http://localhost:3008/users/role/enduser', {
+          axios.get('http://162.19.25.155:3008/users/role/enduser', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
@@ -222,7 +222,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -236,7 +236,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           const updateData = { createdByAdmin: updatedCreatedByAdmin };
   
           const updateResponse = await axios.put(
-            `http://localhost:3008/users/updateEndUser/${clientId}`,
+            `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
             updateData,
             {
               headers: {

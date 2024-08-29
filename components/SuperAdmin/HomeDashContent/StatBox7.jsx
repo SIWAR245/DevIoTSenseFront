@@ -41,7 +41,7 @@ const StatBox7 = () => {
     const fetchEnduserById = async (userId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get('http://localhost:3008/users/role/enduser', {
+            const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -57,7 +57,7 @@ const StatBox7 = () => {
 
     const getDeviceById = async (deviceId) => {
         try {
-            const response = await axios.get(`http://localhost:4002/devices/${deviceId}`);
+            const response = await axios.get(`http://162.19.25.155:4002/devices/${deviceId}`);
             return response.data;
         } catch (error) {
             if (error.response && error.response.status === 404) {
@@ -71,7 +71,7 @@ const StatBox7 = () => {
 
     const getValidImageSrc = (src) => {
         if (!src) return '/assets/Navbar/pic.jpg'; 
-        return src.startsWith('http') || src.startsWith('/') ? src : `http://localhost:3008/uploads/${src}`;
+        return src.startsWith('http') || src.startsWith('/') ? src : `http://162.19.25.155:3008/uploads/${src}`;
     };
 
     const handleViewClick = () => {

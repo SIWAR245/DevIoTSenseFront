@@ -68,7 +68,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
 
 
     try {
-      const userResponse = await axios.get(`http://localhost:3008/users/email/${email}`);
+      const userResponse = await axios.get(`http://162.19.25.155:3008/users/email/${email}`);
       if (userResponse.status === 200) {
         setErrorMessage(t('User already exists.'));
         setShowErrorAlert(true);
@@ -106,7 +106,7 @@ const AddAdmin = ({ isOpen, onClose }) => {
       }
 
       const response = await axios.post(
-        'http://localhost:3008/users/admins',
+        'http://162.19.25.155:3008/users/admins',
         formData,
         {
           headers: {

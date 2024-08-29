@@ -94,7 +94,7 @@ const StatBox6 = ({ devices }) => {
   }, [devices]);
 
   useEffect(() => {
-    const socketInstance = io('http://localhost:3001'); 
+    const socketInstance = io('http://162.19.25.155:3001'); 
     setSocket(socketInstance);
 
     socketInstance.on('sensorData', (newReading) => {
