@@ -27,6 +27,7 @@ import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
 import jwt from 'jsonwebtoken';
 import { useTranslation } from 'next-i18next';
+
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
 
@@ -64,6 +65,13 @@ const Sensor = () => {
   const [thresholdMax, setThresholdMax] = useState(50); 
   const [filter, setFilter] = useState('Journalier');
   const { t } = useTranslation('dashboard');  
+ 
+  const filterOptions = {
+    'Journalier': t('Journalier'),
+    'Hebdomadaire': t('Hebdomadaire'),
+    'Mensuelle': t('Mensuelle'),
+    'Annuelle': t('Annuelle'),
+  };
 
   useEffect(() => {
     const getDevices = async () => {
@@ -163,7 +171,7 @@ const Sensor = () => {
 
           fetchData();
 
-          const socketInstance = io('http://162.19.25.155:3001');
+          const socketInstance = io('http://localhost:3001');
           setSocket(socketInstance);
 
           socketInstance.on('sensorData', (newReading) => {
@@ -239,15 +247,15 @@ const Sensor = () => {
         </div>
         <div className="flex flex-col items-end ml-4">
           <div className="notification-filters">
-          {[t('Journalier'), t('Hebdomadaire'), t('Mensuelle'), t('Annuelle')].map(type => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                className={`filter-button ${filter === type ? 'active' : ''}`}
-              >
-                {type}
-              </button>
-            ))}
+          {Object.keys(filterOptions).map(type => (
+            <button
+              key={type}
+              onClick={() => handleFilterChange(type)}
+              className={`filter-button ${filter === type ? 'active' : ''}`}
+            >
+              {filterOptions[type]}
+            </button>
+          ))}
           </div>
         </div>
       </div>

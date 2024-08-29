@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://162.19.25.155:3010/api';
+const API_BASE_URL = 'http://localhost:3010/api';
 
 export const sendNotification = async (role, userId, message, type, timestamp, title, read) => {
   const endpoint = `${API_BASE_URL}/notify`;

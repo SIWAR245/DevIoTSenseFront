@@ -5,7 +5,7 @@ import { useTranslation } from 'next-i18next';
 import { getAllComplaints } from '@app/utils/apis/complaints'; 
 
 const StatBox1 = () => {          
-  const { t } = useTranslation('dashboard'); 
+  const { t } = useTranslation('ComplaintsFilter'); 
   const [complaintCount, setComplaintCount] = useState(0);
   
   useEffect(() => {

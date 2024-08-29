@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://162.19.25.155:3001/sensors';
+const API_URL = 'http://localhost:3001/sensors';
 
 export const fetchSensors = async () => {
   try {

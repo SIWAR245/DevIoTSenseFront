@@ -64,7 +64,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
 
     try {
       const response = await axios.put(
-        `http://162.19.25.155:3008/users/updateEndUser/${clientData._id}`,
+        `http://localhost:3008/users/updateEndUser/${clientData._id}`,
         formData,
         {
           headers: {
@@ -133,7 +133,7 @@ const UpdateClient = ({ isOpen, onClose, clientData }) => {
           <div className="image-container flex justify-center items-center" onClick={handleFileSelect}>
             <Image
               className="selected-image"
-              src={clientData && clientData.profileImage ? `http://162.19.25.155:3008/uploads/${clientData.profileImage}` : profilePlaceholder}
+              src={clientData && clientData.profileImage ? `http://localhost:3008/uploads/${clientData.profileImage}` : profilePlaceholder}
               alt="placeholder"
               width={80}
               height={80}

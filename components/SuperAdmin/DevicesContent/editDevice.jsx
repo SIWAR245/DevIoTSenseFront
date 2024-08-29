@@ -104,13 +104,13 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchSensors(),
         fetchSensorTypes(),
         
-        axios.get('http://162.19.25.155:3008/users/role/admin', {
+        axios.get('http://localhost:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         }).then(response => response.data),
     
-        axios.get('http://162.19.25.155:3008/users/role/enduser', {
+        axios.get('http://localhost:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -248,67 +248,69 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   };
 
   const getChangesMessage = (deviceName, initialData, updatedData) => {
-    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status','frequency'];
+    const fieldsToCheck = ['deviceName', 'macAddress', 'countryName', 'state', 'status', 'frequency'];
     const changes = [];
-
+  
     for (const key of fieldsToCheck) {
-        const initialValue = initialData?.[key];
-        const updatedValue = updatedData?.[key];
-
-        if (updatedValue !== initialValue &&
-            (updatedValue !== '' && updatedValue != null && !Number.isNaN(updatedValue))) {
-            const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            changes.push(
-              `${t('In')} ${deviceName}, ${t('the')} ${t(formattedKey)} ${t('is changed to')} ${updatedValue}`
-          );
-        }
+      const initialValue = initialData?.[key];
+      const updatedValue = updatedData?.[key];
+  
+      if (updatedValue !== initialValue &&
+          (updatedValue !== '' && updatedValue != null && !Number.isNaN(updatedValue))) {
+    
+        const translatedFieldName = t(key);
+  
+        changes.push(
+          `${t('In')} ${deviceName}, ${t('the')} "${translatedFieldName}" ${t('is changed to')} ${updatedValue}`
+        );
+      }
     }
-
+  
     const initialSensors = initialData?.sensors || [];
     const updatedSensors = updatedData?.sensors || [];
-
+  
     const initialSensorsMap = new Map(initialSensors.map(sensor => [sensor._id, sensor]));
     const addedSensors = updatedSensors.filter(sensor => !initialSensorsMap.has(sensor._id));
-
+  
     if (addedSensors.length > 0) {
-        const addedSensorRefsCount = {};
-
-        addedSensors.forEach(sensor => {
-            const sensorRef = sensor.ref;
-            if (addedSensorRefsCount[sensorRef]) {
-                addedSensorRefsCount[sensorRef]++;
-            } else {
-                addedSensorRefsCount[sensorRef] = 1;
-            }
-        });
-
-        const sensorsMessageParts = [];
-        for (const [ref, count] of Object.entries(addedSensorRefsCount)) {
-            if (count === 1) {
-                sensorsMessageParts.push(`"${ref}"`);
-            } else {
-                sensorsMessageParts.push(`"${ref}" (x${count})`);
-            }
+      const addedSensorRefsCount = {};
+  
+      addedSensors.forEach(sensor => {
+        const sensorRef = sensor.ref;
+        if (addedSensorRefsCount[sensorRef]) {
+          addedSensorRefsCount[sensorRef]++;
+        } else {
+          addedSensorRefsCount[sensorRef] = 1;
         }
-
-       
-        const sensorsMessage = sensorsMessageParts.length === 1
+      });
+  
+      const sensorsMessageParts = [];
+      for (const [ref, count] of Object.entries(addedSensorRefsCount)) {
+        if (count === 1) {
+          sensorsMessageParts.push(`"${ref}"`);
+        } else {
+          sensorsMessageParts.push(`"${ref}" (x${count})`);
+        }
+      }
+  
+      const sensorsMessage = sensorsMessageParts.length === 1
         ? `${t('In device')} ${deviceName}, ${t('a new sensor added')} ${sensorsMessageParts[0]}`
         : `${t('In device')} ${deviceName}, ${t('new sensors added')}: ${sensorsMessageParts.join(', ')}`;
-        
-        changes.push(sensorsMessage);
+      
+      changes.push(sensorsMessage);
     }
-
+  
     return changes.length > 0
-        ? `\n${changes.join('\n')}`
-        : 'No changes detected';
-};
+      ? `\n${changes.join('\n')}`
+      : 'No changes detected';
+  };
+  
 
   const sendDeviceNotification = async (initialDeviceData, updatedDeviceData) => {
   try {
       const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
       if (selectedAdmin) {
-          const notificationType = t('Devices');
+          const notificationType = 'Devices';
           const title = t('Device Update');
           const read = false;
           const changesMessage = getChangesMessage(deviceData.deviceName, initialDeviceData, updatedDeviceData);
@@ -364,7 +366,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
 
@@ -373,7 +375,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
           if (!updatedCreatedByAdmin.includes(adminObjectId)) {
             await axios.put(
-              `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
+              `http://localhost:3008/users/updateEndUser/${clientId}`,
               { createdByAdmin: [...updatedCreatedByAdmin, adminObjectId] },
               { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
             );
@@ -394,7 +396,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
           const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
           if (selectedClient && selectedAdmin) {
-            const notificationType = t('Devices');
+            const notificationType = 'Devices';
             const title = t('Client Added');
             const titleClient = t('Device Assignement Update');
             const read = false;
@@ -416,7 +418,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
           const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
           if (selectedClient && selectedAdmin) {
-            const notificationType = t('Devices');
+            const notificationType = 'Devices';
             const title = t('Client Removed');
             const titleClient = t('Device Assignment');
             const read = false;
@@ -442,11 +444,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         const newAdmin = admins.find(admin => admin._id === deviceData.adminID);
 
         if (oldAdmin) {
-          await sendAdminNotification(oldAdmin._id, t('Devices'),  `${t('You have been removed from')} "${deviceData.deviceName}".`);
+          await sendAdminNotification(oldAdmin._id, 'Devices',  `${t('You have been removed from')} "${deviceData.deviceName}".`);
         }
 
         if (newAdmin) {
-          await sendAdminNotification(newAdmin._id, t('Devices'),`${t('You have been assigned to')} "${deviceData.deviceName}".`);
+          await sendAdminNotification(newAdmin._id, 'Devices',`${t('You have been assigned to')} "${deviceData.deviceName}".`);
         }
       }
 
@@ -462,13 +464,12 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     }
   };
 
-
   const sendAdminNotification = async (adminId, title, message) => {
     try {
       const token = localStorage.getItem('token');
       const timestamp = new Date().toISOString();
   
-      await sendNotification('admin', adminId, message, t('Devices'), timestamp, title, false);
+      await sendNotification('admin', adminId, message, 'Devices', timestamp, title, false);
       console.log(`Notification sent to admin ${adminId}`);
     } catch (error) {
       console.error('Error sending admin notification:', error);
@@ -478,7 +479,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const updateClientCreatedByAdmin = async (clientId, adminId) => {
     try {
       const token = localStorage.getItem('token');
-      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
+      const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
@@ -486,7 +487,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const updatedCreatedByAdmin = clientData.createdByAdmin.filter(id => id !== adminId);
 
       await axios.put(
-        `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
+        `http://localhost:3008/users/updateEndUser/${clientId}`,
         { createdByAdmin: updatedCreatedByAdmin },
         { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
       );
@@ -691,10 +692,11 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             ))}
         </div>
         <div className="form-group">
+        <div className='flex'>
           <select
             id="status"
             name="status"
-            className="input-field custom-select"
+            className="input-field custom-select mr-2"
             value={deviceData.status}
             onChange={handleChange}
           >
@@ -703,8 +705,6 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             <option value="Maintenance">{t('Maintenance')}</option>
             <option value="Suspended">{t('Suspended')}</option>
           </select>
-        </div>
-        <div className='form-group' >
           <input
             type="text"
             id="frequency"
@@ -712,9 +712,10 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.frequency}
             onChange={handleChange}
             className='input-field'
-            placeholder='Frequency (seconds)'
+            placeholder={t('placeholder')}
           />
-      </div>
+        </div>
+        </div>
         <button type="submit" className="submit-button">
         {t('Update')}
         </button>

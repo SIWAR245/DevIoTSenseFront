@@ -8,8 +8,9 @@
     "countries": "countries",
     "Complaints": "Last Complaints",
     "ViewAll": "View All",
-    "DeviceSensor": "All Devices Sensor Composition",
+    "DeviceSensor": "All Devices Sensor Composition", 
     "select": "Select a Device",
+    "selectAdmin":"Select an Admin",
     "DStatus": "Device Status Overview",
     "distribution": "Distribution of Sensors by Type",
     "AllDevices": "All Devices",
@@ -33,6 +34,7 @@
     "Status": "Status",
     "Issue": "Issue",
     "fetchComplaintsError": "Error fetching recent complaints",
-    "fetchEnduserError": "Error fetching end user"
+    "fetchEnduserError": "Error fetching end user",
+    "Admin Device Sensor Composition": "Admin Device Composition"
 }
   

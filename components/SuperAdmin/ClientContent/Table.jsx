@@ -28,12 +28,12 @@ const Table = () => {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState(null);
-  const [sortOrder, setSortOrder] = useState('From A to Z');
+  const [sortOrder, setSortOrder] = useState(t('sortOrderAtoZ'));
 
   const fetchEndusers = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
+      const response = await axios.get('http://localhost:3008/users/role/enduser', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -48,7 +48,7 @@ const Table = () => {
 
   useEffect(() => {
     fetchEndusers();
-    const ws = new WebSocket('ws://162.19.25.155:3008');
+    const ws = new WebSocket('ws://localhost:3008');
 
     ws.onopen = () => {
       console.log('Connected to WebSocket server');
@@ -94,11 +94,12 @@ const Table = () => {
       filtered = filtered.filter(item => new Date(item.createdAt).toDateString() === selectedDate.toDateString());
     }
 
-    if (sortOrder === 'From A to Z') {
-      filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
-    } else if (sortOrder === 'From Z to A') {
-      filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
+    if (sortOrder === t('sortOrderAtoZ')) {
+      filtered = filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
+    } else if (sortOrder === t('sortOrderZtoA')) {
+      filtered = filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
     }
+
 
     setFilteredData(filtered);
   };
@@ -133,7 +134,7 @@ const Table = () => {
       }
   
       for (const id of idsArray) {
-        await axios.delete(`http://162.19.25.155:3008/users/${id}`, {
+        await axios.delete(`http://localhost:3008/users/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }
@@ -193,7 +194,7 @@ const Table = () => {
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
-  const sortOptions = ['From A to Z', 'From Z to A'];
+  const sortOptions = [t('sortOrderAtoZ'), t('sortOrderZtoA')];
 
   return (
     <div className="container-tab">

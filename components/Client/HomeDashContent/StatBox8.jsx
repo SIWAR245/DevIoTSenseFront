@@ -80,7 +80,7 @@ const StatBox8 = () => {
 
   return (
     <div className='StatBoxContainer5 rounded-lg shadow-md'>
-      <h1 className='text-white font-bold text-center text-lg pt-2'>{t('DStatus')}</h1>
+      <h1 className='text-white font-bold text-center pt-2'>{t('DStatus')}</h1>
       <ResponsiveContainer width="100%" height={200}>
         <PieChart>
           <Pie

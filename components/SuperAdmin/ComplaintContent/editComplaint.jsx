@@ -65,7 +65,7 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
           'client',               
           initialComplaintData.userId,
           notificationMessage,
-          t('Complaints'),            
+          'Complaints',            
           new Date().toISOString(), 
           t('Complaint Resolved'),   
           false                    

@@ -52,13 +52,13 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           fetchCountries(),
           fetchStates(),
           fetchSensorTypes(),
-          axios.get('http://162.19.25.155:3008/users/role/admin', {
+          axios.get('http://localhost:3008/users/role/admin', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
           }).then(response => response.data),
       
-          axios.get('http://162.19.25.155:3008/users/role/enduser', {
+          axios.get('http://localhost:3008/users/role/enduser', {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('token')}`
             }
@@ -135,20 +135,20 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
     
     for (const field of requiredFields) {
       if (!deviceData[field] || (field === 'sensors' && deviceData.sensors.length === 0)) {
-        setAlertMessage('Please fill in all the required fields!');
+        setAlertMessage(t('Please fill in all the required fields!'));
         setShowErrorAlert(true);
         return false;
       }
     }
   
     if (deviceData.macAddress && !macAddressRegex.test(deviceData.macAddress)) {
-      setAlertMessage('Please enter a valid MAC address!');
+      setAlertMessage(t('Please enter a valid MAC address!'));
       setShowErrorAlert(true);
       return false;
     }
   
     if (deviceData.frequency && (isNaN(deviceData.frequency) || deviceData.frequency <= 0)) {
-      setAlertMessage('Please enter a valid frequency value!');
+      setAlertMessage(t('Please enter a valid frequency value!'));
       setShowErrorAlert(true);
       return false;
     }
@@ -222,7 +222,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
             headers: {
               'Authorization': `Bearer ${token}`
             }
@@ -236,7 +236,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
           const updateData = { createdByAdmin: updatedCreatedByAdmin };
   
           const updateResponse = await axios.put(
-            `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
+            `http://localhost:3008/users/updateEndUser/${clientId}`,
             updateData,
             {
               headers: {
@@ -301,7 +301,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
     try {
       const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
       if (selectedAdmin) {
-        const notificationType = t('Devices');
+        const notificationType = 'Devices';
         const title = t('Device Assignment');
         const read = false;
         const notificationMessage = t('A new device named {{deviceName}}, located in {{countryName}}, {{state}} has been assigned to you.', {
@@ -504,10 +504,11 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             ))}
         </div> 
         <div className="form-group">
+        <div className='flex'>
           <select
             id="status"
             name="status"
-            className="input-field custom-select"
+            className="input-field custom-select  mr-2"
             value={deviceData.status}
             onChange={handleChange}
           >
@@ -516,18 +517,17 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             <option value="Maintenance">{t('Maintenance')}</option>
             <option value="Suspended">{t('Suspended')}</option>
           </select>
-        </div>
-        <div className="form-group">
-        <input
+          <input
             type="number"
             id="frequency"
             name="frequency"
-            className="input-field"
-            placeholder="Frequency (seconds)"
+            className="input-field "
+            placeholder={t('placeholder')}
             value={deviceData.frequency}
             onChange={handleChange}
         />
-          </div>
+        </div>
+        </div>
         <div className="form-group">
           <button type="submit" className="submit-button">{t('Add')}</button>
 

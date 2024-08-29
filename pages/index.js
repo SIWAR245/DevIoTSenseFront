@@ -61,7 +61,7 @@ const HomePage = () => {
     }
   
     try {
-      const response = await axiosInstance.post('http://162.19.25.155:3389/auth/login', {
+      const response = await axiosInstance.post('http://localhost:3389/auth/login', {
         email: inputEmail,
         password: inputPassword,
       });

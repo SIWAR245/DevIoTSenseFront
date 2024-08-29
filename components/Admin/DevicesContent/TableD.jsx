@@ -30,10 +30,10 @@ const TableD = () => {
   const { t } = useTranslation('form');
 
   const filterOptions = {
-    'All devices': '',
-    'Devices under Maintenance': 'Maintenance',
-    'Devices in Use': 'In use',
-    'Devices suspended': 'Suspended'
+    [t('All devices')]: '',
+    [t('Devices under Maintenance')]: 'Maintenance',
+    [t('Devices in Use')]: 'In use',
+    [t('Devices suspended')]: 'Suspended'
   };
 
   useEffect(() => {
@@ -41,7 +41,7 @@ const TableD = () => {
     console.log("Setting up payment reminder check...");
     setupPaymentReminderCheck();
   
-    const ws = new WebSocket('ws://162.19.25.155:4002');
+    const ws = new WebSocket('ws://localhost:4002');
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (['Device created', 'Device updated', 'Device deleted'].includes(data.message)) {
@@ -124,14 +124,15 @@ const TableD = () => {
 
   const sendPaymentReminder = async (device, userId, daysLeft) => {
     try {
-      const message = `Reminder: The payment for "${device.deviceName}" is due in ${daysLeft} days. Please make the payment to avoid suspension.`;
+      const message = t('paymentReminderMessage', { deviceName: device.deviceName, daysLeft });
+      const title = t('paymentReminderTitle');
       await sendNotification(
         'admin',
         userId,
         message,
-        'Payment Reminder',
+        'Devices',
         new Date().toISOString(),
-        'Payment Reminder',
+        title,
         false,
       );
       console.log(`Reminder sent for device ${device.deviceName} with ${daysLeft} days left.`);
@@ -142,14 +143,15 @@ const TableD = () => {
 
   const sendPaymentDueReminder = async (device, userId) => {
     try {
-      const message = `Your payment for the "${device.deviceName}" is due today. Please make the payment to continue using the service.`;
+      const message = t('paymentDueMessage', { deviceName: device.deviceName });
+      const title = t('paymentDueTitle');
       await sendNotification(
         'admin',
         userId,
         message,
-        'Payment Due Today',
+        'Devices',
         new Date().toISOString(),
-        'Payment Due Today',
+        title,
         false,
       );
       console.log(`Payment due reminder sent for device ${device.deviceName}.`);
@@ -272,7 +274,7 @@ const TableD = () => {
         message,                
         'Devices',        
         new Date().toISOString(),
-        'Admin Removal Status',  
+        t('adminRemovalStatusTitle'),
         false,                           
       );
     } catch (error) {
@@ -280,69 +282,86 @@ const TableD = () => {
     }
   };
 
+  const checkApprovalStatus = async (notificationId) => {
+    try {
+      const response = await axios.get(`http://localhost:3010/api/notifications/${notificationId}/status`);
+      const notification = response.data;
+  
+      if (!notification) {
+        console.error('Notification not found.');
+        return;
+      }
+  
+      console.log("Notification action status: ", notification.actionStatus);
+      const { actionDetails } = notification;
+  
+      let actionData;
+      try {
+        actionData = actionDetails ? JSON.parse(actionDetails) : {};
+        console.log("Parsed action details: ", actionData);
+      } catch (parseError) {
+        console.error('Error parsing actionDetails:', parseError);
+        return;
+      }
+  
+      const { deviceIds, requestedBy } = actionData;
+  
+      if (!deviceIds || deviceIds.length === 0) {
+        console.error('No device IDs found in actionDetails.');
+        return;
+      }
+  
+      // Fetch device names
+      const deviceNames = await fetchDeviceNames(deviceIds);
+      if (deviceNames.length === 0) {
+        console.error('No device names found.');
+        return;
+      }
+  
+      const deviceList = deviceNames.join(', ');
+      let message;
+  
+      if (notification.actionStatus === 'approved') {
+        for (const deviceId of deviceIds) {
+          console.log("Updating device with ID: ", deviceId);
+          await updateDeviceById(deviceId, { adminID: null });
+        }
+        message = t('approvalMessage', { deviceList });
+        console.log(`Notification message (approved): ${message}`);
+        await sendNotificationToUser(requestedBy, message);
+        setRefresh(!refresh);
+      } else if (notification.actionStatus === 'rejected') {
+        message = t('rejectionMessage', { deviceList });
+        console.log(`Notification message (rejected): ${message}`);
+        await sendNotificationToUser(requestedBy, message);
+      } else {
+        console.log('Notification status is pending or unknown.');
+        if (notification.actionStatus === 'pending') {
+          setTimeout(() => checkApprovalStatus(notificationId), 5000);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking approval status:', error);
+    }
+  };
+  
   const fetchDeviceNames = async (deviceIds) => {
     const deviceNames = [];
     for (const deviceId of deviceIds) {
       try {
         const device = await getDeviceById(deviceId);
-        deviceNames.push(device.name); 
+        if (device && device.deviceName) {
+          deviceNames.push(device.deviceName);
+        } else {
+          console.error(`Device with ID ${deviceId} not found or missing name.`);
+        }
       } catch (error) {
         console.error(`Error fetching device with ID ${deviceId}:`, error);
       }
     }
     return deviceNames;
   };
-
-  const checkApprovalStatus = async (notificationId) => {
-    try {
-        const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
-        const notification = response.data;
- 
-        if (notification) {
-            console.log("Notification action status: ", notification.actionStatus);
-            const { actionDetails } = notification;
- 
-            let actionData;
-            try {
-                actionData = JSON.parse(actionDetails);
-                console.log("Parsed action details: ", actionData);
-            } catch (parseError) {
-                console.error('Error parsing actionDetails:', parseError);
-                return;
-            }
- 
-            const { deviceIds, requestedBy } = actionData;
- 
-            const deviceNames = await fetchDeviceNames(deviceIds);
-            const deviceList = deviceNames.join(', ');
-            let message;
- 
-            if (notification.actionStatus === 'approved') {
-                for (const deviceId of deviceIds) {
-                    console.log("Updating device with ID: ", deviceId);
-                    await updateDeviceById(deviceId, { adminID: null });
-                }
-                message = `Your request to be removed from the ${deviceList} has been approved.`;
-                await sendNotificationToUser(requestedBy, message);
-                setRefresh(!refresh); 
-                return;  
-            } else if (notification.actionStatus === 'rejected') {
-                message = `Your request to be removed from the ${deviceList} devices has been rejected.`;
-                await sendNotificationToUser(requestedBy, message);
-                return;  
-            } else {
-                console.log('Notification status is pending or unknown.');
-            }
-        } else {
-            console.error('Notification not found.');
-        }
- 
-        setTimeout(() => checkApprovalStatus(notificationId), 5000);
- 
-    } catch (error) {
-        console.error('Error checking approval status:', error);
-    }
-  };
+  
 
   const confirmDelete = async () => {
     try {
@@ -361,10 +380,10 @@ const TableD = () => {
       const deviceNamesString = deviceNames.join(', ');
       const timestamp = new Date().toISOString();
       const notificationDetails = {
-        message: `${adminName} requested to be removed from ${deviceNamesString}`,
+        message: `${adminName}${t('clientRemovalRequest')}${deviceNamesString}`,
         type: 'Admins',
         timestamp,
-        title: 'Admin Removal Request',
+        title: t('adminRemovalRequestTitle'),
         read: false,
         actionDetails: JSON.stringify({ deviceIds: deleteItems, requestedBy: userId }),
       };

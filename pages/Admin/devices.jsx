@@ -25,7 +25,7 @@ const Devices = ({ initialLanguage }) => {
 
    
   export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderDevicesTab','sidebar','logout','common','form'])
+    const translations = await getTranslations(locale,['HeaderDevicesTab','sidebar','logout','common','form',,'notification'])
     return {
         props: {
           ...translations,

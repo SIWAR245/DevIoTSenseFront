@@ -23,20 +23,20 @@ const Table = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filterOption, setFilterOption] = useState('');
-  const [sortOrder, setSortOrder] = useState('From A to Z');
+  const [sortOrder, setSortOrder] = useState(t('sortOrderAtoZ'));
   const rowsPerPage = 10;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const sortOptions = ['From A to Z', 'From Z to A'];
+  const sortOptions = [t('sortOrderAtoZ'), t('sortOrderZtoA')];  
 
   useEffect(() => {
     const fetchAdmins = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await axios.get('http://162.19.25.155:3008/users/role/admin', {
+        const response = await axios.get('http://localhost:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -51,7 +51,7 @@ const Table = () => {
 
     fetchAdmins();
 
-    const ws = new WebSocket('ws://162.19.25.155:3008');
+    const ws = new WebSocket('ws://localhost:3008');
 
     ws.onopen = () => {
       console.log('Connected to WebSocket server');
@@ -101,9 +101,9 @@ const Table = () => {
       filtered = filtered.filter(row => new Date(row.createdAt).toDateString() === selectedDate.toDateString());
     }
 
-    if (sortOrder === 'From A to Z') {
+    if (sortOrder === t('sortOrderAtoZ')) {
       filtered = filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
-    } else if (sortOrder === 'From Z to A') {
+    } else if (sortOrder === t('sortOrderZtoA')) {
       filtered = filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
     }
 
@@ -123,7 +123,7 @@ const Table = () => {
       ));
 
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
+      const response = await axios.get('http://localhost:3008/users/role/enduser', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -135,7 +135,7 @@ const Table = () => {
         if (enduser.createdByAdmin.includes(id)) {
           const updatedCreatedByAdmin = enduser.createdByAdmin.filter(adminId => adminId !== id);
           await axios.put(
-            `http://162.19.25.155:3008/users/updateEndUser/${enduser._id}`,
+            `http://localhost:3008/users/updateEndUser/${enduser._id}`,
             { createdByAdmin: updatedCreatedByAdmin },
             {
               headers: {
@@ -147,7 +147,7 @@ const Table = () => {
         }
       }));
   
-      await axios.delete(`http://162.19.25.155:3008/users/${id}`, {
+      await axios.delete(`http://localhost:3008/users/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }

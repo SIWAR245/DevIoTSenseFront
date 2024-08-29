@@ -10,8 +10,10 @@ import TableHeaderU from '@components/Commun/Units/TabHeaderU';
 import TableBodyU from '@components/Commun/Units/TabBodyU'; 
 import AddUnit from '@components/Commun/Popups/Units/addUnit';
 import { fetchUnits, updateUnitById, deleteUnitById } from '@app/utils/apis/units'; 
+import { useTranslation } from 'react-i18next';
 
 const TableU = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,7 +30,7 @@ const TableU = () => {
 
   useEffect(() => {
     fetchUnitData();
-    const ws = new WebSocket('ws://162.19.25.155:3004'); 
+    const ws = new WebSocket('ws://localhost:3004'); 
 
     ws.onmessage = (event) => {
       console.log('Raw WebSocket message:', event.data); 
@@ -74,7 +76,6 @@ const TableU = () => {
   const filterData = (data, searchTerm, sortOrder) => {
     let filtered = data;
 
-    // Filter by search term
     if (searchTerm) {
       filtered = filtered.filter(unit =>
         Object.values(unit).some(value =>
@@ -84,7 +85,6 @@ const TableU = () => {
       );
     }
 
-    // Apply sorting based on sortOrder
     if (sortOrder) {
       filtered.sort((a, b) => {
         if (sortOrder === 'asc') {
@@ -144,14 +144,14 @@ const TableU = () => {
   };
 
   const handleSortChange = (sortOption) => {
-    const newSortOrder = sortOption === 'From A to Z' ? 'asc' : 'desc';
+    const newSortOrder = sortOption === t('sortOrderAtoZ') ? 'asc' : 'desc';
     setSortOrder(newSortOrder);
     filterData(tableData, searchTerm, newSortOrder); 
   };
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
-  const filterOptions = ['From A to Z', 'From Z to A'];
+  const filterOptions = [t('sortOrderAtoZ'), t('sortOrderZtoA')];
 
   const handleDeleteSelected = () => {
     setShowDeleteConfirmation(true);
@@ -186,15 +186,15 @@ const TableU = () => {
         <div className="filters-container flex justify-between">
           <div className="delete-button-container">
             {selectedRows.length > 0 && (
-              <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
+             <DeleteAllButton
+             onClick={handleDeleteSelected}
+             hovered={hovered}
+             onMouseEnter={() => setHovered(true)}
+             onMouseLeave={() => setHovered(false)}
+             buttonText={t('Delete Selected')}
+             imageSrc={deleteW}
+             altText="delete"
+           />
             )}
           </div>
           <div className="">

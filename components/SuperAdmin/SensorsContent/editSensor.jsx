@@ -7,7 +7,6 @@ import { updateSensorById } from '@app/utils/apis/sensors';
 import { fetchUnits } from '@app/utils/apis/units'; 
 import { useTranslation } from 'react-i18next';
 
-
 const EditSensor = ({ isOpen, onClose, initialSensorData }) => {
   const { t } = useTranslation('form');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);

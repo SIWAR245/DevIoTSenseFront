@@ -15,21 +15,23 @@ const StatBox7 = () => {
     useEffect(() => {
         const fetchRecentComplaints = async () => {
             try {
-                const currentUserId = localStorage.getItem('userId'); 
+                const currentUserId = localStorage.getItem('userId');
                 const allComplaints = await getAllComplaints();
+                console.log('All complaints:', allComplaints); 
 
                 const filteredComplaints = await Promise.all(allComplaints.map(async (complaint) => {
                     try {
                         const device = await getDeviceById(complaint.deviceId);
+                        console.log('Fetched device:', device);
                         if (device && device.adminID === currentUserId) {
-                            return complaint; 
+                            return complaint;
                         }
                     } catch (deviceError) {
                         console.error('Error fetching device:', deviceError);
                     }
-                    return null; 
+                    return null;
                 }));
-                
+
                 const validComplaints = filteredComplaints.filter(complaint => complaint !== null);
 
                 const sortedComplaints = validComplaints.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -40,18 +42,19 @@ const StatBox7 = () => {
                         const user = await fetchEnduserById(complaint.userId);
                         const device = await getDeviceById(complaint.deviceId);
 
+                        console.log('Enriching complaint:', complaint); // Log complaint before enrichment
                         return {
                             ...complaint,
                             userEmail: user?.email || 'N/A',
                             userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
-                            deviceName: device?.deviceName || 'Unknown Device',
+                            deviceName: device?.deviceName || 'N/A',
                         };
                     } catch (enrichmentError) {
                         console.error('Error enriching complaint:', enrichmentError);
                         return {
                             ...complaint,
                             userEmail: 'N/A',
-                            userImage: 'public/assets/Navbar/pic.jpg',
+                            userImage: '/assets/Navbar/pic.jpg',
                             deviceName: 'Unknown Device',
                         };
                     }
@@ -70,7 +73,7 @@ const StatBox7 = () => {
     const fetchEnduserById = async (userId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
+            const response = await axios.get('http://localhost:3008/users/role/enduser', {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -85,8 +88,8 @@ const StatBox7 = () => {
     };
 
     const getValidImageSrc = (src) => {
-        if (!src) return '/assets/Navbar/pic.jpg'; 
-        return src.startsWith('http') || src.startsWith('/') ? src : `http://162.19.25.155:3008/uploads/${src}`;
+        if (!src) return '/assets/Navbar/pic.jpg';
+        return src.startsWith('http') || src.startsWith('/') ? src : `http://localhost:3008/uploads/${src}`;
     };
 
     const handleViewClick = () => {
@@ -105,7 +108,7 @@ const StatBox7 = () => {
                 </p>
             </div>
             <div className='space-y-2'>
-                {recentComplaints.map((complaint, index) => (
+                {recentComplaints.length > 0 ? recentComplaints.map((complaint, index) => (
                     <div key={complaint._id}>
                         <div className='flex items-center'>
                             <div className='profile-container'>
@@ -133,7 +136,9 @@ const StatBox7 = () => {
                             <hr className='border-gray-700 my-2'/>
                         )}
                     </div>
-                ))}
+                )) : (
+                    <p className='text-gray-400'>{t('No recent complaints')}</p>
+                )}
             </div>
         </div>
     );

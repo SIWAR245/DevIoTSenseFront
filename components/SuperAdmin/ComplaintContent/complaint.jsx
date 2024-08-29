@@ -34,7 +34,7 @@ const ComplaintPage = () => {
 
     fetchComplaints();
 
-    wsRef.current = new WebSocket('ws://162.19.25.155:4002');
+    wsRef.current = new WebSocket('ws://localhost:4002');
 
     wsRef.current.onmessage = (event) => {
       try {

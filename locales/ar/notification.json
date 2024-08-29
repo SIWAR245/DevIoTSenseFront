@@ -8,6 +8,10 @@
     "complaints": "الشكاوى",
     "approve": "موافقة",
     "reject": "رفض",
-    "notificationCount": "{{count}}"
+    "notificationCount": "{{count}}",
+    "clientRemovalRequest": "طلب إزالة عميل",
+    "clientRemovalRequestM": "{{userName}} طلب إزالة {{clientName}} من عملائه.",
+    "typeClients": "العملاء",
+    "clientRemovalApproved": "تمت الموافقة على طلبك لإزالة العميل {{clientName}}."
   }
   
