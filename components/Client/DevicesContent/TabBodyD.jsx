@@ -110,7 +110,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange }) => {
 
   const checkApprovalStatus = async (notificationId) => {
     try {
-      const response = await axios.get(`http://localhost:3010/api/notifications/${notificationId}/status`);
+      const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
       console.log('Notification response:', response.data);
       const notification = response.data;
 

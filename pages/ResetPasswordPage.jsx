@@ -44,7 +44,7 @@ const ResetPasswordPage = () => {
   
     console.log('Password to be reset:', password);
   
-    const apiUrl = `http://localhost:3389/auth/resetPassword?token=${token}`;
+    const apiUrl = `http://162.19.25.155:3389/auth/resetPassword?token=${token}`;
     console.log('Reset Password API URL:', apiUrl);
   
     try {

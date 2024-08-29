@@ -34,7 +34,7 @@ const NotificationPopup = ({ onClose }) => {
             }
 
             try {
-                const response = await axios.get(`http://localhost:3010/api/user/${userId}`);
+                const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}`);
                 setNotifications(response.data);
             } catch (error) {
                 console.error('Failed to fetch notifications:', error);

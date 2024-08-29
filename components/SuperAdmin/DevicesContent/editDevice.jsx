@@ -104,13 +104,13 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchSensors(),
         fetchSensorTypes(),
         
-        axios.get('http://localhost:3008/users/role/admin', {
+        axios.get('http://162.19.25.155:3008/users/role/admin', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         }).then(response => response.data),
     
-        axios.get('http://localhost:3008/users/role/enduser', {
+        axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -366,7 +366,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
       await Promise.all(deviceData.clientsIDs.map(async (clientId) => {
         try {
-          const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+          const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
 
@@ -375,7 +375,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
           if (!updatedCreatedByAdmin.includes(adminObjectId)) {
             await axios.put(
-              `http://localhost:3008/users/updateEndUser/${clientId}`,
+              `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
               { createdByAdmin: [...updatedCreatedByAdmin, adminObjectId] },
               { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
             );
@@ -479,7 +479,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const updateClientCreatedByAdmin = async (clientId, adminId) => {
     try {
       const token = localStorage.getItem('token');
-      const clientResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
+      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
@@ -487,7 +487,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       const updatedCreatedByAdmin = clientData.createdByAdmin.filter(id => id !== adminId);
 
       await axios.put(
-        `http://localhost:3008/users/updateEndUser/${clientId}`,
+        `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
         { createdByAdmin: updatedCreatedByAdmin },
         { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
       );
