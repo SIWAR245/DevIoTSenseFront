@@ -13,14 +13,6 @@ import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
 import { getDevicesByAdminId, updateDeviceById } from '@app/utils/apis/devices';
 import { useTranslation } from 'next-i18next';
 
-const filterOptions = {
-  'All sensors': '',
-  'Enabled sensors': 'Enabled',
-  'Disabled sensors': 'Disabled',
-  'Pulsed sensors': 'Yes',
-  'Non-pulsed sensors': 'No',
-};
-
 const TableS = () => {
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
@@ -38,12 +30,20 @@ const TableS = () => {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
   const { t } = useTranslation('form');
+
+  const filterOptions = {
+    [t('All sensors')]: '',
+    [t('Enabled sensors')]: 'Enabled',
+    [t('Disabled sensors')]: 'Disabled',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
+  };
   
   useEffect(() => {
     const fetchAndSetup = async () => {
       await fetchSensorData();
 
-      const socket = io('http://162.19.25.155:3001');
+      const socket = io('http://localhost:3001');
 
       socket.on('connect', () => {
         console.log('Connected to Socket.IO server');

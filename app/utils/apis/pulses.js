@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://162.19.25.155:3004/pulses';
+const API_URL = 'http://localhost:3004/pulses';
 
 export const fetchPulses = async () => {
   try {

@@ -15,6 +15,7 @@
     "AllDevices": "كلّ الأجهزة",
     "selectDevice": "اختر جهازًا",
     "selectSensor": "اختر مستشعرًا",
+    "selectAdmin": "اختر مشرفًا",
     "sensorDataFor": "بيانات المستشعر لـ {{sensorType}}",
     "return": "عودة",
     "Sensor Data": "بيانات المستشعر",
@@ -34,5 +35,6 @@
     "Date": "تاريخ",
     "Device": "جهاز",
     "Status": "حالة",
-    "Issue": "مشكلة"
+    "Issue": "مشكلة",
+    "Admin Device Sensor Composition": "تكوين جهاز المسؤول"
 }

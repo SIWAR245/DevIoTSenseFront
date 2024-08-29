@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
-import { useTranslation } from 'next-i18next';
-import dayjs from 'dayjs';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
-import sensorG from '@public/assets/Sidebar/sensor-g.svg';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import adminG from '@public/assets/Sidebar/adminG.svg';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { useTranslation } from 'next-i18next';
 
 const colorPalette = [
   "#4FC3F7", // Light Blue
@@ -19,60 +18,24 @@ const colorPalette = [
   "#EC407A", // Deep Pink
   "#80E3A4", // Mint Green
   "#66BB6A", // Soft Green
-  "#FFC107", // Amber 
-  "#FF5722", // Deep Orange
-  "#9E9E9E", // Medium Gray
-  "#3F51B5", // Indigo
-  "#E91E63", // Hot Pink
+  "#FFC107", // Amber - Adds warmth and brightness
+  "#FF5722", // Deep Orange - Provides a vibrant pop
+  "#9E9E9E", // Medium Gray - Offers neutrality and balance
+  "#3F51B5", // Indigo - A deep, complementary color to the blues
+  "#E91E63", // Hot Pink - Adds a striking contrast
 ];
 
-const Sensor = ({ admins }) => {
-  const { t } = useTranslation('dashboard');
+const Device = ({ admins }) => {
   const router = useRouter();
-  const [filter, setFilter] = useState(t('Journalier')); 
+  const { t } = useTranslation('dashboard');
   const [selectedDevice, setSelectedDevice] = useState('');
   const [devices, setDevices] = useState([]);
-  const [sensors, setSensors] = useState([]);
-  const [readings, setReadings] = useState([]);
-  const [selectedSensor, setSelectedSensor] = useState('');
+  const [devicesData, setDevicesData] = useState([]);
   const [selectedAdminId, setSelectedAdminId] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(null);
 
   const handleReturnClick = () => {
     router.push('/SuperAdmin/Home/home');
-  };
-
-  const handleFilterChange = (newFilter) => {
-    setFilter(newFilter);
-    const now = dayjs();
-    let filteredData = [];
-
-    switch (newFilter) {
-      case t('Journalier'):
-        filteredData = readings.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'day')
-        );
-        break;
-      case t('Hebdomadaire'):
-        filteredData = readings.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'week')
-        );
-        break;
-      case t('Mensuelle'):
-        filteredData = readings.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'month')
-        );
-        break;
-      case t('Annuelle'):
-        filteredData = readings.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'year')
-        );
-        break;
-      default:
-        filteredData = readings;
-    }
-
-    setReadings(filteredData);
   };
 
   const fetchDevicesAndSensorData = async (devices) => {
@@ -89,8 +52,8 @@ const Sensor = ({ admins }) => {
         };
       });
 
-      const formattedReadings = await Promise.all(sensorDataPromises);
-      setReadings(formattedReadings);
+      const formattedDevicesData = await Promise.all(sensorDataPromises);
+      setDevicesData(formattedDevicesData);
     } catch (error) {
       console.error('Error fetching devices or sensor data:', error);
     }
@@ -145,17 +108,35 @@ const Sensor = ({ admins }) => {
 
   return (
     <>
-      <button className="pt-5" onClick={handleReturnClick} style={{ cursor: 'pointer' }}>
-        <Image src={returnIcon} alt={t('return')} width={30} height={30} />
+      <button className='pt-5' onClick={handleReturnClick} style={{ cursor: 'pointer' }}>
+        <Image src={returnIcon} alt='return' width={30} height={30} />
       </button>
 
-      <h2 className="text-white font-bold text-center pb-5 f25">{t('Sensor Data')}</h2>
+      <h2 className="text-white font-bold text-center pb-5 f25">{t('DeviceSensor')}</h2>
 
-      <div className="flex justify-between items-start">
+      <div className='flex justify-between items-start'>
         <div className="flex space-x-4 items-center">
           <div className="relative">
             <select
-              value={selectedDevice}
+              value={selectedAdminId || ''}
+              onChange={(e) => handleAdminSelect(e.target.value)}
+              className="inputSensorReadings pl-8"
+            >
+              <option value="" disabled hidden>{t('selectAdmin')}</option>
+              {admins.map((admin) => (
+                <option key={admin._id} value={admin._id}>
+                  {admin.firstName} {admin.lastName} : {admin.email}
+                </option>
+              ))}
+            </select>
+            <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+              <Image src={adminG} width={20} height={20} alt='admin' />
+            </div>
+          </div>
+
+          <div className="relative">
+            <select
+              value={selectedDevice || ''}
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
@@ -167,56 +148,25 @@ const Sensor = ({ admins }) => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={deviceG} width={20} height={20} alt={t('devices')} />
+              <Image src={deviceG} width={20} height={20} alt='device' />
             </div>
-          </div>
-          <div className="relative">
-            <select
-              value={selectedSensor}
-              onChange={(e) => setSelectedSensor(e.target.value)}
-              className="inputSensorReadings pl-8"
-            >
-              <option value="" disabled hidden>{t('selectSensor')}</option>
-              {sensors.map((sensor) => (
-                <option key={sensor._id} value={sensor._id}>
-                  {sensor.type}: ({sensor.state})
-                </option>
-              ))}
-            </select>
-            <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={sensorG} width={20} height={20} alt={t('sensors')} />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end ml-4">
-          <div className="notification-filters">
-            {[t('Journalier'), t('Hebdomadaire'), t('Mensuelle'), t('Annuelle')].map(type => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                className={`filter-button ${filter === type ? 'active' : ''}`}
-              >
-                {type}
-              </button>
-            ))}
           </div>
         </div>
       </div>
 
-      <div className="SensorReadingsContainer mt-5">
-        <div style={{ textAlign: 'center' }}>
-          <ResponsiveContainer width="100%" height={500}>
-            <LineChart data={readings} margin={{ top: 50, right: 20, left: 20, bottom: 5 }}>
+      <div className='SensorReadingsTable mt-5'>
+        <div className="ResponsiveChart">
+          <ResponsiveContainer width="100%" height={480}>
+            <BarChart data={devicesData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="timestamp" />
+              <XAxis dataKey="device" />
               <YAxis />
               <Tooltip />
               <Legend />
-              {Object.keys(readings[0] || {}).filter(key => key !== 'device' && key !== 'timestamp').map((key, index) => (
-                <Line key={key} type="monotone" dataKey={key} stroke={colorPalette[index % colorPalette.length]} />
+              {Object.keys(devicesData[0] || {}).filter(key => key !== 'device' && key !== 'timestamp').map((key, index) => (
+                <Bar key={key} dataKey={key} fill={colorPalette[index % colorPalette.length]} />
               ))}
-            </LineChart>
+            </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
@@ -224,4 +174,4 @@ const Sensor = ({ admins }) => {
   );
 };
 
-export default Sensor;
+export default Device;

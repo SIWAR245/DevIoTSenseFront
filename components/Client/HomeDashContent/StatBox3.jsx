@@ -11,7 +11,6 @@ const StatBox3 = ({ devices }) => {
     console.log('Received devices:', devices);
   }, [devices]);
 
-  // Ensure devices is an object and extract the array
   const devicesArray = devices?.devices || [];
   const devicesCount = Array.isArray(devicesArray) ? devicesArray.length : 0;
 

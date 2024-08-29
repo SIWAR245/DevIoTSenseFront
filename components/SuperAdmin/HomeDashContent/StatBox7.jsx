@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { getAllComplaints } from '@app/utils/apis/complaints';
-import { getDeviceById } from '@app/utils/apis/devices';
 
 const StatBox7 = () => {
     const { t } = useTranslation('dashboard');
@@ -24,9 +23,9 @@ const StatBox7 = () => {
 
                     return {
                         ...complaint,
-                        userEmail: user?.email,
-                        userImage: user?.profileImage,
-                        deviceName: device?.deviceName,
+                        userEmail: user?.email || 'N/A',
+                        userImage: user?.profileImage || '', 
+                        deviceName: device?.deviceName || 'N/A',
                     };
                 }));
 
@@ -42,23 +41,37 @@ const StatBox7 = () => {
     const fetchEnduserById = async (userId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
+            const response = await axios.get('http://localhost:3008/users/role/enduser', {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             });
 
             const endUsers = response.data;
-            return endUsers.find(user => user._id === userId);
+            return endUsers.find(user => user._id === userId) || {};
         } catch (error) {
             console.error(t('fetchEnduserError'), error);
-            return null;
+            return {}; 
+        }
+    };
+
+    const getDeviceById = async (deviceId) => {
+        try {
+            const response = await axios.get(`http://localhost:4002/devices/${deviceId}`);
+            return response.data;
+        } catch (error) {
+            if (error.response && error.response.status === 404) {
+                console.warn(`Device with ID ${deviceId} not found.`);
+            } else {
+                console.error('Error fetching device:', error);
+            }
+            return {}; 
         }
     };
 
     const getValidImageSrc = (src) => {
         if (!src) return '/assets/Navbar/pic.jpg'; 
-        return src.startsWith('http') || src.startsWith('/') ? src : `http://162.19.25.155:3008/uploads/${src}`;
+        return src.startsWith('http') || src.startsWith('/') ? src : `http://localhost:3008/uploads/${src}`;
     };
 
     const handleViewClick = () => {
@@ -91,14 +104,15 @@ const StatBox7 = () => {
                             </div>
                             <div className='ml-2 text-xs'>
                                 <p className='text-white font-medium'>
-                                    {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
+                                    {complaint.userName || 'No name provided'}, 
+                                    <span className='text-gray-400'>{complaint.userEmail}</span>
                                 </p>
                                 <p className='text-gray-500 text-[10px]'>
                                     {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
                                     {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
-                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus || 'No status provided'}</span>
                                 </p>
-                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
+                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject || 'No issue description provided'}</p>
                             </div>
                         </div>
                         {index < recentComplaints.length - 1 && (

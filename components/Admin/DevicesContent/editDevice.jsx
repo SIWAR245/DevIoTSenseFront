@@ -9,6 +9,7 @@ import { fetchCountries, fetchStates } from '@app/utils/apis/location';
 import removeIcon from '/public/assets/Table/delete.svg';
 import axios from 'axios';
 import { notifySuperadmins } from '@app/utils/apis/notifications';
+import { useTranslation } from 'react-i18next';
 
 const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const [alertMessage, setAlertMessage] = useState('');
@@ -33,6 +34,8 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const [sensors, setSensors] = useState([]);
   const [userName, setUserName] = useState('');
   const [clients, setClients] = useState([]);
+  const { t } = useTranslation('form');
+
 
   useEffect(() => {
     const userName = localStorage.getItem('userName');
@@ -78,7 +81,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         fetchCountries(),
         fetchStates(),
         fetchSensors(),
-        axios.get('http://162.19.25.155:3008/users/role/enduser', {
+        axios.get('http://localhost:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -134,7 +137,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     const requiredFields = ['deviceName', 'macAddress', 'clientsIDs', 'countryId', 'state', 'adminID', 'status', 'latitude', 'longitude'];
     for (const field of requiredFields) {
       if (!deviceData[field]) {
-        setAlertMessage(t(`Please fill in all the fields !`));
+        setAlertMessage(t(`Please fill in all the fields!`));
         setShowErrorAlert(true);
         return false;
       }
@@ -184,7 +187,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
  
   const sendDeviceNotification = async (changesMessage) => {
     try {
-      const notificationType = t('Devices');
+      const notificationType = 'Devices';
       const title = t('Device Update');
       const read = false;
       const notificationMessage = `\n${changesMessage}`;

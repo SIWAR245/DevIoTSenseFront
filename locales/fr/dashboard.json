@@ -15,6 +15,7 @@
     "AllDevices": "Tous les Appareils",
     "selectDevice": "Sélectionnez un appareil",
     "selectSensor": "Sélectionnez un capteur",
+    "selectAdmin":"Sélectionnez un admin",
     "sensorDataFor": "Données du capteur pour {{sensorType}}",
     "return": "Retour",
     "Sensor Data": "Données du capteur",
@@ -33,5 +34,6 @@
     "Status": "Statut",
     "Issue": "Problème",
     "fetchComplaintsError": "Erreur lors de la récupération des plaintes récentes",
-    "fetchEnduserError": "Erreur lors de la récupération de l'utilisateur final"
+    "fetchEnduserError": "Erreur lors de la récupération de l'utilisateur final",
+    "Admin Device Sensor Composition": "Composition de l'appareil"
 }

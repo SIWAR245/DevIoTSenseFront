@@ -11,10 +11,12 @@ import { deleteSensorTypeById, fetchSensorTypes, updateSensorTypeById } from '@a
 import TableHeaderT from '@components/Commun/Sensors/TabHeaderT';
 import TableBodyT from '@components/Commun/Sensors/TabBodyT';
 import AddType from '@components/Commun/Popups/Sensors/addType';
+import { useTranslation } from 'react-i18next';
 
-const socket = io('http://162.19.25.155:3001'); 
+const socket = io('http://localhost:3001'); 
 
 const TableT = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,10 +34,11 @@ const TableT = () => {
   const endIndex = currentPage * rowsPerPage;
 
   const filterOptions = {
-    'All sensors': '',
-    'Pulsed sensors': 'Yes',
-    'Non-pulsed sensors': 'No',
+    [t('All sensors')]: '',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
   };
+
 
   useEffect(() => {
     fetchSensorTypeData();
@@ -176,14 +179,14 @@ const TableT = () => {
           <div className="delete-button-container">
             {selectedRows.length > 0 && (
               <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
+              onClick={handleDeleteSelected}
+              hovered={hovered}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              buttonText={t('Delete Selected')}
+              imageSrc={deleteW}
+              altText="delete"
+            />
             )}
           </div>
           <div className="">

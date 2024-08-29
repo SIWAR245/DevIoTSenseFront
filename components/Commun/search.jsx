@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import search from '../../public/assets/search.svg';
+import { useTranslation } from 'next-i18next';
 
 function SearchBar({ onChange }) {
   const [searchValue, setSearchValue] = useState('');
+  const { t } = useTranslation('common'); 
 
   const handleSearch = (e) => {
     const value = e.target.value;
@@ -21,7 +23,7 @@ function SearchBar({ onChange }) {
           onChange={handleSearch}
           className="search-input"
         />
-         {!searchValue && <span className="placeholder-search">Search...</span>}
+         {!searchValue && <span className="placeholder-search">{t('searchPlaceholder')}</span>}
       </div>
     </div>
   );

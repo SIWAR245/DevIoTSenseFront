@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import axios from 'axios';
 import { useTranslation } from 'next-i18next';
 
-const API_URL = 'http://162.19.25.155:4002/devices';
+const API_URL = 'http://localhost:4002/devices';
 
 const fetchDevices = async () => {
   const response = await axios.get(API_URL);

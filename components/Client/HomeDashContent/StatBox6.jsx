@@ -17,8 +17,6 @@ const colorPalette = [
   "#EC407A", // Deep Pink
   "#80E3A4", // Mint Green
   "#66BB6A", // Soft Green
-
-  // New Colors
   "#FFC107", // Amber - Adds warmth and brightness
   "#FF5722", // Deep Orange - Provides a vibrant pop
   "#9E9E9E", // Medium Gray - Offers neutrality and balance
@@ -96,7 +94,7 @@ const StatBox6 = ({ devices }) => {
   }, [devices]);
 
   useEffect(() => {
-    const socketInstance = io('http://162.19.25.155:3001'); 
+    const socketInstance = io('http://localhost:3001'); 
     setSocket(socketInstance);
 
     socketInstance.on('sensorData', (newReading) => {

@@ -5,7 +5,7 @@ module.exports = {
       defaultLocale: 'en',   
     },
     images: {
-      domains: ['162.19.25.155'],
+      domains: ['localhost'],
     },
   };
   

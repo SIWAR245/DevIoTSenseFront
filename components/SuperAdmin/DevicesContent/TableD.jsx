@@ -31,15 +31,15 @@ const TableD = () => {
   const [filterOption, setFilterOption] = useState(''); 
 
   const filterOptions = {
-    'All devices':'',
-    'Devices under Maintenance': 'Maintenance',
-    'Devices in Use': 'In use',
-    'Devices suspended': 'Suspended'
+    [t('All devices')]: '',
+    [t('Devices under Maintenance')]: 'Maintenance',
+    [t('Devices in Use')]: 'In use',
+    [t('Devices suspended')]: 'Suspended'
   };
-
+  
   useEffect(() => {
     fetchDeviceData();
-    const ws = new WebSocket('ws://162.19.25.155:4002');
+    const ws = new WebSocket('ws://localhost:4002');
 
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);

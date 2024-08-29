@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://162.19.25.155:4002/countries';
+const API_URL = 'http://localhost:4002/countries';
 
 export const fetchCountries = async () => {
   try {
@@ -24,7 +24,7 @@ export const getCountryById = async (id) => {
 
 export const fetchStates = async () => {
   try {
-    const response = await axios.get('http://162.19.25.155:4002/states');
+    const response = await axios.get('http://localhost:4002/states');
     return response.data;
   } catch (error) {
     console.error('Error fetching states:', error);
@@ -34,7 +34,7 @@ export const fetchStates = async () => {
 
 export const fetchCities = async () => {
   try {
-    const response = await axios.get('http://162.19.25.155:4002/cities');
+    const response = await axios.get('http://localhost:4002/cities');
     return response.data;
   } catch (error) {
     console.error('Error fetching cities:', error);

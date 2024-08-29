@@ -48,7 +48,7 @@ const Home = ({ initialLanguage }) => {
 };
 
 export const getServerSideProps = async ({ locale }) => {
-  const translations = await getTranslations(locale, ['sidebar', 'logout','dashboard','notification']);
+  const translations = await getTranslations(locale, ['sidebar', 'logout','dashboard','notification','ComplaintsFilter']);
   return {
     props: {
       initialLanguage: locale,

@@ -13,8 +13,10 @@ import AddClient from '@components/Commun/Popups/Clients/AddForm';
 import axios from 'axios';
 import jwt from 'jsonwebtoken';
 import { notifySuperadminsWithAction, sendNotification } from '@app/utils/apis/notifications';
+import { useTranslation } from 'react-i18next';
 
 const Table = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -28,11 +30,10 @@ const Table = () => {
   const [refresh, setRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDate, setSelectedDate] = useState(null);
-  const [sortOrder, setSortOrder] = useState('From A to Z');
+  const [sortOrder, setSortOrder] = useState(t('sortOrderAtoZ'));
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
-  const sortOptions = ['From A to Z', 'From Z to A'];
-
+  const sortOptions = [t('sortOrderAtoZ'), t('sortOrderZtoA')];
 
   const fetchEndusers = async () => {
     try {
@@ -46,7 +47,7 @@ const Table = () => {
   
       const loggedInAdminId = decodedToken.userId; 
   
-      const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
+      const response = await axios.get('http://localhost:3008/users/role/enduser', {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -66,7 +67,7 @@ const Table = () => {
 
   useEffect(() => {
     fetchEndusers();
-    const ws = new WebSocket('ws://162.19.25.155:3008');
+    const ws = new WebSocket('ws://localhost:3008');
 
     ws.onopen = () => {
       console.log('Connected to WebSocket server');
@@ -112,10 +113,10 @@ const Table = () => {
       filtered = filtered.filter(item => new Date(item.createdAt).toDateString() === selectedDate.toDateString());
     }
 
-    if (sortOrder === 'From A to Z') {
-      filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
-    } else if (sortOrder === 'From Z to A') {
-      filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
+    if (sortOrder === t('sortOrderAtoZ')) {
+      filtered = filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
+    } else if (sortOrder === t('sortOrderZtoA')) {
+      filtered = filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
     }
 
     setFilteredData(filtered);
@@ -137,13 +138,13 @@ const Table = () => {
   
       const userId = decodedToken.userId;
   
-      const clientResponse = await axios.get(`http://162.19.25.155:3008/users/${id}`, {
+      const clientResponse = await axios.get(`http://localhost:3008/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const clientData = clientResponse.data;
       const clientName = clientData.firstName && clientData.lastName ? `${clientData.firstName} ${clientData.lastName}` : 'Unknown Client';
   
-      const userResponse = await axios.get(`http://162.19.25.155:3008/users/${userId}`, {
+      const userResponse = await axios.get(`http://localhost:3008/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const userData = userResponse.data;
@@ -152,7 +153,7 @@ const Table = () => {
       const adminIds = clientData.createdByAdmin || [];
   
       if (adminIds.includes(userId)) {
-        const message = `${userName} has requested removal of ${clientName} from their managed clients.`;
+        const message = t('clientRemovalRequestMessage', { userName, clientName });
         const timestamp = new Date().toISOString();
         const actionDetails = JSON.stringify({ userName:userName, clientName:clientName, userId:userId, clientId: id });
   
@@ -160,12 +161,11 @@ const Table = () => {
           message,
           type: 'Clients',
           timestamp,
-          title: 'Client Removal Request',
+          title: t('clientRemovalRequestTitle'),
           read: false,
           actionDetails
         };
   
-        // Send notification
         const notificationResponse = await notifySuperadminsWithAction(
           notificationDetails.message,
           notificationDetails.type,
@@ -193,7 +193,7 @@ const Table = () => {
   
   const checkApprovalStatus = async (notificationId, clientId) => {
     try {
-      const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
+      const response = await axios.get(`http://localhost:3010/api/notifications/${notificationId}/status`);
       const notification = response.data;
   
       if (!notification) {
@@ -220,7 +220,7 @@ const Table = () => {
       if (actionStatus === 'approved') {
         try {
         
-          const userResponse = await axios.get(`http://162.19.25.155:3008/users/${clientId}`, {
+          const userResponse = await axios.get(`http://localhost:3008/users/${clientId}`, {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token')}`,
             },
@@ -235,7 +235,7 @@ const Table = () => {
           const updatedAdmins = user.createdByAdmin.filter(adminId => adminId !== userId);
 
           const updateResponse = await axios.put(
-            `http://162.19.25.155:3008/users/updateEndUser/${clientId}`,
+            `http://localhost:3008/users/updateEndUser/${clientId}`,
             { createdByAdmin: updatedAdmins },
             {
               headers: {
@@ -247,7 +247,8 @@ const Table = () => {
   
           console.log('Client successfully updated with admin removed:', updateResponse.data);
   
-          await sendNotificationToUser(userId, `Your request to remove client ${clientName} has been approved.`);
+          await sendNotificationToUser(userId, t('clientRemovalApprovedMessage', { clientName }));
+
   
           setRefresh(!refresh);
         } catch (updateError) {
@@ -255,7 +256,7 @@ const Table = () => {
         }
       } else if (actionStatus === 'rejected') {
         console.log('Client removal request was rejected.');
-        await sendNotificationToUser(userId, `Your request to remove client ${clientName} has been rejected.`);
+        await sendNotificationToUser(userId, t('clientRemovalRejectedMessage', { clientName }));
       } else {
         console.log('Notification status is pending or unknown.');
         if (actionStatus === 'pending') {
@@ -275,7 +276,7 @@ const Table = () => {
         message,                
         'Clients',        
         new Date().toISOString(),
-        'Client Removal Status',  
+        t('clientRemovalStatus'),  
         false,                  
         actionRequired,         
         actionDetails          
@@ -348,15 +349,15 @@ const Table = () => {
         <div className="filters-container flex justify-between">
           <div className="delete-button-container">
             {selectedRows.length > 0 && (
-              <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
+             <DeleteAllButton
+             onClick={handleDeleteSelected}
+             hovered={hovered}
+             onMouseEnter={() => setHovered(true)}
+             onMouseLeave={() => setHovered(false)}
+             buttonText={t("Delete Selected")}
+             imageSrc={deleteW}
+             altText="delete"
+           />
             )}
           </div>
           <div className='flex mt-2 mb-1'>

@@ -12,7 +12,7 @@ const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', options);
 };
-
+  
 const NotificationPopup = ({ onClose }) => {
     const { t } = useTranslation('notification'); 
     const [filter, setFilter] = useState('All');
@@ -28,7 +28,7 @@ const NotificationPopup = ({ onClose }) => {
             }
 
             try {
-                const response = await axios.get(`http://162.19.25.155:3010/api/user/${userId}`);
+                const response = await axios.get(`http://localhost:3010/api/user/${userId}`);
                 setNotifications(response.data);
             } catch (error) {
                 console.error('Failed to fetch notifications:', error);
@@ -37,6 +37,14 @@ const NotificationPopup = ({ onClose }) => {
 
         fetchNotifications();
     }, []);
+
+    const filterLabels = {
+        All: t('all'),
+        Devices: t('devices'),
+        Sensors: t('sensors'),
+        Clients: t('clients'),
+        Complaints: t('complaints')
+    };
 
     const filteredNotifications = filter === 'All'
         ? notifications.filter(notification => 
@@ -61,13 +69,12 @@ const NotificationPopup = ({ onClose }) => {
             const userId = localStorage.getItem('userId');
             if (!userId) throw new Error('User ID not found');
             
-            await axios.post(`http://162.19.25.155:3010/api/notifications/markAllAsRead`, { userId });
+            await axios.post(`http://localhost:3010/api/notifications/markAllAsRead`, { userId });
             setNotifications(prevNotifications => prevNotifications.map(notification => ({ ...notification, read: true })));
         } catch (error) {
             console.error('Failed to mark all notifications as read:', error);
         }
     };
-
 
     const handleFilterChange = (newFilter) => {
         setFilter(newFilter);
@@ -78,7 +85,7 @@ const NotificationPopup = ({ onClose }) => {
             const userId = localStorage.getItem('userId');
             if (!userId) throw new Error('User ID not found');
 
-            await axios.patch(`http://162.19.25.155:3010/api/notifications/action`, {
+            await axios.patch(`http://localhost:3010/api/notifications/action`, {
                 notificationId,
                 actionStatus: action,
             });
@@ -105,9 +112,9 @@ const NotificationPopup = ({ onClose }) => {
                 </button>
             </div>
             <div className="notification-filters">
-                {['All', 'Devices', 'Sensors', 'Clients', 'Complaints'].map(type => (
+                {Object.keys(filterLabels).map(type => (
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
-                        {t(type.toLowerCase())}
+                        {filterLabels[type]}
                         {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
                         {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
                     </button>

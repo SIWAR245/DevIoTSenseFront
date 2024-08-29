@@ -26,7 +26,7 @@ const EmailVerificationPage = () => {
   const handleSendVerificationEmail = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://162.19.25.155:3389/auth/sendVerificationEmail', {
+      const response = await fetch('http://localhost:3389/auth/sendVerificationEmail', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
