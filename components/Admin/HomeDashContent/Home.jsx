@@ -12,7 +12,7 @@ import StatBox10 from './StatBox10';
 import StatBox11 from './StatBox11';
 import { useTranslation } from 'next-i18next';
 
-const HomeA = ({ endusers,devices, sensors}) => {
+const {HomeA} = ({ endusers,devices, sensors}) => {
     
     const { t } = useTranslation('dashboard'); 
 
