@@ -4,7 +4,7 @@ import TableBodyD from './TabBodyD';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
 import SearchBar from '@components/Commun/search';
-import DropdownFilter from '../../commun/fliter';
+import DropdownFilter from '@components/Commun/filter';
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { getDevicesByAdminId, updateDeviceById, getDeviceById } from '@app/utils/apis/devices';

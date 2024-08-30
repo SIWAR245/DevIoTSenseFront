@@ -3,15 +3,13 @@ import { useEffect, useState } from 'react';
 import LayoutSuperAdmin from "@components/SuperAdmin/layout";
 import TableT from '@components/SuperAdmin/SensorsContent/TabT';
 
-
-
 const SensorTypes = (initialLanguage) => {
     const [language, setLanguage] = useState(initialLanguage);
 
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>
