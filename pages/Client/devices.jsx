@@ -1,9 +1,6 @@
-
 import { useEffect, useState } from 'react';
 import { getTranslations } from '../../app/utils/getTranslations';
-
 import LayoutClient from "@components/Client/layout";
-import TableBodyD from '@components/Admin/DevicesContent/TabBodyD';
 import TableD from '@components/Client/DevicesContent/TableD';
 
 
@@ -13,7 +10,7 @@ const Devices = ({ initialLanguage }) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>

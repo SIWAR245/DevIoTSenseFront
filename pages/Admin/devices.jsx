@@ -10,7 +10,7 @@ const Devices = ({ initialLanguage }) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>

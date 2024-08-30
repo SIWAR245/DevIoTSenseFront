@@ -2,9 +2,6 @@ import { getTranslations } from '../../app/utils/getTranslations';
 import { useEffect, useState } from 'react';
 import LayoutSuperAdmin from "@components/SuperAdmin/layout";
 import TableS from '@components/SuperAdmin/SensorsContent/TabS';
-import TableT from '@components/SuperAdmin/SensorsContent/TabT';
-
-
 
 const Sensors = (initialLanguage) => {
     const [language, setLanguage] = useState(initialLanguage);
@@ -12,7 +9,7 @@ const Sensors = (initialLanguage) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>

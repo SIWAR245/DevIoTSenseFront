@@ -1,5 +1,3 @@
-
-//pages/SuperAdmin/SensorsReadings.jsx
 import { getTranslations } from '@app/utils/getTranslations';
 import { useEffect, useState } from 'react';
 import LayoutH from '@components/Admin/layoutH';
@@ -12,7 +10,7 @@ const SensorsReadings = (initialLanguage) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>

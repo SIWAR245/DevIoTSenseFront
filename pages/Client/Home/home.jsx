@@ -1,9 +1,10 @@
-import LayoutH from '@components/Client/LayoutH';
+
 import { getTranslations } from '@app/utils/getTranslations';
 import React, { useState, useEffect } from 'react';
 import HomeC from '@components/Client/HomeDashContent/Home';
 import { getDevicesByClientId } from '../../../app/utils/apis/devices';
 import jwt from 'jsonwebtoken';
+import LayoutH from '@components/Client/layoutH';
 
 const Home = ({ initialLanguage }) => {
   const [language, setLanguage] = useState(initialLanguage);
