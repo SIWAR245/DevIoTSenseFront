@@ -24,7 +24,7 @@ const Table = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [filterOption, setFilterOption] = useState('');
   const [sortOrder, setSortOrder] = useState(t('sortOrderAtoZ'));
-  const rowsPerPage = 10;
+  const rowsPerPage = 11;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);

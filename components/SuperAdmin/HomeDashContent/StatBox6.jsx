@@ -37,11 +37,11 @@ const StatBox6 = ({ admins }) => {
   const [socket, setSocket] = useState(null);
 
   const fetchDevicesAndSensorData = async (devices) => {
-    try {
-      const sensorDataPromises = devices.map(async (device) => {
+    const formattedDevicesData = await Promise.all(devices.map(async (device) => {
+      try {
         console.log('Fetching sensor topic for MAC Address:', device.macAddress);
         const sensorTopics = await getSensorTopicsByMacAddress(device.macAddress);
-
+  
         console.log('Fetched sensor topics for MAC Address:', device.macAddress, sensorTopics);
         const latestReading = sensorTopics[sensorTopics.length - 1]?.payload || {};
         const dynamicKeys = Object.keys(latestReading).filter(key => key !== 'MAC' && key !== 'timestamp');
@@ -49,19 +49,22 @@ const StatBox6 = ({ admins }) => {
           device: device.deviceName,
           ...Object.fromEntries(dynamicKeys.map(key => [key, latestReading[key] || 0]))
         };
-
+  
         return dataObject;
-      });
-
-      const formattedDevicesData = await Promise.all(sensorDataPromises);
-      console.log('Formatted devices data:', formattedDevicesData);
-
-      setDevicesData(formattedDevicesData);
-    } catch (error) {
-      console.error('Error fetching devices or sensor data:', error);
-    }
+      } catch (error) {
+        console.error(`Error fetching sensor data for MAC Address ${device.macAddress}:`, error);
+        // Return null or an empty object if there's an error, so it doesn't disrupt the rest
+        return null;
+      }
+    }));
+  
+    // Filter out any null values to avoid adding incomplete data
+    const validDevicesData = formattedDevicesData.filter(data => data !== null);
+    console.log('Filtered devices data:', validDevicesData);
+  
+    setDevicesData(validDevicesData);
   };
-
+  
   const fetchAllDevices = async () => {
     try {
       console.log('Fetching all devices');
