@@ -5,99 +5,64 @@ import zoom from '../../../public/assets/MainDash/zoomin.svg';
 import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
-import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import io from 'socket.io-client';
 import { useTranslation } from 'next-i18next';
 
 const colorPalette = [
-  "#4FC3F7", // Light Blue
-  "#03A9F4", // Sky Blue
-  "#009688", // Teal
-  "#4DB6AC", // Light Teal
-  "#F06292", // Light Pink
-  "#EC407A", // Deep Pink
-  "#80E3A4", // Mint Green
-  "#66BB6A", // Soft Green
+  "#4FC3F7", "#03A9F4", "#009688", "#4DB6AC", "#F06292", 
+  "#EC407A", "#80E3A4", "#66BB6A", "#FFC107", "#FF5722", 
+  "#9E9E9E", "#3F51B5", "#E91E63"
 ];
 
-const StatBox6 = ({ admins }) => {
-  const { t } = useTranslation('dashboard');      
-  const router = useRouter(); 
+const StatBox6 = ({ admins, sensorTopics }) => {
+  const { t } = useTranslation('dashboard');
+  const router = useRouter();
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const [selectedAdminId, setSelectedAdminId] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(null);
-  const [devicesData, setDevicesData] = useState([]);
+  const [filteredSensorTopics, setFilteredSensorTopics] = useState(sensorTopics || []);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
   const [socket, setSocket] = useState(null);
 
-  const fetchDevicesAndSensorData = async (devices) => {
-    try {
-      const sensorDataPromises = devices.map(async (device) => {
-        console.log('Fetching sensor topic for MAC Address:', device.macAddress);
-        const sensorTopics = await getSensorTopicsByMacAddress(device.macAddress);
-
-        console.log('Fetched sensor topics for MAC Address:', device.macAddress, sensorTopics);
-        const latestReading = sensorTopics[sensorTopics.length - 1]?.payload || {};
-        const dynamicKeys = Object.keys(latestReading).filter(key => key !== 'MAC' && key !== 'timestamp');
-        const dataObject = {
-          device: device.deviceName,
-          ...Object.fromEntries(dynamicKeys.map(key => [key, latestReading[key] || 0]))
-        };
-
-        return dataObject;
-      });
-
-      const formattedDevicesData = await Promise.all(sensorDataPromises);
-      console.log('Formatted devices data:', formattedDevicesData);
-
-      setDevicesData(formattedDevicesData);
-    } catch (error) {
-      console.error('Error fetching devices or sensor data:', error);
-    }
-  };
-
-  const fetchAllDevices = async () => {
-    try {
-      console.log('Fetching all devices');
-      const devices = await fetchDevices();
-      console.log('Fetched all devices:', devices);
-      await fetchDevicesAndSensorData(devices);
-    } catch (error) {
-      console.error('Error fetching all devices:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAllDevices();
-  }, []);
-
+  // Filter sensorTopics based on selectedAdminId
   useEffect(() => {
     if (selectedAdminId) {
-      const fetchDevicesByAdmin = async () => {
-        try {
-          console.log('Fetching devices for admin ID:', selectedAdminId);
-          const devices = await getDevicesByAdminId(selectedAdminId);
-          console.log('Fetched devices:', devices);
-          await fetchDevicesAndSensorData(devices);
-        } catch (error) {
-          console.error('Error fetching devices or sensor data:', error);
-        }
-      };
-
-      fetchDevicesByAdmin();
-
-      const admin = admins.find(admin => admin._id === selectedAdminId);
-      console.log('Selected admin:', admin);
-      setSelectedAdmin(admin);
+      const adminDevices = admins.find(admin => admin._id === selectedAdminId)?.devices || [];
+      const filteredTopics = sensorTopics.filter(topic =>
+        adminDevices.some(device => device.macAddress === topic.macAddress)
+      );
+      setFilteredSensorTopics(filteredTopics);
+      setSelectedAdmin(admins.find(admin => admin._id === selectedAdminId));
     } else {
-      fetchAllDevices(); 
+      setFilteredSensorTopics(sensorTopics);  // Show all sensor topics when no admin is selected
       setSelectedAdmin(null);
     }
-  }, [selectedAdminId, admins]);
+  }, [selectedAdminId, sensorTopics, admins]);
 
+  // Handle admin selection
+  const handleAdminSelect = (adminId) => {
+    setSelectedAdminId(adminId);
+    setDropdownOpen(false);
+  };
+
+  // Fetch all the unique sensor keys from the filtered data
+  const allKeys = Array.from(new Set(filteredSensorTopics.flatMap(topic =>
+    Object.keys(topic.payload || {}).filter(key => key !== 'MAC' && key !== 'timestamp')
+  )));
+
+  // Toggle Dropdown
+  const toggleDropdown = () => {
+    setDropdownOpen(!isDropdownOpen);
+  };
+
+  // Handle Zoom Click
+  const handleZoomClick = () => {
+    router.push('/SuperAdmin/Home/Devices');
+  };
+
+  // Socket setup for real-time updates (if needed)
   useEffect(() => {
-    const socketInstance = io('http://162.19.25.155:3001'); 
+    const socketInstance = io('http://162.19.25.155:3001');
     setSocket(socketInstance);
 
     socketInstance.on('sensorData', (newReading) => {
@@ -109,22 +74,6 @@ const StatBox6 = ({ admins }) => {
     };
   }, []);
 
-  const toggleDropdown = () => {
-    setDropdownOpen(!isDropdownOpen);
-  };
-
-  const handleAdminSelect = (adminId) => {
-    console.log('Admin selected:', adminId);
-    setSelectedAdminId(adminId);
-    setDropdownOpen(false);
-  };
-
-  const handleZoomClick = () => {
-    router.push('/SuperAdmin/Home/Devices');
-  };
-
-  const allKeys = Array.from(new Set(devicesData.flatMap(data => Object.keys(data).filter(key => key !== 'device'))));
-  
   return (
     <div className='StatBoxContainer4'>
       <div className='relative'>
@@ -145,7 +94,7 @@ const StatBox6 = ({ admins }) => {
               <li
                 className='p-2 hover:bg-gray-700 cursor-pointer'
                 onClick={() => {
-                  setSelectedAdminId(null);
+                  setSelectedAdminId(null);  // Show all devices if no admin is selected
                   setDropdownOpen(false);
                 }}
               >
@@ -171,8 +120,11 @@ const StatBox6 = ({ admins }) => {
               ? t('Admin Device Sensor Composition', { firstName: selectedAdmin.firstName, lastName: selectedAdmin.lastName }) 
               : t('DeviceSensor')}
           </h2>
-          <ResponsiveContainer width="100%" height={210}>
-            <BarChart data={devicesData}>
+          <ResponsiveContainer width="96%" height={210}>
+            <BarChart data={filteredSensorTopics.map(topic => ({ 
+              device: topic.deviceName, 
+              ...topic.payload 
+            }))}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="device" tick={{ fill: 'white', fontSize: 10 }} />
               <YAxis tick={{ fill: 'white', fontSize: 10 }} /> 

@@ -10,14 +10,11 @@ import StatBox8 from './StatBox8';
 import StatBox9 from './StatBox9';
 import StatBox10 from './StatBox10';
 import StatBox11 from './StatBox11';
-import Image from 'next/image';
-import filter from '../../../public/assets/MainDash/filter.svg';
-import square from '../../../public/assets/MainDash/squareB.svg';
-import chevronD from '../../../public/assets/MainDash/chevronD.svg';
+
 import { useTranslation } from 'next-i18next';
 import{useState, useEffect}  from 'react';
 
-const HomeSA = ({ devices,admins,clients,sensors}) => {
+const HomeSA = ({ devices,admins,clients,sensors,sensorTopics}) => {
     const [language, setLanguage] = useState('en'); 
     const { t } = useTranslation('dashboard'); 
   
@@ -68,7 +65,7 @@ const HomeSA = ({ devices,admins,clients,sensors}) => {
                 <StatBox7 />
                 </div>
                 <div className='mx-1'>
-                <StatBox6 admins={admins} />
+                <StatBox6 admins={admins} sensorTopics={sensorTopics} />
 
                 </div>
                 <div className='mx-1'>

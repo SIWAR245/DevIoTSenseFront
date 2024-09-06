@@ -31,15 +31,14 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
       try {
         if (deviceId) {
           const device = await getDeviceById(deviceId);
+          console.log("Device data fetched:", device);
           setDeviceData(device);
           
           const macAddress = device.macAddress;
-          console.log('MAC Address:', macAddress);
-
           if (macAddress) {
             const topics = await getSensorTopicsByMacAddress(macAddress);
+            console.log("Sensor topics fetched:", topics);
             setSensorTopics(topics);
-            console.log('Sensor Topics:', topics);
           }
         }
       } catch (error) {
@@ -63,122 +62,139 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
 
   const handleInputChange = (index, event) => {
     const { name, value, type, checked } = event.target;
-    console.log(`Input Change - Index: ${index}, Name: ${name}, Value: ${value}, Checked: ${checked}`);
+    console.log(`Handling input change for sensor ${index}:`, { name, value, type, checked });
+    
     setSensorData(prevState => {
       const updatedSensors = [...prevState];
       updatedSensors[index] = { ...updatedSensors[index], [name]: type === 'checkbox' ? checked : value };
+      console.log("Updated sensorData:", updatedSensors);
       return updatedSensors;
     });
   };
 
   const handleSensorChange = (index, event) => {
     const { value } = event.target;
-    console.log(`Sensor Change - Index: ${index}, Selected Sensor Ref: ${value}`);
+    console.log(`Handling sensor change for sensor ${index}:`, value);
+  
     setSensorData(prevState => {
       const updatedSensors = [...prevState];
-      if (!updatedSensors[index].selectedSensors.includes(value)) {
+      const sensor = updatedSensors[index];
+      
+      // Ensure no duplicate sensors are added
+      if (!sensor.selectedSensors.includes(value)) {
         updatedSensors[index] = {
-          ...updatedSensors[index],
-          selectedSensors: [...updatedSensors[index].selectedSensors, value]
+          ...sensor,
+          selectedSensors: [...sensor.selectedSensors, value]
         };
       }
+  
+      console.log("Selected sensors updated:", updatedSensors[index].selectedSensors);
       return updatedSensors;
     });
   };
-
+  
   const handleRemoveSensor = (index, sensorToRemove) => {
-    console.log(`Remove Sensor - Index: ${index}, Sensor to Remove: ${sensorToRemove}`);
+    console.log(`Removing sensor ${sensorToRemove} from sensor ${index}`);
+
     setSensorData(prevState => {
       const updatedSensors = [...prevState];
       updatedSensors[index] = {
         ...updatedSensors[index],
         selectedSensors: updatedSensors[index].selectedSensors.filter(sensor => sensor !== sensorToRemove)
       };
+      console.log("Updated selected sensors after removal:", updatedSensors[index].selectedSensors);
       return updatedSensors;
     });
   };
 
-  const extractSensorData = (sensorRef, startDate, endDate, frequency, customFrequency) => {
-    console.log(`Extracting data for sensor ref: ${sensorRef}`);
+  const extractSensorData = (sensorRefs, startDate, endDate, frequency, customFrequency) => {
+    console.log("Extracting sensor data with params:", { sensorRefs, startDate, endDate, frequency, customFrequency });
+  
     const start = startDate ? new Date(startDate).getTime() : null;
     const end = endDate ? new Date(endDate).getTime() : null;
-
-    const extractedData = sensorTopics.flatMap(topic => {
+  
+    // Filter and format sensorTopics based on selected sensors and date range
+    const filteredData = sensorTopics.flatMap(topic => {
       const { payload } = topic;
       const timestamp = new Date(payload.timestamp).getTime();
-
+  
       // Filter by date range
       if ((start && timestamp < start) || (end && timestamp > end)) {
         return [];
       }
-
-      const dataEntries = Object.entries(payload);
-      for (const [key, value] of dataEntries) {
-        if (key.replace(/\s+/g, '') === sensorRef.replace(/\s+/g, '')) {
-          return {
+  
+      // Extract data for all selected sensors
+      return sensorRefs.flatMap(sensorRef => {
+        if (payload.hasOwnProperty(sensorRef)) {
+          return [{
             reference: sensorRef,
             timestamp: payload.timestamp,
-            value: value
-          };
+            value: payload[sensorRef]
+          }];
         }
-      }
-      return [];
+        return [];
+      });
     });
-
-    // Apply frequency filtering
-    let intervalMs;
-    switch (frequency) {
-      case 'seconds':
-        intervalMs = 1000; // 1 second
-        break;
-      case 'minutes':
-        intervalMs = 60000; // 1 minute
-        break;
-      case 'hours':
-        intervalMs = 3600000; // 1 hour
-        break;
-      case 'days':
-        intervalMs = 86400000; // 1 day
-        break;
-      case 'custom':
-        intervalMs = customFrequency ? customFrequency * 60000 : null; // Custom interval in milliseconds
-        break;
-      default:
-        intervalMs = null; // No interval if frequency is not matched
-    }
-
+  
+    // Apply frequency filtering if needed
+    const intervalMs = (() => {
+      if (frequency === 'custom') {
+        return customFrequency ? customFrequency * 60000 : null;
+      }
+      switch (frequency) {
+        case 'seconds': return 1000;
+        case 'minutes': return 60000;
+        case 'hours': return 3600000;
+        case 'days': return 86400000;
+        default: return null;
+      }
+    })();
+  
     if (intervalMs) {
-      // Filter data based on the intervalMs
-      return extractedData.filter((_, index) => index % Math.round(intervalMs / 60000) === 0);
+      let lastIncludedTimestamp = null;
+      return filteredData.filter(dataPoint => {
+        const currentTimestamp = new Date(dataPoint.timestamp).getTime();
+        if (!lastIncludedTimestamp) {
+          lastIncludedTimestamp = currentTimestamp;
+          return true;
+        }
+        if (currentTimestamp - lastIncludedTimestamp >= intervalMs) {
+          lastIncludedTimestamp = currentTimestamp;
+          return true;
+        }
+        return false;
+      });
     }
-
-    console.log('Extracted Data:', extractedData);
-    return extractedData;
+  
+    console.log("Extracted sensor data:", filteredData);
+    return filteredData;
   };
-
+  
+  
   const exportToCSV = (data) => {
-    console.log('Exporting to CSV with data:', data);
+    console.log("Exporting data to CSV:", data);
+  
     const csvRows = [
       ['Sensor Reference', 'Timestamp', 'Data Value'],
       ...data.map(item => [
         item.reference,
         formatTimestamp(item.timestamp),
-        item.value,
+        item.value
       ]),
     ];
   
     const csvContent = csvRows.map(row => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     saveAs(blob, 'sensor_data.csv');
-    console.log('CSV export completed');
   };
   
   const exportToExcel = (data) => {
-    console.log('Exporting to Excel with data:', data);
-    const worksheet = XLSX.utils.json_to_sheet(data.map(topic => ({
-      Reference: topic.reference,
-      Timestamp: formatTimestamp(topic.timestamp),
-      Value: topic.value
+    console.log("Exporting data to Excel:", data);
+
+    const worksheet = XLSX.utils.json_to_sheet(data.map(item => ({
+      Reference: item.reference,
+      Timestamp: formatTimestamp(item.timestamp),
+      Value: item.value
     })));
 
     const workbook = XLSX.utils.book_new();
@@ -186,11 +202,11 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
     const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
     const blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
     saveAs(blob, 'export.xlsx');
-    console.log('Excel export completed');
   };
 
   const exportToPDF = (data) => {
-    console.log('Exporting to PDF with data:', data);
+    console.log("Exporting data to PDF:", data);
+
     const docDefinition = {
       content: [
         { text: 'Sensors Data Export', style: 'header' },
@@ -198,10 +214,10 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
           table: {
             body: [
               ['Sensor Reference', 'Timestamp', 'Data Value'],
-              ...data.map(topic => [
-                topic.reference,
-                formatTimestamp(topic.timestamp),
-                topic.value
+              ...data.map(item => [
+                item.reference,
+                formatTimestamp(item.timestamp),
+                item.value
               ])
             ]
           }
@@ -215,7 +231,6 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
       }
     };
     pdfMake.createPdf(docDefinition).download('export.pdf');
-    console.log('PDF export completed');
   };
 
   const s2ab = (s) => {
@@ -225,45 +240,49 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
     return buf;
   };
 
-  const handleExport = (sensor) => {
-    console.log('Handling export with params:', {
-      startDate: sensor.startDate,
-      endDate: sensor.endDate,
-      frequency: sensor.frequency,
-      customFrequency: sensor.customFrequency,
-      format: sensor.format
+  const handleExport = () => {
+    console.log("Handling export for sensor data:", sensorData);
+  
+    const allExtractedData = sensorData.flatMap(sensor => {
+      if (sensor.export) {
+        // Extract data for each selected sensor
+        const extractedData = sensor.selectedSensors.flatMap(selectedSensorId => {
+          return extractSensorData(
+            [selectedSensorId], // Use the selected sensor ID here
+            sensor.startDate,
+            sensor.endDate,
+            sensor.frequency,
+            sensor.customFrequency
+          );
+        });
+  
+        return extractedData;
+      }
+      return [];
     });
   
-    const extractedData = extractSensorData(
-      sensor.selectedSensors[0], 
-      sensor.startDate,
-      sensor.endDate,
-      sensor.frequency,
-      sensor.customFrequency
-    );
-  
-    console.log('Extracted Data:', extractedData);
-  
-    switch (sensor.format) {
-      case 'csv':
-        exportToCSV(extractedData);
-        break;
-      case 'excel':
-        exportToExcel(extractedData);
-        break;
-      case 'pdf':
-        exportToPDF(extractedData);
-        break;
-      default:
-        console.error('Unknown export format:', sensor.format);
+    // Ensure that export is done for the selected format
+    if (allExtractedData.length > 0) {
+      switch (sensorData[0].format) { // Assume the format is the same for all sensors
+        case 'csv':
+          exportToCSV(allExtractedData);
+          break;
+        case 'excel':
+          exportToExcel(allExtractedData);
+          break;
+        case 'pdf':
+          exportToPDF(allExtractedData);
+          break;
+        default:
+          console.error('Unknown export format:', sensorData[0].format);
+      }
     }
   
     closePopup(); 
   };
   
-
   const handleSave = () => {
-    console.log('Saving sensors:', sensorData);
+    console.log("Saving sensor data and closing popup");
     closePopup(); 
   };
 
@@ -369,8 +388,8 @@ const SensorsPopup = ({ closePopup, sensors, deviceId }) => {
                     <option value="pdf">PDF</option>
                   </select>
                 </label>
-                <button className="export-button" onClick={() => handleExport(sensor)}>Export</button>
-                </div>
+                <button className="export-button" onClick={handleExport}>Export</button>
+              </div>
             )}
           </div>
         ))}

@@ -18,7 +18,6 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import advancedFormat from 'dayjs/plugin/advancedFormat';
 import io from 'socket.io-client';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css'; 
 import { fetchDevices } from '../../../app/utils/apis/devices';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
@@ -26,6 +25,7 @@ import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import sensorG from '@public/assets/Sidebar/sensor-g.svg';
+import { useTranslation } from 'next-i18next';
 
 dayjs.extend(utc);
 dayjs.extend(advancedFormat);
@@ -53,24 +53,37 @@ const Sensor = () => {
   const [devices, setDevices] = useState([]);
   const [sensors, setSensors] = useState([]);
   const [rangeMin, setRangeMin] = useState(0);
-  const [rangeMax, setRangeMax] = useState(14);
+  const [rangeMax, setRangeMax] = useState(0);
   const [sensorTopic, setSensorTopic] = useState(null);
   const [readings, setReadings] = useState([]);
   const [dataKey, setDataKey] = useState('');
-  const [socket, setSocket] = useState(null);
   const [startDate, setStartDate] = useState(null); 
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
-  const [thresholdMax, setThresholdMax] = useState(50); 
+  const [thresholdMax, setThresholdMax] = useState(0); 
   const [filter, setFilter] = useState('Journalier'); 
+  const { t } = useTranslation('dashboard');   
+  const [socket, setSocket] = useState(null);
+  const [loading, setLoading] = useState(true); // Added state for loading
+
+  const filterOptions = {
+    'Journalier': t('Journalier'),
+    'Hebdomadaire': t('Hebdomadaire'),
+    'Mensuelle': t('Mensuelle'),
+    'Annuelle': t('Annuelle'),
+  };
 
   useEffect(() => {
     const getDevices = async () => {
       try {
+        console.log('Fetching devices...');
         const devicesData = await fetchDevices();
+        console.log('Devices fetched:', devicesData);
         setDevices(devicesData);
+        setLoading(false); // Set loading to false after fetching devices
       } catch (error) {
         console.error('Error fetching devices:', error);
+        setLoading(false); // Ensure loading is stopped even if there's an error
       }
     };
     getDevices();
@@ -80,7 +93,9 @@ const Sensor = () => {
     const getSensors = async () => {
       if (selectedDevice) {
         try {
+          console.log('Fetching sensors for device:', selectedDevice);
           const sensorsData = await fetchSensorsByDevice(selectedDevice);
+          console.log('Sensors fetched:', sensorsData);
           setSensors(sensorsData);
         } catch (error) {
           console.error('Error fetching sensors:', error);
@@ -93,24 +108,25 @@ const Sensor = () => {
   }, [selectedDevice]);
 
   useEffect(() => {
-    if (selectedSensor) {
-      const sensor = sensors.find(sensor => sensor._id === selectedSensor);
-      if (sensor) {
-        setRangeMin(sensor.rangeMin);
-        setRangeMax(sensor.rangeMax);
-        setThresholdMin(sensor.thresholdMin || 0); 
-        setThresholdMax(sensor.thresholdMax || 50); 
-        setDataKey(sensor.type);
+    const fetchData = async () => {
+      if (selectedSensor) {
+        const sensor = sensors.find(sensor => sensor._id === selectedSensor);
+        if (sensor) {
+          console.log('Selected sensor:', sensor);
+          setRangeMin(sensor.rangeMin);
+          setRangeMax(sensor.rangeMax);
+          setThresholdMin(sensor.thresholdMin || 0); 
+          setThresholdMax(sensor.thresholdMax || 50); 
+          setDataKey(sensor.type);
 
-        if (sensor.macAddress) {
-          const fetchData = async () => {
+          if (sensor.macAddress) {
             try {
+              console.log('Fetching topic data for MAC address:', sensor.macAddress);
               const topicData = await getSensorTopicsByMacAddress(sensor.macAddress);
               console.log('Fetched topic data:', topicData);
 
               if (topicData && Array.isArray(topicData)) {
                 let allReadings = topicData.map(data => data.payload);
-
                 console.log('All Readings:', allReadings);
 
                 if (startDate && endDate) {
@@ -120,22 +136,21 @@ const Sensor = () => {
                   });
                 }
 
-                if (filter === 'Journalier') {
-                  allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'day');
-                  });
-                } else if (filter === 'Hebdomadaire') {
-                  allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'week');
-                  });
-                } else if (filter === 'Mensuelle') {
-                  allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'month');
-                  });
-                } else if (filter === 'Annuelle') {
-                  allReadings = allReadings.filter(reading => {
-                    return dayjs(reading.timestamp).isSame(dayjs(), 'year');
-                  });
+                switch (filter) {
+                  case 'Journalier':
+                    allReadings = allReadings.filter(reading => dayjs(reading.timestamp).isSame(dayjs(), 'day'));
+                    break;
+                  case 'Hebdomadaire':
+                    allReadings = allReadings.filter(reading => dayjs(reading.timestamp).isSame(dayjs(), 'week'));
+                    break;
+                  case 'Mensuelle':
+                    allReadings = allReadings.filter(reading => dayjs(reading.timestamp).isSame(dayjs(), 'month'));
+                    break;
+                  case 'Annuelle':
+                    allReadings = allReadings.filter(reading => dayjs(reading.timestamp).isSame(dayjs(), 'year'));
+                    break;
+                  default:
+                    break;
                 }
 
                 const roundedReadings = roundValues(allReadings, 2);
@@ -147,28 +162,44 @@ const Sensor = () => {
             } catch (error) {
               console.error('Error fetching sensor topic:', error);
             }
-          };
-
-          fetchData();
-
-          const socketInstance = io('http://162.19.25.155:3001');
-          setSocket(socketInstance);
-
-          socketInstance.on('sensorData', (newReading) => {
-            setReadings((prevReadings) => {
-              const updatedReadings = [...prevReadings, newReading];
-              const roundedReadings = roundValues(updatedReadings, 2);
-              return roundedReadings;
-            });
-          });
-
-          return () => {
-            if (socketInstance) socketInstance.disconnect();
-          };
+          }
         }
       }
-    }
+    };
+
+    fetchData();
   }, [selectedSensor, sensors, startDate, endDate, filter]);
+
+  useEffect(() => {
+    // Initialize socket connection when the component mounts
+    const socketInstance = io('http://162.19.25.155:3001');
+    setSocket(socketInstance);
+
+    socketInstance.on('connect', () => {
+      console.log('Socket connected:', socketInstance.id);
+    });
+
+    socketInstance.on('sensorData', (newReading) => {
+      console.log('Received new sensor data:', newReading);
+      setReadings((prevReadings) => {
+        const updatedReadings = [...prevReadings, newReading];
+        const roundedReadings = roundValues(updatedReadings, 2);
+        return roundedReadings;
+      });
+    });
+
+    socketInstance.on('disconnect', () => {
+      console.log('Socket disconnected');
+    });
+
+    // Clean up the socket connection when the component unmounts
+    return () => {
+      if (socketInstance) {
+        console.log('Disconnecting socket...');
+        socketInstance.disconnect();
+      }
+    };
+  }, []); // Empty dependency array ensures this effect runs only once
 
   const handleReturnClick = () => {
     router.push('/SuperAdmin/Home/home');
@@ -182,12 +213,17 @@ const Sensor = () => {
     setFilter(filterType);
   };
 
+  if (loading) {
+    return <div className="loading-message">Loading data, please wait...</div>;
+  }
+
   return (
     <>
       <button className="pt-5" onClick={handleReturnClick} style={{ cursor: 'pointer' }}>
         <Image src={returnIcon} alt="return" width={30} height={30} />
       </button>
-      <h2 className="text-white font-bold text-center pb-5 f25">Sensor Data</h2>
+     <h2 className="text-white font-bold text-center pb-5 f25">{t('Sensor Data')}</h2>
+
       <div className="flex justify-between items-start">
         <div className="flex space-x-4 items-center">
           <div className="relative">
@@ -196,7 +232,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Device</option>
+              <option value="" disabled hidden>{t('selectDevice')}</option>
               {devices.map((device) => (
                 <option key={device._id} value={device._id}>
                   {device.deviceName}
@@ -213,7 +249,7 @@ const Sensor = () => {
               onChange={(e) => setSelectedSensor(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a Sensor</option>
+              <option value="" disabled hidden>{t('selectSensor')}</option>
               {sensors.map((sensor) => (
                 <option key={sensor._id} value={sensor._id}>
                   {sensor.type}:({sensor.state})
@@ -221,46 +257,23 @@ const Sensor = () => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={sensorG} width={20} height={20} alt="sensor" />
+              <Image src={sensorG} width={20} height={20} alt={t('sensor')} />
             </div>
           </div>
         </div>
         <div className="flex flex-col items-end ml-4">
-          <div className="notification-filters">
-            {['Journalier', 'Hebdomadaire', 'Mensuelle', 'Annuelle'].map(type => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                className={`filter-button ${filter === type ? 'active' : ''}`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+        <div className="notification-filters">
+          {Object.keys(filterOptions).map(type => (
+            <button
+              key={type}
+              onClick={() => handleFilterChange(type)}
+              className={`filter-button ${filter === type ? 'active' : ''}`}
+            >
+              {filterOptions[type]}
+            </button>
+          ))}
         </div>
-        {/* <div className="flex space-x-4 items-center">
-          <DatePicker
-            selected={startDate}
-            onChange={(date) => setStartDate(date)}
-            selectsStart
-            startDate={startDate}
-            endDate={endDate}
-            placeholderText="Select Start Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }}
-          />
-          <DatePicker
-            selected={endDate}
-            onChange={(date) => setEndDate(date)}
-            selectsEnd
-            startDate={startDate}
-            endDate={endDate}
-            minDate={startDate}
-            placeholderText="Select End Date"
-            className="inputSensorReadings"
-            style={{ zIndex: 1000 }} 
-          />
-        </div> */}
+        </div>
       </div>
       <div className="SensorReadingsContainer relative">
         <div style={{ textAlign: 'center' }}>
@@ -279,7 +292,6 @@ const Sensor = () => {
                 tick={{ fill: '#ffffff' }}
                 domain={[rangeMin, rangeMax]}
               >
-                <Label value="Value" angle={-90} position="insideLeft" fill="#ffffff" />
               </YAxis>
               <Tooltip 
                 formatter={(value, name) => [value, name]} 
@@ -296,44 +308,47 @@ const Sensor = () => {
                 />
               )}
               <Brush dataKey="timestamp" height={30} stroke="#5D69F3" />
-              <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Range Min" 
-                  position="left" 
-                  offset={19} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Range Min: ${rangeMin}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={14} 
+                  dy={-24} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Range Max" 
-                  className='pt-5'
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Range Max: ${rangeMax}`} 
+                  position="insideBottomLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={14} 
+                  dy={3} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  className='pt-2'
-                  value="Threshold Min" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Threshold Min: ${thresholdMin}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#04D5C7" 
+                  fontSize={14} 
+                  dy={-25} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Threshold Max" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Threshold Max: ${thresholdMax}`} 
+                  position="insideBottomLeft" 
+                  offset={10} 
+                  fill="#04D5C7" 
+                  fontSize={14} 
+                  dy={4} 
                 />
               </ReferenceLine>
+
             </LineChart>
           </ResponsiveContainer>
         </div>
