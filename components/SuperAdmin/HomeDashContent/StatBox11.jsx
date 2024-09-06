@@ -49,7 +49,7 @@ const StatBox11 = () => {
 
   return (
     <div className='StatBoxContainer5 rounded-lg shadow-md pl-4 pr-4'>
-      <h3 className="text-white font-bold text-center text-lg pt-2">{t('Distribution')}</h3>
+      <h3 className="text-white font-bold text-center pt-2">{t('Distribution')}</h3>
       <ResponsiveContainer width="100%" height={200}>
         <RadarChart data={sensorTypeData}>
           <PolarGrid />

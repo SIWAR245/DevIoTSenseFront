@@ -16,7 +16,7 @@ const StatBox7 = () => {
                 <p className='text-[#5D69F3] text-xs cursor-pointer hover:underline'>View All</p>
             </div>
             <div className='space-y-2'>
-                <div className='flex items-center'>
+                <div className='flex items-center'> 
                     <div className='profile-container'>
                         <Image 
                             src={image1} 

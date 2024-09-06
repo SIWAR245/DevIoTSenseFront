@@ -1,1 +1,22 @@
-{"actionDue":"الإجراء المستحق","clientId":"معرف العميل","clientName":"إسم العميل","complaintDetails":"تفاصيل الشكوى","dateTime":"التاريخ والوقت","lastCommunication":"آخر الاتصالات","lastRecordedData":"آخر البيانات المسجلة","sensorId":"معرف الاستشعار","sensorStatus":"حالة الاستشعار","sensorType":"نوع الاستشعار","sensorUrgency":"إلحاح الاستشعار","status":"الحالة","ComplaintSubject":""}
+{
+    "actionDue": "العمل المستحق",
+    "clientId": "معرف العميل",
+    "clientName": "اسم العميل",
+    "complaintDetails": "تفاصيل الشكوى",
+    "dateTime": "التاريخ والوقت",
+    "lastCommunication": "آخر تواصل",
+    "lastRecordedData": "آخر بيانات مسجلة",
+    "sensorId": "معرف المستشعر",
+    "sensor": "مستشعر",
+    "sensorStatus": "حالة المستشعر",
+    "sensorType": "نوع المستشعر",
+    "sensorUrgency": "أهمية المستشعر",
+    "status": "الحالة",
+    "ComplaintStatus": "حالة الشكوى",
+    "category": "الفئة",
+    "urgency": "الاستعجال",
+    "deviceName": "اسم الجهاز",
+    "MacAdress": "عنوان MAC",
+    "ComplaintSubject": "موضوع الشكوى"
+  }
+  

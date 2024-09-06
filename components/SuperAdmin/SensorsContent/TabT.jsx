@@ -3,7 +3,7 @@ import io from 'socket.io-client';
 import AddButton from '@components/Commun/Buttons/AddButton';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '../../commun/filter'; 
+import DropdownFilter from '@components/Commun/filter';
 import SearchBar from '@components/Commun/search'; 
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
@@ -11,17 +11,19 @@ import { deleteSensorTypeById, fetchSensorTypes, updateSensorTypeById } from '@a
 import TableHeaderT from '@components/Commun/Sensors/TabHeaderT';
 import TableBodyT from '@components/Commun/Sensors/TabBodyT';
 import AddType from '@components/Commun/Popups/Sensors/addType';
+import { useTranslation } from 'react-i18next';
 
 const socket = io('http://162.19.25.155:3001'); 
 
 const TableT = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
   const [hovered, setHovered] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 11;
+  const rowsPerPage = 12;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
@@ -32,10 +34,11 @@ const TableT = () => {
   const endIndex = currentPage * rowsPerPage;
 
   const filterOptions = {
-    'All sensors': '',
-    'Pulsed sensors': 'Yes',
-    'Non-pulsed sensors': 'No',
+    [t('All sensors')]: '',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
   };
+
 
   useEffect(() => {
     fetchSensorTypeData();
@@ -176,14 +179,14 @@ const TableT = () => {
           <div className="delete-button-container">
             {selectedRows.length > 0 && (
               <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
+              onClick={handleDeleteSelected}
+              hovered={hovered}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              buttonText={t('Delete Selected')}
+              imageSrc={deleteW}
+              altText="delete"
+            />
             )}
           </div>
           <div className="">

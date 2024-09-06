@@ -7,10 +7,13 @@ import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import TableBodyC from './TabBodyC';
 import { deleteComplaint } from '@app/utils/apis/complaints';
-  
+import { useTranslation } from 'react-i18next';
+
 const TabC = ({ tableData, selectedDate, setSelectedDate, onRefresh }) => {
+  const { t } = useTranslation('form');
   const [selectedRows, setSelectedRows] = useState([]);
   const [hovered, setHovered] = useState(false);
+  
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 11;
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -67,10 +70,17 @@ const TabC = ({ tableData, selectedDate, setSelectedDate, onRefresh }) => {
 
   const filteredData = tableData.filter(item => {
     if (!selectedDate) return true;
-    const actionDueDate = new Date(item.actionDue).toDateString();
-    const selectedDateStr = new Date(selectedDate).toDateString();
-    return actionDueDate === selectedDateStr;
+  
+    const actionDueDate = new Date(item.actionDue);
+    const selectedDateObj = new Date(selectedDate);
+  
+    return (
+      actionDueDate.getFullYear() === selectedDateObj.getFullYear() &&
+      actionDueDate.getMonth() === selectedDateObj.getMonth() &&
+      actionDueDate.getDate() === selectedDateObj.getDate()
+    );
   });
+  
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
@@ -87,7 +97,7 @@ const TabC = ({ tableData, selectedDate, setSelectedDate, onRefresh }) => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t('Delete Selected')}
                 imageSrc={deleteW}
                 altText="delete"
               />

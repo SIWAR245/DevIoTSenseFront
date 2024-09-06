@@ -11,7 +11,7 @@ const Sensors = (initialLanguage) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>
@@ -27,7 +27,7 @@ const Sensors = (initialLanguage) => {
 
 }
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderSensorsTab','sidebar','logout'])
+    const translations = await getTranslations(locale,['HeaderSensorsTab','sidebar','logout','common','form','notification'])
     return {
         props: {
           ...translations,

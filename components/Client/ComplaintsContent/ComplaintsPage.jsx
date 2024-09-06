@@ -1,5 +1,5 @@
 import React from 'react';
-import ComplaintForm from './Complaints'; // Adjust path as needed
+import ComplaintForm from './Complaints'; 
 
 const ComplaintPage = ({ devices }) => {
     return (

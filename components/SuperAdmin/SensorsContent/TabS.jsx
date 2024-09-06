@@ -4,24 +4,27 @@ import TableHeaderS from '@components/Commun/Sensors/TabHeaderS';
 import TableBodyS from './TabBodyS'; 
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '../../commun/filter'; 
+
+import DropdownFilter from '@components/Commun/filter';
 import SearchBar from '@components/Commun/search'; 
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { fetchSensors, updateSensorById, deleteSensorById } from '@app/utils/apis/sensors';
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes'; 
 import { fetchDevices, updateDeviceById } from '@app/utils/apis/devices';
+import { useTranslation } from 'react-i18next';
 
 const socket = io('http://162.19.25.155:3001'); 
 
 const TableS = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
   const [hovered, setHovered] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 7;
+  const rowsPerPage = 9;
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [refresh, setRefresh] = useState(false);
@@ -30,11 +33,11 @@ const TableS = () => {
   
 
   const filterOptions = {
-    'All sensors': '',
-    'Enabled sensors': 'Enabled',
-    'Disabled sensors': 'Disabled',
-    'Pulsed sensors': 'Yes',
-    'Non-pulsed sensors': 'No',
+    [t('All sensors')]: '',
+    [t('Enabled sensors')]: 'Enabled',
+    [t('Disabled sensors')]: 'Disabled',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
   };
 
   useEffect(() => {

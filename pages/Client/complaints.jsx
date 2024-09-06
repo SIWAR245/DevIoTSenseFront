@@ -2,11 +2,13 @@ import LayoutClient from "@components/Client/layout";
 import ComplaintPage from "@components/Client/ComplaintsContent/ComplaintsPage";
 import { getTranslations } from '@app/utils/getTranslations';
 import { getDevicesByClientId } from '@app/utils/apis/devices';
+import { useTranslation } from 'next-i18next';
 import jwt from 'jsonwebtoken';
 import React, { useState, useEffect } from "react";
 
 const Complaints = () => {
     const [devices, setDevices] = useState([]);
+    const { t } = useTranslation('ComplaintsFilter');
 
     useEffect(() => {
         const fetchDevices = async () => {
@@ -39,7 +41,7 @@ const Complaints = () => {
         <>
             <LayoutClient>
                 <div className="mt-5 bg-w">
-                <h1 className="pl-2  mb-5 fw600 nunito  white f30"> Submit a Complaint</h1>
+                <h1 className="pl-2 mb-5 fw600 nunito white f30">{t('submitComplaint')}</h1>
 
                     <ComplaintPage devices={devices} />
                 </div>
@@ -49,7 +51,7 @@ const Complaints = () => {
 };
 
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale, ['HeaderComplaintsTab', 'ComplaintsFilter', 'sidebar', 'logout']);
+    const translations = await getTranslations(locale, ['HeaderComplaintsTab', 'ComplaintsFilter', 'sidebar', 'logout','common','form','notification']);
     return {
         props: {
             ...translations,

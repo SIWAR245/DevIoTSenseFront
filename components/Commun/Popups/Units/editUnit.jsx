@@ -4,17 +4,19 @@ import returnIcon from '/public/assets/return.svg';
 import SuccessAlert from '@components/Commun/Alerts/success-alert'; 
 import ErrorAlert from '@components/Commun/Alerts/error-alert'; 
 import { updateUnitById } from '@app/utils/apis/units'; 
+import { useTranslation } from 'next-i18next';
 
 const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
+  const { t } = useTranslation('form');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [showErrorAlert, setShowErrorAlert] = useState(false);
   const [errorAlertMessage, setErrorAlertMessage] = useState('');
   const [unitData, setUnitData] = useState(initialUnitData || {});
   const timeoutRef = useRef(null);
-
+ 
   const closeSuccessAlert = () => setShowSuccessAlert(false);
   const closeErrorAlert = () => setShowErrorAlert(false);
-
+ 
   const validateForm = () => {
     console.log('Unit Data:', unitData);
 
@@ -22,7 +24,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
 
     for (const field of requiredFields) {
       if (!unitData[field]) {
-        setErrorAlertMessage('Please fill in all the required fields!');
+        setErrorAlertMessage(t('Please fill in all the required fields!'));
         setShowErrorAlert(true);
         return false;
       }
@@ -51,7 +53,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
       }, 2000);
     } catch (error) {
       console.error('Error updating unit:', error);
-      setErrorAlertMessage('Error updating unit!');
+      setErrorAlertMessage(t('Error updating unit!'));
       setShowErrorAlert(true);
     }
   };
@@ -77,7 +79,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Unit updated successfully!" onClose={closeSuccessAlert} />}
+      {showSuccessAlert && <SuccessAlert message={t("Unit updated successfully!")} onClose={closeSuccessAlert} />}
       {showErrorAlert && <ErrorAlert message={errorAlertMessage} onClose={closeErrorAlert} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -89,7 +91,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
             id="unitName"
             name="unitName"
             className="input-field"
-            placeholder="Unit Name"
+            placeholder={t('Unit Name')}
             value={unitData.unitName || ''}
             onChange={handleChange}
           />
@@ -100,7 +102,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
             id="SensorType"
             name="SensorType"
             className="input-field"
-            placeholder="Sensor Type"
+            placeholder={t('Sensor Type')}
             value={unitData.SensorType || ''}
             onChange={handleChange}
           />
@@ -111,7 +113,7 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
             id="MeasuredParameter"
             name="MeasuredParameter"
             className="input-field"
-            placeholder="Measured Parameter"
+            placeholder={t('Measured Parameter')}
             value={unitData.MeasuredParameter || ''}
             onChange={handleChange}
           />
@@ -122,13 +124,13 @@ const EditUnit = ({ isOpen, onClose, initialUnitData }) => {
             id="Abbreviation"
             name="Abbreviation"
             className="input-field"
-            placeholder="Abbreviation"
+            placeholder={t('Abbreviation')}
             value={unitData.Abbreviation || ''}
             onChange={handleChange}
           />
         </div>
         <div className="form-group">
-          <button type="submit" className="submit-button">Update Unit</button>
+          <button type="submit" className="submit-button">{t('Update')}</button>
         </div>
       </form>
     </div>

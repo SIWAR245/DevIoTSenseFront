@@ -5,8 +5,10 @@ import SuccessAlert from '@components/Commun/Alerts/success-alert';
 import ErrorAlert from '@components/Commun/Alerts/error-alert'; 
 import { updateComplaint } from '@app/utils/apis/complaints'; 
 import { sendNotification } from '@app/utils/apis/notifications';
+import { useTranslation } from 'next-i18next';
 
 const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess }) => {
+  const { t } = useTranslation('form'); 
   const [alertMessage, setAlertMessage] = useState('');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [showErrorAlert, setShowErrorAlert] = useState(false);
@@ -40,7 +42,7 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
 
   const validateForm = () => {
     if (!complaintStatus) {
-      setAlertMessage('Please select a complaint status!');
+      setAlertMessage(t('Please select a complaint status!'));
       setShowErrorAlert(true);
       return false;
     }
@@ -65,7 +67,7 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
           notificationMessage,
           'Complaints',            
           new Date().toISOString(), 
-          'Complaint Resolved',   
+          t('Complaint Resolved'),   
           false                    
         );
       }
@@ -78,7 +80,7 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
       }, 2000);
     } catch (error) {
       console.error('Error updating complaint:', error);
-      setAlertMessage('Error updating complaint');
+      setAlertMessage(t('Error updating complaint!'));
       setShowErrorAlert(true);
     }
   };
@@ -94,7 +96,7 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Complaint updated successfully!" onClose={handleCloseAlerts} />}
+      {showSuccessAlert && <SuccessAlert message={t('Complaint updated successfully!')} onClose={handleCloseAlerts} />}
       {showErrorAlert && <ErrorAlert message={alertMessage} onClose={handleCloseAlerts} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -108,10 +110,10 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
             value={complaintStatus}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Complaint Status</option>
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Resolved">Resolved</option>
+            <option value="" disabled>{t('Select Complaint Status')}</option>
+            <option value="Open">{t('Open')}</option>
+            <option value="In Progress">{t('In Progress')}</option>
+            <option value="Resolved">{t('Resolved')}</option>
           </select>
         </div>
         {complaintStatus === 'Resolved' && (
@@ -120,14 +122,14 @@ const EditComplaint = ({ isOpen, onClose, initialComplaintData, onEditSuccess })
               id="notificationMessage"
               name="notificationMessage"
               className="input-field "
-              placeholder="Optional note about the complaint"
+              placeholder={t('Optional note about the complaint')}
               value={notificationMessage}
               onChange={handleChange}
             />
           </div>
         )}
         <button type="submit" className="submit-button">
-          Update
+        {t('Update')}
         </button>
       </form>
     </div>

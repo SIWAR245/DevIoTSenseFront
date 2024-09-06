@@ -3,16 +3,27 @@ import Image from 'next/image';
 import axios from 'axios';
 import tick from '/public/assets/tick-double.svg';
 import dot from '/public/assets/dot.svg';
+import { useTranslation } from 'next-i18next';
 
 const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', options);
-};
+}; 
 
 const NotificationPopup = ({ onClose }) => {
+    const { t } = useTranslation('notification');
     const [filter, setFilter] = useState('All');
     const [notifications, setNotifications] = useState([]);
+
+    const filterLabels = {
+        All: t('all'),
+        Devices: t('devices'),
+        Sensors: t('sensors'),
+        Clients: t('clients'),
+        Complaints: t('complaints')
+    };
+
 
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -52,19 +63,19 @@ const NotificationPopup = ({ onClose }) => {
     return (
         <div className="notification-popup">
             <div className="notification-header">
-                <span className='notification-span'>Notifications</span>
+                <span className='notification-span'>{t('notifications')}</span>
                 <button className="mark-all-read-button" onClick={markAllAsRead}>
                     <Image src={tick} alt="Mark all read" className="button-icon" width={15} />
-                    <span className="button-text">Mark all read</span>
+                    <span className="button-text">{t('markAllRead')}</span>
                 </button>
             </div>
             <div className="notification-filters">
-                {['All', 'Devices', 'Sensors','Complaints'].map(type => (
+            {Object.keys(filterLabels).map(type => (
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
-                        {type === 'All' ? 'All' : type}
-                        {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
-                        {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
-                    </button>
+                        {filterLabels[type]}
+                   {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
+                   {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
+               </button>
                 ))}
             </div>
             <div className="notification-list">

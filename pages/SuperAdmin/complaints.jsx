@@ -20,7 +20,7 @@ const Complaints = (initialLanguage) => {
 
 }
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderComplaintsTab','ComplaintsFilter','sidebar','logout'])
+    const translations = await getTranslations(locale,['HeaderComplaintsTab','ComplaintsFilter','sidebar','logout','common','form','notification'])
     return {
         props: {
           ...translations,

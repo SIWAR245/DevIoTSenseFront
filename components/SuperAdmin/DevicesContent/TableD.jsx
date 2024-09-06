@@ -5,21 +5,24 @@ import AddButton from '@components/Commun/Buttons/AddButton';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
 import SearchBar from '@components/Commun/search'; 
-import DropdownFilter from '../../commun/filter'; 
+
+import DropdownFilter from '@components/Commun/filter';
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import AddDevice from '@components/Commun/Popups/Devices/addDevice';
 import { fetchDevices, deleteDeviceById, updateDeviceById } from '@app/utils/apis/devices';
 import { fetchSensors, deleteSensorById } from '@app/utils/apis/sensors';
+import { useTranslation } from 'react-i18next';
 
 const TableD = () => { 
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRows, setSelectedRows] = useState([]);
   const [hovered, setHovered] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const rowsPerPage = 12;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItems, setDeleteItems] = useState([]);
@@ -29,12 +32,12 @@ const TableD = () => {
   const [filterOption, setFilterOption] = useState(''); 
 
   const filterOptions = {
-    'All devices':'',
-    'Devices under Maintenance': 'Maintenance',
-    'Devices in Use': 'In use',
-    'Devices suspended': 'Suspended'
+    [t('All devices')]: '',
+    [t('Devices under Maintenance')]: 'Maintenance',
+    [t('Devices in Use')]: 'In use',
+    [t('Devices suspended')]: 'Suspended'
   };
-
+  
   useEffect(() => {
     fetchDeviceData();
     const ws = new WebSocket('ws://162.19.25.155:4002');
@@ -195,7 +198,7 @@ const TableD = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t('Delete Selected')}
                 imageSrc={deleteW}
                 altText="delete"
               />

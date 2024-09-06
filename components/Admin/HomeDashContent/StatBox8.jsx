@@ -49,7 +49,6 @@ const StatBox8 = () => {
 
         const devices = await getDevicesByAdminId(userId);
 
-        // Count devices by status
         const statusCounts = {
           'In use': 0,
           'Maintenance': 0,
@@ -62,7 +61,6 @@ const StatBox8 = () => {
           }
         });
 
-        // Prepare data, excluding zero-value entries
         const preparedData = Object.keys(statusCounts)
           .filter((status) => statusCounts[status] > 0)
           .map((status) => ({

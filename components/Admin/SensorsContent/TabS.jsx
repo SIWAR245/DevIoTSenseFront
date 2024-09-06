@@ -4,21 +4,14 @@ import TableHeaderS from '@components/Commun/Sensors/TabHeaderS';
 import TableBodyS from './TabBodyS';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '../../commun/fliter';
+import DropdownFilter from '@components/Commun/filter';
 import SearchBar from '@components/Commun/search'; 
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { fetchSensors, updateSensorById, deleteSensorById } from '@app/utils/apis/sensors'; 
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
 import { getDevicesByAdminId, updateDeviceById } from '@app/utils/apis/devices';
-
-const filterOptions = {
-  'All sensors': '',
-  'Enabled sensors': 'Enabled',
-  'Disabled sensors': 'Disabled',
-  'Pulsed sensors': 'Yes',
-  'Non-pulsed sensors': 'No',
-};
+import { useTranslation } from 'next-i18next';
 
 const TableS = () => {
   const [tableData, setTableData] = useState([]);
@@ -36,6 +29,15 @@ const TableS = () => {
   const [filterOption, setFilterOption] = useState('');
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
+  const { t } = useTranslation('form');
+
+  const filterOptions = {
+    [t('All sensors')]: '',
+    [t('Enabled sensors')]: 'Enabled',
+    [t('Disabled sensors')]: 'Disabled',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
+  };
   
   useEffect(() => {
     const fetchAndSetup = async () => {
@@ -245,7 +247,7 @@ const TableS = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />

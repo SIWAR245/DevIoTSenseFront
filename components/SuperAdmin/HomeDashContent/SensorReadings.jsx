@@ -66,6 +66,7 @@ const Sensor = () => {
   const [socket, setSocket] = useState(null);
   const [loading, setLoading] = useState(true); // Added state for loading
 
+
   const filterOptions = {
     'Journalier': t('Journalier'),
     'Hebdomadaire': t('Hebdomadaire'),
@@ -216,6 +217,7 @@ const Sensor = () => {
   if (loading) {
     return <div className="loading-message">Loading data, please wait...</div>;
   }
+
 
   return (
     <>

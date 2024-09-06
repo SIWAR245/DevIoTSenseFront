@@ -10,7 +10,7 @@ const Devices = ({ initialLanguage }) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>
@@ -25,7 +25,7 @@ const Devices = ({ initialLanguage }) => {
 
    
   export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderDevicesTab','sidebar','logout'])
+    const translations = await getTranslations(locale,['HeaderDevicesTab','sidebar','logout','common','form','notification'])
     return {
         props: {
           ...translations,

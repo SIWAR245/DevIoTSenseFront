@@ -4,8 +4,6 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer
 } from 'recharts';
-import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
-import { fetchSensorsByDevice } from '@app/utils/apis/sensors';
 import { useTranslation } from 'next-i18next';
 
 const CustomPolarAngleAxisTick = ({ x, y, value }) => (

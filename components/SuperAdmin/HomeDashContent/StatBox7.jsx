@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { getAllComplaints } from '@app/utils/apis/complaints';
-import { getDeviceById } from '@app/utils/apis/devices';
 
 const StatBox7 = () => {
     const { t } = useTranslation('dashboard');
@@ -24,20 +23,20 @@ const StatBox7 = () => {
 
                     return {
                         ...complaint,
-                        userEmail: user?.email,
-                        userImage: user?.profileImage,
-                        deviceName: device?.deviceName,
+                        userEmail: user?.email || 'N/A',
+                        userImage: user?.profileImage || '', 
+                        deviceName: device?.deviceName || 'N/A',
                     };
                 }));
 
                 setRecentComplaints(enrichedComplaints);
             } catch (error) {
-                console.error('Error fetching recent complaints:', error);
+                console.error(t('fetchComplaintsError'), error);
             }
         };
 
         fetchRecentComplaints();
-    }, []);
+    }, [t]);
 
     const fetchEnduserById = async (userId) => {
         try {
@@ -49,10 +48,24 @@ const StatBox7 = () => {
             });
 
             const endUsers = response.data;
-            return endUsers.find(user => user._id === userId);
+            return endUsers.find(user => user._id === userId) || {};
         } catch (error) {
-            console.error('Error fetching end user:', error);
-            return null;
+            console.error(t('fetchEnduserError'), error);
+            return {}; 
+        }
+    };
+
+    const getDeviceById = async (deviceId) => {
+        try {
+            const response = await axios.get(`http://162.19.25.155:4002/devices/${deviceId}`);
+            return response.data;
+        } catch (error) {
+            if (error.response && error.response.status === 404) {
+                console.warn(`Device with ID ${deviceId} not found.`);
+            } else {
+                console.error('Error fetching device:', error);
+            }
+            return {}; 
         }
     };
 
@@ -73,7 +86,7 @@ const StatBox7 = () => {
                     className='text-[#5D69F3] text-xs cursor-pointer hover:underline'
                     onClick={handleViewClick}
                 >
-                    {t('View')}
+                    {t('ViewAll')}
                 </p>
             </div>
             <div className='space-y-2'>
@@ -83,7 +96,7 @@ const StatBox7 = () => {
                             <div className='profile-container'>
                                 <Image 
                                     src={getValidImageSrc(complaint.userImage)} 
-                                    alt="User Image" 
+                                    alt={t('UserImageAlt')} 
                                     className='rounded-full high-quality-image'
                                     width={40}
                                     height={40}
@@ -91,14 +104,15 @@ const StatBox7 = () => {
                             </div>
                             <div className='ml-2 text-xs'>
                                 <p className='text-white font-medium'>
-                                    {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
+                                    {complaint.userName || 'No name provided'}, 
+                                    <span className='text-gray-400'>{complaint.userEmail}</span>
                                 </p>
                                 <p className='text-gray-500 text-[10px]'>
-                                    Date: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
-                                    Device: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
-                                    Status: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                    {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
+                                    {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
+                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus || 'No status provided'}</span>
                                 </p>
-                                <p className='text-gray-300 mt-1 text-[10px]'>Issue: {complaint.subject}</p>
+                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject || 'No issue description provided'}</p>
                             </div>
                         </div>
                         {index < recentComplaints.length - 1 && (

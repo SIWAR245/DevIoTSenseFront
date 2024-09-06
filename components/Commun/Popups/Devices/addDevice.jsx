@@ -12,8 +12,11 @@ import removeIcon from '/public/assets/Table/delete.svg';
 import { v4 as uuidv4 } from 'uuid'; 
 import { sendNotification } from '@app/utils/apis/notifications';
 import mongoose from 'mongoose';
+import { useTranslation } from 'next-i18next';
+
 
 const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
+  const { t } = useTranslation('form');
   const [alertMessage, setAlertMessage] = useState('');
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [showErrorAlert, setShowErrorAlert] = useState(false);
@@ -132,20 +135,20 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
     
     for (const field of requiredFields) {
       if (!deviceData[field] || (field === 'sensors' && deviceData.sensors.length === 0)) {
-        setAlertMessage('Please fill in all the required fields!');
+        setAlertMessage(t('Please fill in all the required fields!'));
         setShowErrorAlert(true);
         return false;
       }
     }
   
     if (deviceData.macAddress && !macAddressRegex.test(deviceData.macAddress)) {
-      setAlertMessage('Please enter a valid MAC address!');
+      setAlertMessage(t('Please enter a valid MAC address!'));
       setShowErrorAlert(true);
       return false;
     }
   
     if (deviceData.frequency && (isNaN(deviceData.frequency) || deviceData.frequency <= 0)) {
-      setAlertMessage('Please enter a valid frequency value!');
+      setAlertMessage(t('Please enter a valid frequency value!'));
       setShowErrorAlert(true);
       return false;
     }
@@ -247,10 +250,10 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
 
         const selectedClient = clients.find(client => client._id === clientId);
         if (selectedClient) {
-          const notificationType = 'Devices';
-          const title = 'Device Assignment';
+          const notificationType = 'Devices'; 
+          const title = t('Device Assignment');
           const read = false;
-          const notificationMessage = `You have been added to "${deviceData.deviceName}".`;
+          const notificationMessage = t('You have been added to "{{deviceName}}".', { deviceName: deviceData.deviceName });
           const timestamp = new Date().toISOString();
 
           await sendNotification('client', selectedClient._id, notificationMessage, notificationType, timestamp, title, read);
@@ -295,20 +298,24 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   };
   
   const sendDeviceNotification = async (deviceId) => {
-  try {
-    const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
-    if (selectedAdmin) {
-      const notificationType = 'Devices';
-      const title = 'Device assignement';
-      const read = false;
-      const notificationMessage = `A new device named ${deviceData.deviceName},located in ${deviceData.countryName},${deviceData.state} has been assigned to you.`;
-      const timestamp = new Date().toISOString(); 
+    try {
+      const selectedAdmin = admins.find(admin => admin._id === deviceData.adminID);
+      if (selectedAdmin) {
+        const notificationType = 'Devices';
+        const title = t('Device Assignment');
+        const read = false;
+        const notificationMessage = t('A new device named {{deviceName}}, located in {{countryName}}, {{state}} has been assigned to you.', {
+          deviceName: deviceData.deviceName,
+          countryName: deviceData.countryName,
+          state: deviceData.state
+        });
+        const timestamp = new Date().toISOString(); 
 
-      await sendNotification('admin', selectedAdmin._id, notificationMessage, notificationType, timestamp,title,read);
+        await sendNotification('admin', selectedAdmin._id, notificationMessage, notificationType, timestamp, title, read);
+      }
+    } catch (error) {
+      console.error('Error sending notification:', error.response ? error.response.data : error.message);
     }
-  } catch (error) {
-    console.error('Error sending notification:', error.response ? error.response.data : error.message);
-  }
   };
 
   const handleRemoveSensor = (sensorId) => {
@@ -324,7 +331,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Device added successfully!" onClose={handleCloseAlerts} />}
+      {showSuccessAlert && <SuccessAlert message={t('Device added successfully!')} onClose={handleCloseAlerts} />}
       {showErrorAlert && <ErrorAlert message={alertMessage} onClose={handleCloseAlerts} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -337,7 +344,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             id="deviceName"
             name="deviceName"
             className="input-field mr-2"
-            placeholder="Device Name"
+            placeholder={t('Device Name')}
             value={deviceData.deviceName}
             onChange={handleChange}
           />
@@ -346,7 +353,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             id="macAddress"
             name="macAddress"
             className="input-field"
-            placeholder="Mac Address"
+            placeholder={t('Mac Address')}
             value={deviceData.macAddress}
             onChange={handleChange}
           />
@@ -361,7 +368,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             value={deviceData.countryId}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Country</option>
+            <option value="" disabled>{t('Select Country')}</option>
             {countries.map((country) => (
               <option key={country._id} value={country.id}>
                 {country.name}
@@ -375,7 +382,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             value={deviceData.state}
             onChange={handleChange}
           >
-            <option value="" disabled>Select State</option>
+            <option value="" disabled>{t('Select State')}</option>
             {states
               .filter((state) => state.country_id === parseInt(deviceData.countryId))
               .map((state) => (
@@ -393,7 +400,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             id="latitude"
             name="latitude"
             className="input-field mr-2"
-            placeholder="Latitude"
+            placeholder={t('Latitude')}
             value={deviceData.latitude}
             onChange={handleChange}
           />
@@ -402,7 +409,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             id="longitude"
             name="longitude"
             className="input-field"
-            placeholder="Longitude"
+            placeholder={t('Longitude')}
             value={deviceData.longitude}
             onChange={handleChange}
           />
@@ -416,7 +423,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             value={deviceData.adminID}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Admin</option>
+            <option value="" disabled>{t('Select Admin')}</option>
             {admins.map((admin) => (
               <option key={admin._id} value={admin._id}>
                 {admin.firstName} {admin.lastName}
@@ -439,7 +446,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             }
           }}
           >
-            <option value="" disabled>Select Client</option>
+            <option value="" disabled>{t('Select Client')}</option>
             {clients
             .filter(client => !deviceData.clientsIDs.includes(client._id)) 
             .map(client => (
@@ -478,7 +485,7 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             value=""
             onChange={handleChange}
           >
-            <option value="" disabled>Select Sensor</option>
+            <option value="" disabled>{t('Select Sensor')}</option>
             {sensorTypes.map(sensorType => (
               <option key={sensorType._id} value={sensorType.sensorReference}>
                 {sensorType.sensorReference}
@@ -497,32 +504,33 @@ const AddDevice = ({ isOpen, onClose, onDeviceAdded }) => {
             ))}
         </div> 
         <div className="form-group">
+        <div className='flex'>
           <select
             id="status"
             name="status"
-            className="input-field custom-select"
+            className="input-field custom-select  mr-2"
             value={deviceData.status}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Status</option>
-            <option value="In use">In use</option>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Suspended">Suspended</option>
+            <option value="" disabled>{t('Select Status')}</option>
+            <option value="In use">{t('In use')}</option>
+            <option value="Maintenance">{t('Maintenance')}</option>
+            <option value="Suspended">{t('Suspended')}</option>
           </select>
-        </div>
-        <div className="form-group">
-        <input
+          <input
             type="number"
             id="frequency"
             name="frequency"
-            className="input-field"
-            placeholder="Frequency (seconds)"
+            className="input-field "
+            placeholder={t('placeholder')}
             value={deviceData.frequency}
             onChange={handleChange}
         />
-          </div>
+        </div>
+        </div>
         <div className="form-group">
-          <button type="submit" className="submit-button">Add</button>
+          <button type="submit" className="submit-button">{t('Add')}</button>
+
         </div>
       </form>
     </div>
