@@ -4,11 +4,11 @@ import { useRouter } from 'next/router';
 import axios from 'axios';
 import io from 'socket.io-client';
 import Notification from '/public/assets/Navbar/bell.svg';
-import NotificationPopup from '@components/Admin/notification';
+import NotificationPopup from './notification';
 import Badge from '@components/Commun/badge';
-import DefaultProfilePic from '/public/assets/Navbar/pic.jpg'; // Default image
+import DefaultProfilePic from '/public/assets/Navbar/pic.jpg';
 
-const SERVER_URL = 'http://162.19.25.155:3008'; // URL where your server is running
+const SERVER_URL = 'http://162.19.25.155:3008'; 
 
 const Navbar = () => {
   const [language, setLanguage] = useState('en');
@@ -126,11 +126,10 @@ const Navbar = () => {
 
   const getImageSrc = () => {
     if (imageError) {
-      return DefaultProfilePic; // Return default image on error
+      return DefaultProfilePic; 
     }
 
     if (profileImage) {
-      // If profileImage is a relative path, prepend the server URL
       return profileImage.startsWith('data:image/') ? profileImage : `${SERVER_URL}/uploads/${profileImage}`;
     }
 

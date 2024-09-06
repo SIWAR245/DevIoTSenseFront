@@ -34,7 +34,6 @@ const TableHeaderS = ({ handleHeaderCheckboxChange, allSelected }) => {
         <th className="pl23 center">{t('pulse')}</th>
         <th className='pl23 center'>{t('startIndex')}</th>
         <th className='pl23 center'>{t('Coefficient')}</th>
-        <th className='pl23 center'>{t('parameters')}</th>
         <th className="center">{t('actions')}</th>
       </tr>
     </thead>

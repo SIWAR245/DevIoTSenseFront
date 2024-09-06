@@ -6,9 +6,9 @@ import StatBox4 from './StatBox4';
 import StatBox5 from './StatBox5';
 import StatBox6 from './StatBox6';
 import StatBox7 from './StatBox7';
-import StatBox8 from './StatBox8';
+import StatBox8 from './StatBox8'; 
 import StatBox9 from './StatBox9';
-import StatBox10 from './StatBox10';
+import StatBox10 from './StatBox10'; 
 import StatBox11 from './StatBox11';
 
 import { useTranslation } from 'next-i18next';
@@ -28,20 +28,6 @@ const HomeSA = ({ devices,admins,clients,sensors,sensorTopics}) => {
     return (
         <>
             <h1 className="pl-2 fw600 nunito  white pt-5 f30 mb-5 ">{t('overview')}</h1>
-            {/* <div className='pl-2 filter-bar flex mb-2 mt-2'>
-                <Image src={filter} alt='filter' width={20} height={20} />
-                <p className='white mx-2 nunito f14'> Filter : </p>
-                <Image src={square} alt='square' width={23} height={30} className='ml-3' />
-                <p className='white nunito f14'>Main dashboard Data</p>
-                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
-                <p className='sidebargrey nunito f14 ml-5'>Dates :</p>
-                <p className='white nunito ml-2 f14'>Year 2022 </p>
-                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
-                <p className='sidebargrey nunito ml-5 f14'>Status :</p>
-                <p className='white nunito ml-2 f14'>Current </p>
-                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
-            </div> */}
-
             <div className='flex'>
                 <div className='pl-2 mx-1'>
                     <StatBox1 admins={admins} />

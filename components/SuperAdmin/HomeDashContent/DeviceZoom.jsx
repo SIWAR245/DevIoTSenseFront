@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
-import dayjs from 'dayjs';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
 import adminG from '@public/assets/Sidebar/adminG.svg';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { useTranslation } from 'next-i18next';
 
 const colorPalette = [
   "#4FC3F7", // Light Blue
@@ -18,11 +18,16 @@ const colorPalette = [
   "#EC407A", // Deep Pink
   "#80E3A4", // Mint Green
   "#66BB6A", // Soft Green
+  "#FFC107", // Amber - Adds warmth and brightness
+  "#FF5722", // Deep Orange - Provides a vibrant pop
+  "#9E9E9E", // Medium Gray - Offers neutrality and balance
+  "#3F51B5", // Indigo - A deep, complementary color to the blues
+  "#E91E63", // Hot Pink - Adds a striking contrast
 ];
 
 const Device = ({ admins }) => {
   const router = useRouter();
-  const [filter, setFilter] = useState('Journalier');
+  const { t } = useTranslation('dashboard');
   const [selectedDevice, setSelectedDevice] = useState('');
   const [devices, setDevices] = useState([]);
   const [devicesData, setDevicesData] = useState([]);
@@ -31,39 +36,6 @@ const Device = ({ admins }) => {
 
   const handleReturnClick = () => {
     router.push('/SuperAdmin/Home/home');
-  };
-
-  const handleFilterChange = (newFilter) => {
-    setFilter(newFilter);
-    const now = dayjs();
-    let filteredData = [];
-
-    switch (newFilter) {
-      case 'Journalier':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'day')
-        );
-        break;
-      case 'Hebdomadaire':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'week')
-        );
-        break;
-      case 'Mensuelle':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'month')
-        );
-        break;
-      case 'Annuelle':
-        filteredData = devicesData.filter(data =>
-          dayjs(data.timestamp).isSame(now, 'year')
-        );
-        break;
-      default:
-        filteredData = devicesData;
-    }
-
-    setDevicesData(filteredData);
   };
 
   const fetchDevicesAndSensorData = async (devices) => {
@@ -140,7 +112,7 @@ const Device = ({ admins }) => {
         <Image src={returnIcon} alt='return' width={30} height={30} />
       </button>
 
-      <h2 className="text-white font-bold text-center pb-5 f25">Device Sensor Composition</h2>
+      <h2 className="text-white font-bold text-center pb-5 f25">{t('DeviceSensor')}</h2>
 
       <div className='flex justify-between items-start'>
         <div className="flex space-x-4 items-center">
@@ -150,7 +122,7 @@ const Device = ({ admins }) => {
               onChange={(e) => handleAdminSelect(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select an Admin</option>
+              <option value="" disabled hidden>{t('selectAdmin')}</option>
               {admins.map((admin) => (
                 <option key={admin._id} value={admin._id}>
                   {admin.firstName} {admin.lastName} : {admin.email}
@@ -168,7 +140,7 @@ const Device = ({ admins }) => {
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a device</option>
+              <option value="" disabled hidden>{t('selectDevice')}</option>
               {devices.map((device) => (
                 <option key={device._id} value={device._id}>
                   {device.deviceName}
@@ -178,20 +150,6 @@ const Device = ({ admins }) => {
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
               <Image src={deviceG} width={20} height={20} alt='device' />
             </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end ml-4">
-          <div className="notification-filters">
-            {['Journalier', 'Hebdomadaire', 'Mensuelle', 'Annuelle'].map(type => (
-              <button
-                key={type}
-                onClick={() => handleFilterChange(type)}
-                className={`filter-button ${filter === type ? 'active' : ''}`}
-              >
-                {type}
-              </button>
-            ))}
           </div>
         </div>
       </div>

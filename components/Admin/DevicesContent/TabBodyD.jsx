@@ -1,86 +1,135 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import Image from 'next/image';
 import deleteIcon from '../../../public/assets/Table/delete.svg';
 import editIcon from '../../../public/assets/Table/edit.svg';
 import exportIcon from '../../../public/assets/Table/export.svg';
-import DeleteConfirmation from './DeleteConfirmationModal'; 
+import DeleteConfirmation from '@components/Commun/Popups/Devices/DeleteConfirmationModal';
 import SensorsPopup from '@components/Commun/Popups/Devices/SensorsPopup';
-import EditDevice from './editDevice';
-import axios from 'axios';
-import { notifySuperadminsWithAction, sendNotification } from '@app/utils/apis/notifications';
+import EditDevice from './editDevice'; 
 import { getDeviceById, updateDeviceById } from '@app/utils/apis/devices';
+import { notifySuperadminsWithAction } from '@app/utils/apis/notifications'; 
 import ExportConfirmation from '@components/Commun/Popups/Devices/ExportModel';
+import { useTranslation } from 'react-i18next';
+import { sendNotification } from '@app/utils/apis/notifications';
 
-const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData, token }) => {
+const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData }) => {
+  const { t } = useTranslation('form');
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [showExportConfirmation, setShowExportConfirmation] = useState(false); 
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [isSensorsPopupVisible, setIsSensorsPopupVisible] = useState(false);
   const [editDeviceData, setEditDeviceData] = useState(null);
-  const [deviceSensors, setDeviceSensors] = useState([]);
-  const [clients, setClients] = useState({});
   const [exportItem, setExportItem] = useState(null); 
-  const [showExportConfirmation, setShowExportConfirmation] = useState(false); 
-
-
+  const [deviceSensors, setDeviceSensors] = useState([]);
+  const [clientsData, setClientsData] = useState({}); 
+  const [toggleStatus, setToggleStatus] = useState({}); 
 
   useEffect(() => {
-    const fetchClients = async () => {
+    const fetchClientNames = async () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) {
           throw new Error('No token found in localStorage.');
         }
+
         const response = await axios.get('http://162.19.25.155:3008/users/role/enduser', {
           headers: {
             Authorization: `Bearer ${token}`
           }
         });
-        const clientsData = response.data;
-        const clientsMap = clientsData.reduce((acc, client) => {
-          acc[client._id] = client.firstName;
-          return acc;
+
+        const clients = response.data;
+        const clientDataMap = clients.reduce((map, client) => {
+          map[client._id] = client.firstName; 
+          return map;
         }, {});
-        setClients(clientsMap);
+        
+        setClientsData(clientDataMap);
       } catch (error) {
-        console.error('Failed to fetch clients:', error);
+        console.error('Failed to fetch client names:', error);
       }
     };
 
-    fetchClients();
-  }, [token]);
+    fetchClientNames();
+  }, []);
+
+  useEffect(() => {
+    const initialToggleStatus = tableData.reduce((map, device) => {
+      map[device._id] = device.paymentStatus; 
+      return map;
+    }, {});
+    setToggleStatus(initialToggleStatus);
+  }, [tableData]);
 
   const handleEditClick = (deviceId) => {
     const deviceToEdit = tableData.find((item) => item._id === deviceId);
-    if (deviceToEdit) {
-      const deviceDataWithId = { ...deviceToEdit, id: deviceToEdit._id };
-      setEditDeviceData(deviceDataWithId);
-      setIsPopupVisible(true);
-    }
+    const deviceDataWithId = { ...deviceToEdit, id: deviceToEdit._id };
+    setEditDeviceData(deviceDataWithId);
+    setIsPopupVisible(true);
   };
 
+  const confirmExport = () => {
+    console.log(`Exporting data for device ${exportItem}`);
+    setShowExportConfirmation(false);
+  };
+  
   const handleDeleteClick = (deviceId) => {
-    setShowDeleteConfirmation(true);
     setDeleteItem(deviceId);
+    setShowDeleteConfirmation(true);
   };
 
-  const sendNotificationToUser = async (userId, message) => {
+  const handleExportClick = (deviceId) => {
+    setExportItem(deviceId);
+    setShowExportConfirmation(true); 
+  };
+
+  const confirmDelete = async () => {
     try {
-      await sendNotification(
-        'admin',               
-        userId,                 
-        message,                
-        'Devices',        
-        new Date().toISOString(),
-        'Admin Removal Status', 
-        false,                      
+      const userId = localStorage.getItem('userId');
+      if (!userId) throw new Error('User ID is not available');
+
+      const adminName = localStorage.getItem('userName');
+      const deviceToUpdate = tableData.find(item => item._id === deleteItem);
+      if (!deviceToUpdate) {
+        throw new Error(`Device with ID ${deleteItem} not found.`);
+      }
+
+      const deviceName = deviceToUpdate.deviceName;
+
+      const timestamp = new Date().toISOString();
+      const notificationDetails = {
+        message: `${adminName}${t('clientRemovalRequest')}${deviceName}`,
+        type: 'Admins',
+        timestamp,
+        title: t('adminRemovalRequestTitle'),
+        read: false,
+        actionDetails: JSON.stringify({ deviceIds: [deleteItem], requestedBy: userId, }),
+      };
+
+      const response = await notifySuperadminsWithAction(
+        notificationDetails.message,
+        notificationDetails.type,
+        notificationDetails.timestamp,
+        notificationDetails.title,
+        notificationDetails.actionDetails,
       );
+
+      if (response.notificationIds && response.notificationIds.length > 0) {
+        const notificationId = response.notificationIds[0];
+        localStorage.setItem('pendingApprovalNotificationId', notificationId);
+        setShowDeleteConfirmation(false);
+        checkApprovalStatus(notificationId, refreshData);
+      } else {
+        throw new Error('No notification ID received.');
+      }
     } catch (error) {
-      console.error('Error sending notification:', error);
+      console.error('Error during deletion request:', error);
     }
   };
 
-  const checkApprovalStatus = async (notificationId) => {
+  const checkApprovalStatus = async (notificationId, refreshData) => {
     try {
       const response = await axios.get(`http://162.19.25.155:3010/api/notifications/${notificationId}/status`);
       const notification = response.data;
@@ -90,104 +139,81 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
         return;
       }
   
-      const { actionDetails } = notification;
-      const { userId, deviceIds } = JSON.parse(actionDetails);
-      if (!userId) throw new Error('User ID is not available.');
+      const { actionStatus, actionDetails } = notification;
+      let details;
   
+      try {
+        details = actionDetails ? JSON.parse(actionDetails) : {};
+      } catch (parseError) {
+        console.error('Error parsing actionDetails:', parseError);
+        return;
+      }
+  
+      const { deviceIds, requestedBy } = details;
+      if (!deviceIds || deviceIds.length === 0) {
+        console.error('No device IDs found in actionDetails.');
+        return;
+      }
+  
+      const deviceId = deviceIds[0];
+      const device = await getDeviceById(deviceId);
+
+    if (!device) {
+      console.error(`Device with ID ${deviceId} not found.`);
+      return;
+    }
+
+    const deviceName = device.deviceName;
+
+    console.log(`Fetched device name: ${deviceName}`);
       let message;
   
-      if (notification.actionStatus === 'approved') {
-        for (const deviceId of deviceIds) {
-          const deviceToUpdate = tableData.find(item => item._id === deviceId);
-          if (!deviceToUpdate) {
-            console.error(`Device with ID ${deviceId} not found.`);
-            continue;
-          }
-  
-          const updatedDevice = {
-            ...deviceToUpdate,
-            adminID: null
-          };
-  
-          await updateDeviceById(deviceId, updatedDevice);
-        }
-  
-        message = `Your request to be removed from the selected devices has been approved.`;
-        console.log('Admin ID successfully removed from devices.');
-      } else if (notification.actionStatus === 'rejected') {
-        message = `Your request to be removed from the selected devices has been rejected.`;
-        console.log('Removal request was rejected.');
+      if (actionStatus === 'approved') {
+        await updateDeviceById(deviceId, { adminID: null });
+        message = t('approvalMessageM', { deviceName }); // Ensure deviceName is passed
+        console.log(`Notification message (approved): ${message}`); // Debugging line
+        await sendNotificationToUser(requestedBy, message);
+        refreshData();
+        return;
+      } else if (actionStatus === 'rejected') {
+        message = t('rejectionMessageM', { deviceName }); // Ensure deviceName is passed
+        console.log(`Notification message (rejected): ${message}`); // Debugging line
+        await sendNotificationToUser(requestedBy, message);
+        return;
       } else {
         console.log('Notification status is pending or unknown.');
-        setTimeout(() => checkApprovalStatus(notificationId), 5000);
-        return; 
+        if (actionStatus === 'pending') {
+          setTimeout(() => checkApprovalStatus(notificationId, refreshData), 5000);
+        }
       }
-  
-      await sendNotificationToUser(userId, message);
     } catch (error) {
-      console.error('Error checking approval status:', error.message);
+      console.error('Error checking approval status:', error.response ? error.response.data : error.message);
     }
   };
   
-  const confirmDelete = async () => {
-    try {
-      const userId = localStorage.getItem('userId');
-      if (!userId) throw new Error('User ID is not available');
   
-      const adminName = localStorage.getItem('userName');
-  
-      const deviceToUpdate = tableData.find((item) => item._id === deleteItem);
-      if (!deviceToUpdate) {
-        throw new Error('Device not found.');
-      }
-      const deviceName = deviceToUpdate.deviceName;
-      const deviceMac = deviceToUpdate.macAddress;
-  
-      const timestamp = new Date().toISOString();
-      const notificationDetails = {
-        message: `${adminName} requested to be removed from the ${deviceName} with Mac Address ${deviceMac}.`,
-        type: 'Admins',
-        timestamp,
-        title: 'Admin Removal Request',
-        actionDetails: JSON.stringify({ deviceId: deleteItem, requestedBy: userId }),
-      };
 
-  
-      const response = await notifySuperadminsWithAction(
-        notificationDetails.message,
-        notificationDetails.type,
-        notificationDetails.timestamp,
-        notificationDetails.title,
-        notificationDetails.actionDetails,
+  const sendNotificationToUser = async (userId, message) => {
+    try {
+      await sendNotification(
+        'admin',               
+        userId,                 
+        message,                
+        'Devices',        
+        new Date().toISOString(),
+        t('adminRemovalStatusTitle'),
+        false,                           
       );
-      console.log ( notificationDetails.actionDetails,);
-  
-      if (response.notificationIds && response.notificationIds.length > 0) {
-        const notificationId = response.notificationIds[0];
-        localStorage.setItem('pendingApprovalNotificationId', notificationId);
-  
-        setShowDeleteConfirmation(false);
-  
-        checkApprovalStatus(notificationId);
-        refreshData();
-      } else {
-        throw new Error('No notification ID received.');
-      }
     } catch (error) {
-      console.error('Error during deletion request:', error);
+      console.error('Error sending notification:', error);
     }
   };
-  
+
   const closePopup = () => {
     setIsPopupVisible(false);
     setIsSensorsPopupVisible(false);
     setEditDeviceData(null);
     setDeviceSensors([]);
-  };
-
-  const handleExportClick = (deviceId) => {
-    setExportItem(deviceId);
-    setShowExportConfirmation(true); 
   };
 
   const handleButtonClick = async (deviceId) => {
@@ -200,7 +226,6 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
       console.error('Failed to fetch device sensors:', error);
     }
   };
-
 
   return (
     <>
@@ -223,17 +248,23 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
             <td className='f11 nunito pl17 center'>
               <div className="box-cell f11">{row.state}</div>
             </td>
-            <td className='f11 nunito pl23 center'>{}</td>
-            <td className='f11 nunito pl50 center'>
-              {(row.clientsIDs.length > 0 ? row.clientsIDs.map(index => clients[index] || index).join(', ') : 'No Clients')}
+            <td className='f11 nunito pl23 center'>
             </td>
-            <td className='f11 nunito pl23'>
+            <td className='f11 nunito pl50 center'>
+              {row.clientsIDs.map(clientID => clientsData[clientID] || clientID).join(', ')}
+            </td>
+            <td className='f11 nunito pl23 '>
               <button className="box-cell f11 button-like" onClick={() => handleButtonClick(row._id)}>
                 {row.sensors.length}
               </button>
             </td>
             <td className="f11 nunito center">
-              <div className={row.status === 'In use' ? 'box-cellE f11' : row.status === 'Maintenance' ? 'box-cellD f11' : row.status === 'Suspended' ? 'box-cellH f11' : 'default-class f11'}>
+              <div className={
+                row.status === 'In use' ? 'box-cellE f11' : 
+                row.status === 'Maintenance' ? 'box-cellD f11' : 
+                row.status === 'Suspended' ? 'box-cellH f11' : 
+                'default-class f11'
+              }>
                 {row.status}
               </div>
             </td>
@@ -250,7 +281,7 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
                 </button>
               </div>
             </td>
-          </tr>
+          </tr>  
         ))}
       </tbody>
       {isPopupVisible && (
@@ -263,19 +294,11 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
           <div className="table-overlay"></div>
         </>
       )}
-      {showDeleteConfirmation  && (
+      {showDeleteConfirmation && deleteItem && (
         <DeleteConfirmation
           item={deleteItem}
           onConfirmDelete={confirmDelete}
           onCancelDelete={() => setShowDeleteConfirmation(false)}
-        />
-      )}
-      
-      {isSensorsPopupVisible && (
-        <SensorsPopup
-          closePopup={closePopup}
-          sensors={deviceSensors}
-          deviceId={editDeviceData?._id} 
         />
       )}
       {showExportConfirmation && exportItem && (
@@ -284,6 +307,13 @@ const TableBodyD = ({ tableData, selectedRows, handleCheckboxChange, refreshData
           deviceId={exportItem}
           isOpen={showExportConfirmation}
           onClose={() => setShowExportConfirmation(false)} 
+        />
+      )}
+      {isSensorsPopupVisible && (
+        <SensorsPopup
+          closePopup={closePopup}
+          sensors={deviceSensors}
+          deviceId={editDeviceData?._id} 
         />
       )}
     </>

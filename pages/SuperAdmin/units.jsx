@@ -9,7 +9,7 @@ const Units =  ({ initialLanguage }) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
     return (
         <>
         <LayoutSuperAdmin>  
@@ -23,7 +23,7 @@ const Units =  ({ initialLanguage }) => {
 }
 
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderUnitsTab','sidebar'])
+    const translations = await getTranslations(locale,['HeaderUnitsTab','sidebar','common','form'])
     return {
         props: {
           ...translations,

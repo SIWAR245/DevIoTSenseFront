@@ -1,1 +1,22 @@
-{"actionDue":"Action Due","clientId":"Client ID","clientName":"Client Name","complaintDetails":"Complaint Details","dateTime":"Date & Time","lastCommunication":"Last Communication","lastRecordedData":"Last Recorded Data","sensorId":"Sensor ID","sensorStatus":"Sensor Status","sensorType":"Sensor Type","sensorUrgency":"Sensor Urgency","status":"Status"}
+{
+    "actionDue": "Action due",
+    "clientId": "Client ID",
+    "clientName": "Client Name",
+    "complaintDetails": "Complaint Details",
+    "dateTime": "Date and Time",
+    "lastCommunication": "Last Communication",
+    "lastRecordedData": "Last Recorded Data",
+    "sensorId": "Sensor ID",
+    "sensor": "Sensor",
+    "sensorStatus": "Sensor Status",
+    "sensorType": "Sensor Type",
+    "sensorUrgency": "Sensor Urgency",
+    "status": "Status",
+    "ComplaintStatus": "Complaint Status",
+    "category": "Category",
+    "urgency": "Urgency",
+    "deviceName": "Device Name",
+    "MacAdress": "MAC Address",
+    "ComplaintSubject": "Complaint Subject"
+  }
+  

@@ -3,8 +3,10 @@ import Image from 'next/image';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Calendar from '/public/assets/calendar.svg';
+import { useTranslation } from 'next-i18next';
 
 function DateFilter({ onChange }) {
+  const { t } = useTranslation('common'); 
   const [startDate, setStartDate] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -27,12 +29,14 @@ function DateFilter({ onChange }) {
         onClickOutside={() => setIsOpen(false)}
         onCalendarOpen={() => setIsOpen(true)}
         onCalendarClose={() => setIsOpen(false)}
+        popperClassName="custom-calendar-popper"
         showYearDropdown
+        
         scrollableYearDropdown
         customInput={
           <button className="icon-container" onClick={toggleCalendar}>
-            <Image src={Calendar} alt='calendar-icon' className='calendar-icon' width={18} height={18} />
-            <span className="placeholder-text">{startDate ? startDate.toLocaleDateString() : 'Select Date'}</span>
+            <Image src={Calendar} alt={t('calendarIconAlt')} className='calendar-icon' width={18} height={18} />
+            <span className="placeholder-text">{startDate ? startDate.toLocaleDateString() : t('selectDate')}</span>
           </button>
         }
       />

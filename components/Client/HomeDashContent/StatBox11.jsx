@@ -19,7 +19,6 @@ const StatBox11 = ({ devices }) => {
   useEffect(() => {
     const loadSensorData = async () => {
       try {
-        // Access the devices array correctly
         const deviceArray = devices.devices || []; 
 
         console.log('Received devices:', deviceArray);
@@ -32,7 +31,7 @@ const StatBox11 = ({ devices }) => {
         const typeCounts = deviceArray.reduce((acc, device) => {
           const sensors = device.sensors || [];
           sensors.forEach(sensor => {
-            const sensorType = sensor.ref.trim(); // Trim any leading/trailing whitespace
+            const sensorType = sensor.ref.trim(); 
             acc[sensorType] = (acc[sensorType] || 0) + 1;
           });
           return acc;

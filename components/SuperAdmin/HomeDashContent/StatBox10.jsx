@@ -104,7 +104,7 @@ const StatBox10 = () => {
                 const roundedLast20Readings = roundedAllReadings.slice(-20);
 
                 setSensorTopic(topicData);
-                setLast20Readings(roundedLast20Readings);  // Set the last 20 readings
+                setLast20Readings(roundedLast20Readings);  
               } else {
                 console.error('Invalid topic data:', topicData);
               }

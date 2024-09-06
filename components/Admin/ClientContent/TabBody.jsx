@@ -241,6 +241,7 @@ const TableBody = ({ tableData, handleEdit, selectedRows, handleCheckboxChange ,
   const cancelDelete = () => {
     setShowDeleteConfirmation(false);
   };
+  
   const openUpdateForm = (id) => {
     setUpdateItemId(id);
     setShowUpdateForm(true);

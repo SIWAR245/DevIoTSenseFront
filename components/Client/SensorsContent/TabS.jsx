@@ -2,25 +2,17 @@ import React, { useState, useEffect } from 'react';
 import TableHeaderS from '@components/Commun/Sensors/TabHeaderS'; 
 import TableBodyS from './TabBodyS'; 
 import io from 'socket.io-client';
-import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '../../commun/fliter';
+import DropdownFilter from '@components/Commun/filter';
 import SearchBar from '@components/Commun/search'; 
-import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { fetchSensors } from '@app/utils/apis/sensors'; 
 import { getDevicesByClientId } from '@app/utils/apis/devices'; 
 import { fetchSensorTypes } from '@app/utils/apis/sensorTypes';
-
-const filterOptions = {
-  'All sensors': '',
-  'Enabled sensors': 'Enabled',
-  'Disabled sensors': 'Disabled',
-  'Pulsed sensors': 'Yes',
-  'Non-pulsed sensors': 'No',
-};
+import { useTranslation } from 'react-i18next';
 
 const TableS = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -37,6 +29,13 @@ const TableS = () => {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
 
+  const filterOptions = {
+    [t('All sensors')]: '',
+    [t('Enabled sensors')]: 'Enabled',
+    [t('Disabled sensors')]: 'Disabled',
+    [t('Pulsed sensors')]: 'Yes',
+    [t('Non-pulsed sensors')]: 'No'
+  };
 
   useEffect(() => {
     fetchSensorData();
@@ -167,17 +166,6 @@ const TableS = () => {
       <div className="mt-5 table-container">
         <div className="filters-container flex justify-between">
           <div className="delete-button-container">
-            {selectedRows.length > 0 && (
-              <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
-            )}
           </div>
           <div className="">
             <DropdownFilter

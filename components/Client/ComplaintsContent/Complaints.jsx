@@ -3,6 +3,7 @@ import SuccessAlert from '../../Commun/Alerts/success-alert';
 import ErrorAlert from '../../Commun/Alerts/error-alert';
 import { notifySuperadmins, sendNotification } from '@app/utils/apis/notifications';
 import { createComplaint } from '@app/utils/apis/complaints';
+import { useTranslation } from 'next-i18next';
 
 const ComplaintForm = ({ devices }) => {
     const [formData, setFormData] = useState({
@@ -21,6 +22,7 @@ const ComplaintForm = ({ devices }) => {
     const [successMessage, setSuccessMessage] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [sensors, setSensors] = useState([]);
+    const { t } = useTranslation('ComplaintsFilter');
 
     useEffect(() => {
         const storedUserName = localStorage.getItem('userName');
@@ -70,14 +72,14 @@ const ComplaintForm = ({ devices }) => {
         for (const field of requiredFields) {
             if (!formData[field]) {
                 console.error(`Missing required field: ${field}`);
-                setErrorMessage(`Please fill out all required fields.`);
+                setErrorMessage(t('requiredFieldsError'));
                 return;
             }
         }
     
         try {
             const data = await createComplaint(formData);
-            setSuccessMessage('Your complaint has been submitted successfully.');
+            setSuccessMessage(t('submitSuccess'));
             setErrorMessage('');
     
             const selectedDevice = devices.find(device => device._id === formData.deviceId);
@@ -85,10 +87,9 @@ const ComplaintForm = ({ devices }) => {
     
             if (adminUserId) {
                 const timestamp = new Date().toISOString();
-                const message = `A new complaint has been submitted by "${formData.userName}" about ${formData.subject}. \n
-                                 Please review and take appropriate action.`;
+                const message = t('newComplaintSubmitted', { userName: formData.userName, subject: formData.subject });
                 const type = 'Complaints';
-                const title = `New Complaint: ${formData.urgency} urgency`;
+                const title = t('newComplaintTitle', { urgency: formData.urgency });
                 const read = false;
     
                 await sendNotification('admin', adminUserId, message, type, timestamp, title, read);
@@ -112,7 +113,7 @@ const ComplaintForm = ({ devices }) => {
                 userId: prevState.userId
             }));
         } catch (error) {
-            setErrorMessage('Failed to submit your complaint. Please try again.',error);
+            setErrorMessage(t('submitFailedError'));
             console.log(error);
             setSuccessMessage('');
         }
@@ -126,18 +127,18 @@ const ComplaintForm = ({ devices }) => {
             {errorMessage && <ErrorAlert message={errorMessage} />}
             
             <div className="complaints-popup">
-                <p>Fill out the form below to submit your complaint. Please provide as much detail as possible to help us address your issue effectively.</p>
+            <p>{t('formDescription')}</p>
                
                 <form onSubmit={handleSubmit}>
                     <div className="form-section-wrapper">
                         <div className="form-row-wrapper mt-3">
                             <div className="form-group-wrapper">
-                                <label htmlFor="subject">Subject :</label>
+                            <label htmlFor="subject">{t('subjectLabel')} :</label>
                                 <input
                                     type="text"
                                     id="subject"
                                     name="subject"
-                                    placeholder="Enter the subject of your complaint"
+                                    placeholder={t('subjectPlaceholder')}
                                     value={formData.subject}
                                     onChange={handleChange}
                                     className="input-field-custom"
@@ -145,7 +146,7 @@ const ComplaintForm = ({ devices }) => {
                                 />
                             </div>
                             <div className="form-group-wrapper">
-                                <label htmlFor="category">Category</label>
+                            <label htmlFor="category">{t('categoryLabel')}</label>
                                 <select
                                     id="category"
                                     name="category"
@@ -154,16 +155,16 @@ const ComplaintForm = ({ devices }) => {
                                     className="custom-select-custom"
                                     required
                                 >
-                                    <option value="">Select a category</option>
-                                    <option value="service">Service</option>
-                                    <option value="product">Product</option>
-                                    <option value="billing">Billing</option>
-                                    <option value="technical">Technical</option>
-                                    <option value="other">Other</option>
+                                    <option value="">{t('selectCategoryPlaceholder')}</option>
+                                    <option value="service">{t('categoryService')}</option>
+                                    <option value="product">{t('categoryProduct')}</option>
+                                    <option value="billing">{t('categoryBilling')}</option>
+                                    <option value="technical">{t('categoryTechnical')}</option>
+                                    <option value="other">{t('categoryOther')}</option>
                                 </select>
                             </div>
                             <div className="form-group-wrapper">
-                                <label htmlFor="urgency">Urgency</label>
+                            <label htmlFor="urgency">{t('urgencyLabel')}</label>
                                 <select
                                     id="urgency"
                                     name="urgency"
@@ -172,20 +173,20 @@ const ComplaintForm = ({ devices }) => {
                                     className="custom-select-custom"
                                     required
                                 >
-                                    <option value="">Select urgency level</option>
-                                    <option value="Low">Low</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="High">High</option>
+                                    <option value="">{t('selectUrgencyPlaceholder')}</option>
+                                    <option value="Low">{t('urgencyLow')}</option>
+                                    <option value="Medium">{t('urgencyMedium')}</option>
+                                    <option value="High">{t('urgencyHigh')}</option>
                                 </select>
                             </div>
                         </div>
                         <div className="form-row-wrapper">
                             <div className="form-group-wrapper">
-                                <label htmlFor="details">Details</label>
+                            <label htmlFor="details">{t('detailsLabel')}</label>
                                 <textarea
                                     id="details"
                                     name="details"
-                                    placeholder="Provide detailed information about your complaint"
+                                    placeholder={t('detailsPlaceholder')}
                                     value={formData.details}
                                     onChange={handleChange}
                                     className="input-field-custom"
@@ -198,7 +199,7 @@ const ComplaintForm = ({ devices }) => {
                     <div className="form-section-wrapper">
                         <div className="form-row-wrapper">
                             <div className="form-group-wrapper">
-                                <label htmlFor="deviceId">Device :</label>
+                            <label htmlFor="deviceId">{t('deviceLabel')} :</label>
                                 <select
                                     id="deviceId"
                                     name="deviceId"
@@ -207,7 +208,7 @@ const ComplaintForm = ({ devices }) => {
                                     className="custom-select-custom"
                                     required
                                 >
-                                    <option value="">Select a Device</option>
+                                    <option value="">{t('selectDevicePlaceholder')}</option>
                                     {devices && devices.map((device) => (
                                         <option key={device._id} value={device._id}>
                                             {device.deviceName}
@@ -216,7 +217,7 @@ const ComplaintForm = ({ devices }) => {
                                 </select>
                             </div>
                             <div className="form-group-wrapper">
-                                <label htmlFor="sensorId">Sensor :</label>
+                            <label htmlFor="sensorId">{t('sensorLabel')} :</label>
                                 <select
                                     id="sensorId"
                                     name="sensorId"
@@ -225,7 +226,7 @@ const ComplaintForm = ({ devices }) => {
                                     className="custom-select-custom"
                                     required
                                 >
-                                    <option value="">Select a Sensor</option>
+                                    <option value="">{t('selectSensorPlaceholder')}</option>
                                     {sensors.map((sensor) => (
                                         <option key={sensor.id} value={sensor.id}>
                                             {sensor.ref}
@@ -239,7 +240,7 @@ const ComplaintForm = ({ devices }) => {
                     <div className="form-section-wrapper">
                         <div className="form-row-wrapper">
                             <div className="form-group-wrapper">
-                                <label htmlFor="actionDue">Action Due</label>
+                               <label htmlFor="actionDue">{t('actionDueLabel')}</label>
                                 <input
                                     type="date"
                                     id="actionDue"
@@ -251,12 +252,12 @@ const ComplaintForm = ({ devices }) => {
                                 />
                             </div>
                             <div className="form-group-wrapper">
-                                <label htmlFor="latestRecordedData">Latest Recorded Data</label>
+                               <label htmlFor="latestRecordedData">{t('latestRecordedDataLabel')}</label>
                                 <input
                                     type="text"
                                     id="latestRecordedData"
                                     name="latestRecordedData"
-                                    placeholder="Enter the latest data recorded by the device"
+                                    placeholder={t('latestRecordedDataPlaceholder')}
                                     value={formData.latestRecordedData}
                                     onChange={handleChange}
                                     className="input-field-custom"
@@ -264,7 +265,7 @@ const ComplaintForm = ({ devices }) => {
                                 />
                             </div>
                             <div className="form-group-wrapper">
-                                <label htmlFor="lastCommunication">Last Communication</label>
+                              <label htmlFor="lastCommunication">{t('lastCommunicationLabel')}</label>
                                 <input
                                     type="date"
                                     id="lastCommunication"
@@ -279,7 +280,7 @@ const ComplaintForm = ({ devices }) => {
                     </div>
 
                     <div className="form-section-wrapper">
-                        <button type="submit" className="submit-button">Submit Complaint</button>
+                       <button type="submit" className="submit-button">{t('submitButton')}</button>
                     </div>
                 </form>
             </div>

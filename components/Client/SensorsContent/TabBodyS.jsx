@@ -35,7 +35,6 @@ const TableBodyS = ({ tableData, selectedRows, handleCheckboxChange }) => {
             </td>
             <td className='pl23 center'>{row.startIndex}</td>
             <td className='pl23 center'>{row.coefficient}</td>
-            <td className='pl23 center'>{row.params}</td>
             <td className='text-center pl23'>
               <div className="flex justify-center">
                 <button onClick={() => handleExportClick()}>

@@ -7,8 +7,10 @@ import 'react-phone-input-2/lib/style.css';
 import PhoneInput from 'react-phone-input-2';
 import profilePlaceholder from '../../../../public/assets/profile.svg';
 import axios from 'axios';
+import { useTranslation } from 'next-i18next';
 
 const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
+  const { t } = useTranslation('form');
   const fileInputRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
@@ -87,7 +89,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
       }
     } catch (error) {
       console.error('Error updating admin:', error);
-      setErrorMessage('Error updating admin. Please try again.');
+      setErrorMessage(t('Error updating admin. Please try again.'));
       setShowErrorAlert(true);
     }
   };
@@ -143,7 +145,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" width={25} height={25} />
       </button>
-      {showSuccessAlert && <SuccessAlert message="Admin updated successfully!" onClose={closeSuccessAlert} />}
+      {showSuccessAlert && <SuccessAlert message={t("Admin updated successfully!")} onClose={closeSuccessAlert} />}
       {showErrorAlert && <ErrorAlert message={errorMessage} onClose={closeErrorAlert} />}
 
       <form className="mt-5" onSubmit={handleSubmit}>
@@ -182,7 +184,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
               id="firstName"
               name="firstName"
               className="input-field mr-2"
-              placeholder="First Name"
+              placeholder={t('First Name')}
               defaultValue={adminData && adminData.firstName ? adminData.firstName : ''}
               required
             />
@@ -191,7 +193,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
               id="lastName"
               name="lastName"
               className="input-field"
-              placeholder="Last Name"
+              placeholder={t('Last Name')}
               defaultValue={adminData && adminData.lastName ? adminData.lastName : ''}
               required
             />
@@ -204,7 +206,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
             id="email"
             name="email"
             className="input-field read-only"
-            placeholder="Email"
+            placeholder={t('Email')}
             defaultValue={adminData && adminData.email ? adminData.email : ''}
             readOnly
             required
@@ -226,7 +228,7 @@ const UpdateAdmin = ({ isOpen, onClose, adminData }) => {
         </div>
         <div className="flex justify-center items-center">
           <button type="submit" className="submit-button">
-            Update
+          {t('Update')}
           </button>
         </div>
       </form>

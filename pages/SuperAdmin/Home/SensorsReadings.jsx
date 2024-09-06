@@ -1,5 +1,3 @@
-
-//pages/SuperAdmin/SensorsReadings.jsx
 import { getTranslations } from '@app/utils/getTranslations';
 import { useEffect, useState } from 'react';
 import LayoutH from '@components/SuperAdmin/layoutH';
@@ -12,7 +10,7 @@ const SensorsReadings = (initialLanguage) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>
@@ -28,7 +26,7 @@ const SensorsReadings = (initialLanguage) => {
 
 }
 export const getServerSideProps = async ({ locale }) => {
-    const translations = await getTranslations(locale,['HeaderSensorsTab','sidebar','logout'])
+    const translations = await getTranslations(locale,['HeaderSensorsTab','sidebar','logout','dashboard'])
     return {
         props: {
           ...translations,

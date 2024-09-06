@@ -5,6 +5,7 @@ import tick from '/public/assets/tick-double.svg';
 import dot from '/public/assets/dot.svg';
 import approveIcon from '/public/assets/notifications/approve.svg';
 import rejectIcon from '/public/assets/notifications/reject.svg';
+import { useTranslation } from 'next-i18next';
 
 const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
@@ -13,9 +14,18 @@ const formatDate = (dateString) => {
 };
 
 const NotificationPopup = ({ onClose }) => {
+    const { t } = useTranslation('notification'); 
     const [filter, setFilter] = useState('All');
     const [notifications, setNotifications] = useState([]);
     const [approvedNotifications, setApprovedNotifications] = useState(new Set());
+
+    const filterLabels = {
+        All: t('all'),
+        Devices: t('devices'),
+        Sensors: t('sensors'),
+        Clients: t('clients'),
+        Complaints: t('complaints')
+    };
 
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -95,21 +105,21 @@ const NotificationPopup = ({ onClose }) => {
     return (
         <div className="notification-popup">
             <div className="notification-header">
-                <span className='notification-span'>Notifications</span>
+                <span className='notification-span'>{t('notifications')}</span>
                 <button className="mark-all-read-button" onClick={markAllAsRead}>
                     <Image src={tick} alt="Mark all read" className="button-icon" width={15} />
-                    <span className="button-text">Mark all read</span>
+                    <span className="button-text">{t('markAllRead')}</span>
                 </button>
             </div>
             <div className="notification-filters">
-                {['All', 'Devices', 'Sensors', 'Clients', 'Complaints'].map(type => (
+            {Object.keys(filterLabels).map(type => (
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
-                        {type === 'All' ? 'All' : type}
+                        {filterLabels[type]} 
                         {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
                         {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type && !(notification.actionRequired && (notification.status === 'approved' || notification.status === 'rejected'))).length}</span>}
                     </button>
                 ))}
-            </div>
+            </div>  
             <div className="notification-list">
                 {
                     sortedNotifications.map((notification, index) => (
@@ -125,11 +135,11 @@ const NotificationPopup = ({ onClose }) => {
                                 <div className="notification-actions">
                                     <button onClick={() => handleApprovalAction(notification._id, 'approved')} className="approve-button">
                                         <Image src={approveIcon} alt="Approve" />
-                                        Approve
+                                        {t('approve')}
                                     </button>
                                     <button onClick={() => handleApprovalAction(notification._id, 'rejected')} className="reject-button">
                                         <Image src={rejectIcon} alt="Reject" />
-                                        Reject
+                                        {t('reject')}
                                     </button>
                                 </div>
                             )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
+import { useTranslation } from 'next-i18next';
 import jwt from 'jsonwebtoken';
 import returnIcon from '/public/assets/return.svg';
 import deviceG from '@public/assets/Sidebar/device-g.svg';
@@ -18,9 +19,15 @@ const colorPalette = [
   "#EC407A", // Deep Pink
   "#80E3A4", // Mint Green
   "#66BB6A", // Soft Green
+  "#FFC107", // Amber - Adds warmth and brightness
+  "#FF5722", // Deep Orange - Provides a vibrant pop
+  "#9E9E9E", // Medium Gray - Offers neutrality and balance
+  "#3F51B5", // Indigo - A deep, complementary color to the blues
+  "#E91E63", // Hot Pink - Adds a striking contrast
 ];
 
 const Device = () => {
+  const { t } = useTranslation('dashboard');
   const router = useRouter();
   const [selectedDevice, setSelectedDevice] = useState('');
   const [devices, setDevices] = useState([]);
@@ -103,7 +110,7 @@ const Device = () => {
         <Image src={returnIcon} alt='return' width={30} height={30} />
       </button>
 
-      <h2 className="text-white font-bold text-center pb-5 f25">Device Sensor Composition</h2>
+      <h2 className="text-white font-bold text-center pb-5 f25">{t('Sensor Data')}</h2>
 
       <div className='flex justify-between items-start'>
         <div className="flex space-x-4 items-center">
@@ -125,7 +132,7 @@ const Device = () => {
               onChange={(e) => setSelectedDevice(e.target.value)}
               className="inputSensorReadings pl-8"
             >
-              <option value="" disabled hidden>Select a device</option>
+              <option value="" disabled hidden>{t('selectDevice')}</option>
               {devices.map((device) => (
                 <option key={device._id} value={device._id}>
                   {device.deviceName}
@@ -133,7 +140,7 @@ const Device = () => {
               ))}
             </select>
             <div className="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-              <Image src={deviceG} width={20} height={20} alt='device' />
+              <Image src={deviceG} width={20} height={20} alt={t('devices')} />
             </div>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import dots from '../../../public/assets/MainDash/dots.svg';
-import zoom from '../../../public/assets/MainDash/Zoomin.svg';
-import zoomBlue from '../../../public/assets/MainDash/ZoominBlue.svg';
+import zoom from '../../../public/assets/MainDash/zoomin.svg';
+import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
 import { useRouter } from 'next/router';
 import {
   LineChart,
@@ -34,10 +34,9 @@ const roundValues = (data, decimalPlaces) => {
 };
 
 const StatBox10 = ({ devices }) => {
-  // Extract the devices array from the devices object
   const devicesArray = devices?.devices || [];
   
-  console.log('Devices prop:', devicesArray); // Log the devices prop
+  console.log('Devices prop:', devicesArray); 
 
   const { t } = useTranslation('dashboard');
   const router = useRouter();
@@ -245,7 +244,7 @@ const StatBox10 = ({ devices }) => {
               />
               <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Range Min" 
+                  value={t("Range Min")}
                   position="left" 
                   offset={19} 
                   fill="#ffffff" 
@@ -254,7 +253,7 @@ const StatBox10 = ({ devices }) => {
               </ReferenceLine>
               <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Range Max" 
+                  value={t("Range Max")}
                   position="left" 
                   offset={22} 
                   fill="#ffffff" 
@@ -263,7 +262,7 @@ const StatBox10 = ({ devices }) => {
               </ReferenceLine>
               <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Threshold Min" 
+                 value={t("Threshold Min") }
                   position="left" 
                   offset={22} 
                   fill="#ffffff" 
@@ -272,7 +271,7 @@ const StatBox10 = ({ devices }) => {
               </ReferenceLine>
               <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
-                  value="Threshold Max" 
+                 value={t("Threshold Max") } 
                   position="left" 
                   offset={22} 
                   fill="#ffffff" 

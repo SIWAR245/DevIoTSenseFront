@@ -1,19 +1,13 @@
 import React from 'react';
 import StatBox1 from './StatBox1';
-import StatBox2 from './StatBox2';
 import StatBox3 from './StatBox3';
 import StatBox4 from './StatBox4';
 import StatBox5 from './StatBox5';
 import StatBox6 from './StatBox6';
-import StatBox7 from './StatBox7';
 import StatBox8 from './StatBox8';
 import StatBox9 from './StatBox9';
 import StatBox10 from './StatBox10';
 import StatBox11 from './StatBox11';
-import Image from 'next/image';
-import filter from '../../../public/assets/MainDash/filter.svg';
-import square from '../../../public/assets/MainDash/squareB.svg';
-import chevronD from '../../../public/assets/MainDash/chevronD.svg';
 import { useTranslation } from 'next-i18next';
 
 const HomeC = (devices) => {          

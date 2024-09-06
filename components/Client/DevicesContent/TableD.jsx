@@ -4,21 +4,16 @@ import TableBodyD from './TabBodyD';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
 import SearchBar from '@components/Commun/search';
-import DropdownFilter from '../../commun/fliter';
+import DropdownFilter from '@components/Commun/filter';
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { getDevicesByClientId, getDeviceById, updateDeviceById } from '@app/utils/apis/devices'; 
 import { sendActionableNotification, sendNotification } from '@app/utils/apis/notifications';
 import axios from 'axios';
-
-const filterOptions = {
-  'All devices': '',
-  'Devices under Maintenance': 'Maintenance',
-  'Devices in Use': 'In use',
-  'Devices suspended': 'Suspended'
-};
+import { useTranslation } from 'react-i18next';
 
 const TableD = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,6 +29,12 @@ const TableD = () => {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = currentPage * rowsPerPage;
 
+  const filterOptions = {
+    [t('All devices')]: '',
+    [t('Devices under Maintenance')]: 'Maintenance',
+    [t('Devices in Use')]: 'In use',
+    [t('Devices suspended')]: 'Suspended'
+  };
 
   useEffect(() => {
     const fetchDeviceData = async () => {
@@ -143,6 +144,9 @@ const TableD = () => {
       const clientName = localStorage.getItem('userName');
       if (!clientName) throw new Error('Client name is not available');
   
+      // Log selectedRows for debugging
+      console.log('Selected rows:', selectedRows);
+  
       const deviceNames = selectedRows.map(deviceId => {
         const deviceToUpdate = tableData.find(item => item._id === deviceId);
         if (!deviceToUpdate) {
@@ -150,6 +154,9 @@ const TableD = () => {
         }
         return deviceToUpdate.deviceName;
       });
+  
+      // Log deviceNames for debugging
+      console.log('Device names:', deviceNames);
   
       const deviceNamesString = deviceNames.join(', ');
       const timestamp = new Date().toISOString();
@@ -159,19 +166,24 @@ const TableD = () => {
         return device ? device.adminID : null;
       }).filter(adminId => adminId !== null);
   
+      // Log userIds for debugging
+      console.log('User IDs:', userIds);
+  
       const notificationDetails = {
         role: 'admin',
         userIds,
-        message: `${clientName} requested to be removed from ${deviceNamesString}`,
+        message: `${clientName} ${t('clientRemovalRequest')} ${deviceNamesString}`,
         type: 'Clients',
         timestamp,
-        title: 'Client Removal Request',
+        title: t('clientRemovalTitle'),
         actionDetails: JSON.stringify({
           deviceIds: selectedRows,
-          deviceName: deviceNames,
           userIdToRemove: userId
         }),
       };
+  
+      // Log notificationDetails for debugging
+      console.log('Notification details:', notificationDetails);
   
       const response = await sendActionableNotification(
         notificationDetails.role,
@@ -183,7 +195,7 @@ const TableD = () => {
         notificationDetails.actionDetails
       );
   
-      console.log('Notification response:', response); 
+      console.log('Notification response:', response);
   
       if (response.notificationIds && response.notificationIds.length > 0) {
         const notificationId = response.notificationIds[0];
@@ -199,6 +211,7 @@ const TableD = () => {
       console.error('Error during deletion request:', error);
     }
   };
+  
   
   const cancelDelete = () => {
     setShowDeleteConfirmation(false);
@@ -220,7 +233,16 @@ const TableD = () => {
                 return;
             }
 
-            const { deviceIds, userIdToRemove, deviceNames } = actionData;
+            const { deviceIds, userIdToRemove } = actionData;
+
+            const deviceNames = await fetchDeviceNames(deviceIds);
+            if (deviceNames.length === 0) {
+                console.error('No device names found.');
+                return;
+            }
+
+            const deviceList = deviceNames.join(', '); // Ensure this is correct
+            console.log('Device list:', deviceList); // Debugging line
 
             if (notification.actionStatus === 'approved') {
                 console.log('Notification approved. Updating devices:', deviceIds);
@@ -237,10 +259,11 @@ const TableD = () => {
                     }
                 }
 
-                await sendNotificationToUser(userIdToRemove, `Your request to be removed from the ${deviceNames} has been approved.`);
+                await sendNotificationToUser(userIdToRemove, t('approvedRemoval', { deviceList }));
                 setRefresh(!refresh); 
+                return;
             } else if (notification.actionStatus === 'rejected') {
-                await sendNotificationToUser(userIdToRemove, `Your request to be removed from the ${deviceNames} has been rejected.`);
+                await sendNotificationToUser(userIdToRemove, t('rejectedRemoval', { deviceList }));
                 return;
             } else {
                 console.log('Notification status is pending or unknown.');
@@ -254,6 +277,24 @@ const TableD = () => {
     } catch (error) {
         console.error('Error checking approval status:', error);
     }
+};
+
+
+  const fetchDeviceNames = async (deviceIds) => {
+    const deviceNames = [];
+    for (const deviceId of deviceIds) {
+      try {
+        const device = await getDeviceById(deviceId);
+        if (device && device.deviceName) {
+          deviceNames.push(device.deviceName);
+        } else {
+          console.error(`Device with ID ${deviceId} not found or missing name.`);
+        }
+      } catch (error) {
+        console.error(`Error fetching device with ID ${deviceId}:`, error);
+      }
+    }
+    return deviceNames;
   };
 
   const sendNotificationToUser = async (userId, message) => {
@@ -264,7 +305,7 @@ const TableD = () => {
         message,
         'Devices',
         new Date().toISOString(),
-        'Client Removal Status',
+        t('clientRemovalStatus'),
         false,
       );
     } catch (error) {
@@ -284,15 +325,15 @@ const TableD = () => {
         <div className="filters-container flex justify-between">
           <div className="delete-button-container">
             {selectedRows.length > 0 && (
-              <DeleteAllButton
-                onClick={handleDeleteSelected}
-                hovered={hovered}
-                onMouseEnter={() => setHovered(true)}
-                onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
-                imageSrc={deleteW}
-                altText="delete"
-              />
+               <DeleteAllButton
+               onClick={handleDeleteSelected}
+               hovered={hovered}
+               onMouseEnter={() => setHovered(true)}
+               onMouseLeave={() => setHovered(false)}
+               buttonText={t('Delete Selected')}
+               imageSrc={deleteW}
+               altText="delete"
+             />
             )}
           </div>
           <div className=''>

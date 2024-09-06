@@ -6,14 +6,17 @@ import deleteW from '../../../public/assets/Table/deleteW.svg';
 import Pagination from '../../Commun/Pagination';
 import SearchBar from '@components/Commun/search';
 import DateFilter from '@components/Commun/date-filter';
-import DropdownFilter from '../../commun/filter';
+
+import DropdownFilter from '@components/Commun/filter';
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import AddAdmin from '@components/Commun/Popups/Admins/AddForm';
 import axios from 'axios';
 import { updateDeviceById, getDevicesByAdminId } from '@app/utils/apis/devices';
+import { useTranslation } from 'react-i18next';
 
 const Table = () => {
+  const { t } = useTranslation('form');
   const [tableData, setTableData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -21,14 +24,14 @@ const Table = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filterOption, setFilterOption] = useState('');
-  const [sortOrder, setSortOrder] = useState('From A to Z');
-  const rowsPerPage = 10;
+  const [sortOrder, setSortOrder] = useState(t('sortOrderAtoZ'));
+  const rowsPerPage = 11;
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const sortOptions = ['From A to Z', 'From Z to A'];
+  const sortOptions = [t('sortOrderAtoZ'), t('sortOrderZtoA')];  
 
   useEffect(() => {
     const fetchAdmins = async () => {
@@ -99,9 +102,9 @@ const Table = () => {
       filtered = filtered.filter(row => new Date(row.createdAt).toDateString() === selectedDate.toDateString());
     }
 
-    if (sortOrder === 'From A to Z') {
+    if (sortOrder === t('sortOrderAtoZ')) {
       filtered = filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
-    } else if (sortOrder === 'From Z to A') {
+    } else if (sortOrder === t('sortOrderZtoA')) {
       filtered = filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
     }
 
@@ -157,7 +160,6 @@ const Table = () => {
     }
   };
   
-
   const handleEdit = (id) => {
     console.log('Editing admin with id:', id);
   };
@@ -222,7 +224,7 @@ const Table = () => {
                 hovered={hovered}
                 onMouseEnter={() => setHovered(true)}
                 onMouseLeave={() => setHovered(false)}
-                buttonText="Delete Selected"
+                buttonText={t("Delete Selected")}
                 imageSrc={deleteW}
                 altText="delete"
               />

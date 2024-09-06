@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import pdfMake from 'pdfmake';
@@ -61,7 +60,6 @@ const ExportAll = ({ closePopup, deviceId }) => {
 
   const handleInputChange = (index, event) => {
     const { name, value, type, checked } = event.target;
-    console.log(`Input Change - Index: ${index}, Name: ${name}, Value: ${value}, Checked: ${checked}`);
     setSensorData(prevState => {
       const updatedSensors = [...prevState];
       updatedSensors[index] = { ...updatedSensors[index], [name]: type === 'checkbox' ? checked : value };
@@ -69,10 +67,7 @@ const ExportAll = ({ closePopup, deviceId }) => {
     });
   };
 
-
- 
   const extractSensorData = (sensorRef, startDate, endDate, frequency, customFrequency) => {
-    console.log(`Extracting data for sensor ref: ${sensorRef}`);
     const start = startDate ? new Date(startDate).getTime() : null;
     const end = endDate ? new Date(endDate).getTime() : null;
 
@@ -88,8 +83,9 @@ const ExportAll = ({ closePopup, deviceId }) => {
       for (const [key, value] of dataEntries) {
         if (key.replace(/\s+/g, '') === sensorRef.replace(/\s+/g, '')) {
           return {
-            reference: sensorRef,
+            macAddress: topic.macAddress,
             timestamp: payload.timestamp,
+            reference: sensorRef,
             value: value
           };
         }
@@ -119,52 +115,71 @@ const ExportAll = ({ closePopup, deviceId }) => {
     }
 
     if (intervalMs) {
-      // Filter data based on the intervalMs
       return extractedData.filter((_, index) => index % Math.round(intervalMs / 60000) === 0);
     }
 
-    console.log('Extracted Data:', extractedData);
     return extractedData;
   };
 
   const exportToCSV = (data) => {
-    console.log('Exporting to CSV with data:', data);
     const csvRows = [
       ['Sensor Reference', 'Timestamp', 'Data Value']
     ];
 
-    data.forEach(topic => {
-      csvRows.push([
-        topic.reference,
-        formatTimestamp(topic.timestamp),
-        topic.value
-      ]);
+    const groupedData = data.reduce((acc, item) => {
+      if (!acc[item.macAddress]) {
+        acc[item.macAddress] = { timestamp: formatTimestamp(item.timestamp), sensors: [] };
+      }
+      acc[item.macAddress].sensors.push([item.reference, item.value]);
+      return acc;
+    }, {});
+
+    Object.entries(groupedData).forEach(([macAddress, { timestamp, sensors }]) => {
+      csvRows.push([macAddress, timestamp, '']);
+      sensors.forEach(([reference, value]) => {
+        csvRows.push(['', reference, value]);
+      });
     });
 
     const csvContent = csvRows.map(row => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     saveAs(blob, 'export.csv');
-    console.log('CSV export completed');
   };
 
   const exportToExcel = (data) => {
-    console.log('Exporting to Excel with data:', data);
-    const worksheet = XLSX.utils.json_to_sheet(data.map(topic => ({
-      Reference: topic.reference,
-      Timestamp: formatTimestamp(topic.timestamp),
-      Value: topic.value
-    })));
+    const groupedData = data.reduce((acc, item) => {
+      if (!acc[item.macAddress]) {
+        acc[item.macAddress] = { timestamp: formatTimestamp(item.timestamp), sensors: [] };
+      }
+      acc[item.macAddress].sensors.push({ Reference: item.reference, Value: item.value });
+      return acc;
+    }, {});
 
+    const excelData = [];
+    Object.entries(groupedData).forEach(([macAddress, { timestamp, sensors }]) => {
+      excelData.push({ Reference: macAddress, Timestamp: timestamp, Value: '' });
+      sensors.forEach(sensor => {
+        excelData.push({ Reference: '', Timestamp: '', ...sensor });
+      });
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Sensors');
     const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
     const blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
     saveAs(blob, 'export.xlsx');
-    console.log('Excel export completed');
   };
 
   const exportToPDF = (data) => {
-    console.log('Exporting to PDF with data:', data);
+    const groupedData = data.reduce((acc, item) => {
+      if (!acc[item.macAddress]) {
+        acc[item.macAddress] = { timestamp: formatTimestamp(item.timestamp), sensors: [] };
+      }
+      acc[item.macAddress].sensors.push([item.reference, item.value]);
+      return acc;
+    }, {});
+
     const docDefinition = {
       content: [
         { text: 'Sensors Data Export', style: 'header' },
@@ -172,10 +187,9 @@ const ExportAll = ({ closePopup, deviceId }) => {
           table: {
             body: [
               ['Sensor Reference', 'Timestamp', 'Data Value'],
-              ...data.map(topic => [
-                topic.reference,
-                formatTimestamp(topic.timestamp),
-                topic.value
+              ...Object.entries(groupedData).flatMap(([macAddress, { timestamp, sensors }]) => [
+                [macAddress, timestamp, ''],
+                ...sensors.map(([reference, value]) => ['', '', value])
               ])
             ]
           }
@@ -189,7 +203,6 @@ const ExportAll = ({ closePopup, deviceId }) => {
       }
     };
     pdfMake.createPdf(docDefinition).download('export.pdf');
-    console.log('PDF export completed');
   };
 
   const s2ab = (s) => {
@@ -200,14 +213,9 @@ const ExportAll = ({ closePopup, deviceId }) => {
   };
 
   const handleExport = (sensor) => {
-    console.log('Handling export for sensor:', sensor);
-
-    // Extract data for each selected sensor within the specified date range and frequency
     const extractedData = sensor.selectedSensors.flatMap(sensorRef =>
         extractSensorData(sensorRef, sensor.startDate, sensor.endDate, sensor.frequency, sensor.customFrequency)
     );
-
-    console.log('Extracted Data:', extractedData);
 
     switch (sensor.format) {
       case 'csv':
@@ -225,7 +233,6 @@ const ExportAll = ({ closePopup, deviceId }) => {
   };
 
   const handleSave = () => {
-    console.log('Saving sensors:', sensorData);
     closePopup(); 
   };
 
@@ -243,172 +250,70 @@ const ExportAll = ({ closePopup, deviceId }) => {
                 onChange={e => handleInputChange(index, e)}
               />
             </label>
-            {sensor.export && (
-              <div className="export-options">
-                <label>
-                  Start Date:
-                  <div className="custom-date-input">
-                    <input
-                      type="date"
-                      name="startDate"
-                      value={sensor.startDate}
-                      onChange={e => handleInputChange(index, e)}
-                    />
-                  </div>
-                </label>
-                <label>
-                  End Date:
-                  <div className="custom-date-input">
-                    <input
-                      type="date"
-                      name="endDate"
-                      value={sensor.endDate}
-                      onChange={e => handleInputChange(index, e)}
-                    />
-                  </div>
-                </label>
-                <label>
-                  Frequency:
-                  <select
-                    name="frequency"
-                    value={sensor.frequency}
-                    onChange={e => handleInputChange(index, e)}
-                  >
-                    <option value="">Select Frequency</option>
-                    <option value="seconds">Every few seconds</option>
-                    <option value="minutes">Every few minutes</option>
-                    <option value="hours">Every few hours</option>
-                    <option value="days">Every day</option>
-                    <option value="custom">Custom Interval</option>
-                  </select>
-                </label>
-                {sensor.frequency === 'custom' && (
-                  <div className="custom-interval-container">
-                    <label className="custom-interval-label">
-                      Custom Interval (in minutes):
-                    </label>
-                    <input
-                      type="number"
-                      name="customFrequency"
-                      className="custom-interval-input"
-                      value={sensor.customFrequency || ''}
-                      onChange={e => handleInputChange(index, e)}
-                    />
-                  </div>
-                )}
-                <label>
-                  Format:
-                  <select
-                    name="format"
-                    value={sensor.format}
-                    onChange={e => handleInputChange(index, e)}
-                  >
-                    <option value="csv">CSV</option>
-                    <option value="excel">Excel</option>
-                    <option value="pdf">PDF</option>
-                  </select>
-                </label>
-                <button className="export-button" onClick={() => handleExport(sensor)}>Export</button>
-              </div>
-            )}
-          </div>
-        ))}
-        <div className='center1'>
-          <button className="add-button" onClick={handleSave}>Close</button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default ExportAll;
-
-
-<div className="sensors-popup-overlay">
-<div className="sensors-popup">
-  {sensorData.map((sensor, index) => (
-    <div key={index} className="sensors-popup-input-container">
-      <label>
-        Export:
-        <input
-          type="checkbox"
-          name="export"
-          checked={sensor.export}
-          onChange={e => handleInputChange(index, e)}
-        />
-      </label>
-      {sensor.export && (
-        <div className="export-options">
-          <label>
-            Start Date:
-            <div className="custom-date-input">
+            <label>
+              Start Date:
               <input
                 type="date"
                 name="startDate"
                 value={sensor.startDate}
                 onChange={e => handleInputChange(index, e)}
               />
-            </div>
-          </label>
-          <label>
-            End Date:
-            <div className="custom-date-input">
+            </label>
+            <label>
+              End Date:
               <input
                 type="date"
                 name="endDate"
                 value={sensor.endDate}
                 onChange={e => handleInputChange(index, e)}
               />
-            </div>
-          </label>
-          <label>
-            Frequency:
-            <select
-              name="frequency"
-              value={sensor.frequency}
-              onChange={e => handleInputChange(index, e)}
-            >
-              <option value="">Select Frequency</option>
-              <option value="seconds">Every few seconds</option>
-              <option value="minutes">Every few minutes</option>
-              <option value="hours">Every few hours</option>
-              <option value="days">Every day</option>
-              <option value="custom">Custom Interval</option>
-            </select>
-          </label>
-          {sensor.frequency === 'custom' && (
-            <div className="custom-interval-container">
-              <label className="custom-interval-label">
-                Custom Interval (in minutes):
-              </label>
-              <input
-                type="number"
-                name="customFrequency"
-                className="custom-interval-input"
-                value={sensor.customFrequency || ''}
+            </label>
+            <label>
+              Frequency:
+              <select
+                name="frequency"
+                value={sensor.frequency}
                 onChange={e => handleInputChange(index, e)}
-              />
-            </div>
-          )}
-          <label>
-            Format:
-            <select
-              name="format"
-              value={sensor.format}
-              onChange={e => handleInputChange(index, e)}
-            >
-              <option value="csv">CSV</option>
-              <option value="excel">Excel</option>
-              <option value="pdf">PDF</option>
-            </select>
-          </label>
-          <button className="export-button" onClick={() => handleExport(sensor)}>Export</button>
-        </div>
-      )}
+              >
+                <option value="seconds">Seconds</option>
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+                <option value="days">Days</option>
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            {sensor.frequency === 'custom' && (
+              <label>
+                Custom Frequency (minutes):
+                <input
+                  type="number"
+                  name="customFrequency"
+                  value={sensor.customFrequency}
+                  onChange={e => handleInputChange(index, e)}
+                />
+              </label>
+            )}
+            <label>
+              Format:
+              <select
+                name="format"
+                value={sensor.format}
+                onChange={e => handleInputChange(index, e)}
+              >
+                <option value="csv">CSV</option>
+                <option value="excel">Excel</option>
+                <option value="pdf">PDF</option>
+              </select>
+            </label>
+            {sensor.export && (
+              <button onClick={() => handleExport(sensor)}>Export</button>
+            )}
+          </div>
+        ))}
+        <button onClick={handleSave}>Save</button>
+      </div>
     </div>
-  ))}
-  <div className='center1'>
-    <button className="add-button" onClick={handleSave}>Close</button>
-  </div>
-</div>
-</div>
+  );
+};
+
+export default ExportAll;

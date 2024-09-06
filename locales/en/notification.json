@@ -1,0 +1,18 @@
+{
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "all": "All",
+    "devices": "Devices",
+    "sensors": "Sensors",
+    "clients": "Clients",
+    "complaints": "Complaints",
+    "approve": "Approve",
+    "reject": "Reject",
+    "notificationCount": "{{count}}",
+    "clientRemovalRequest": "Client Removal Request",
+    "clientRemovalRequestM": "{{userName}} has requested removal of {{clientName}} from their managed clients.",
+    "typeClients": "Clients",
+    "clientRemovalApproved": "Your request to remove client {{clientName}} has been approved."
+ 
+  }
+  

@@ -9,6 +9,7 @@ import { fetchCountries, fetchStates } from '@app/utils/apis/location';
 import removeIcon from '/public/assets/Table/delete.svg';
 import axios from 'axios';
 import { notifySuperadmins } from '@app/utils/apis/notifications';
+import { useTranslation } from 'react-i18next';
 
 const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const [alertMessage, setAlertMessage] = useState('');
@@ -33,12 +34,13 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const [sensors, setSensors] = useState([]);
   const [userName, setUserName] = useState('');
   const [clients, setClients] = useState([]);
+  const { t } = useTranslation('form');
+
 
   useEffect(() => {
     const userName = localStorage.getItem('userName');
     setUserName(userName || '');
     if (!userName) {
-      setAlertMessage('User name is not available');
       setShowErrorAlert(true);
     }
 
@@ -101,7 +103,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
       console.log("Filtered Clients:", filteredClients); 
     } catch (error) {
       console.error('Error fetching initial data:', error);
-      setAlertMessage('Error fetching initial data');
+      setAlertMessage(t('Error fetching initial data'));
       setShowErrorAlert(true);
     }
   };
@@ -135,7 +137,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     const requiredFields = ['deviceName', 'macAddress', 'clientsIDs', 'countryId', 'state', 'adminID', 'status', 'latitude', 'longitude'];
     for (const field of requiredFields) {
       if (!deviceData[field]) {
-        setAlertMessage(`Please fill in all the fields !`);
+        setAlertMessage(t(`Please fill in all the fields!`));
         setShowErrorAlert(true);
         return false;
       }
@@ -178,7 +180,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
         }, 2000);
     } catch (error) {
         console.error('Error updating device:', error);
-        setAlertMessage('Error updating device');
+        setAlertMessage(t('Error updating device'));
         setShowErrorAlert(true);
     }
   };
@@ -186,7 +188,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
   const sendDeviceNotification = async (changesMessage) => {
     try {
       const notificationType = 'Devices';
-      const title = 'Device Update';
+      const title = t('Device Update');
       const read = false;
       const notificationMessage = `\n${changesMessage}`;
       const timestamp = new Date().toISOString(); 
@@ -214,19 +216,19 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
     if (addedClients.length > 0) {
         const addedClientNames = addedClients.map(id => getClientName(id)).join(', ');
-        const addedText = addedClients.length === 1 ? 'a new client has been added: ' : 'new clients have been added: ';
+        const addedText = addedClients.length === 1 ?  t('addedClient') : t('addedClients');
         changes.push(`${addedText}${addedClientNames}`);
     }
 
     if (removedClients.length > 0) {
         const removedClientNames = removedClients.map(id => getClientName(id)).join(', ');
-        const removedText = removedClients.length === 1 ? 'a client has been removed: ' : 'clients have been removed: ';
+        const removedText = removedClients.length === 1 ? t('removedClient') : t('removedClients');
         changes.push(`${removedText}${removedClientNames}`);
     }
 
-    const deviceDetails = `${updatedData.deviceName} with MAC Address "${updatedData.macAddress}" `;
+    const deviceDetails = `${updatedData.deviceName} ${t('withMacAddress')}  "${updatedData.macAddress}" `;
 
-    return changes.length > 0 ? `In ${deviceDetails}\n${changes.join('\n')}` : `No client changes detected`;
+    return changes.length > 0 ? `${t('In')}  ${deviceDetails}\n${changes.join('\n')}` : `No client changes detected`;
   };
 
   if (!isOpen) {
@@ -235,7 +237,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
 
   return (
     <div className="form-container-popup nunito">
-      {showSuccessAlert && <SuccessAlert message="Device updated successfully!" onClose={handleCloseAlerts} />}
+      {showSuccessAlert && <SuccessAlert message={t('Device updated successfully!')}  onClose={handleCloseAlerts} />}
       {showErrorAlert && <ErrorAlert message={alertMessage} onClose={handleCloseAlerts} />}
       <button className="return-button mb-5" onClick={onClose}>
         <Image src={returnIcon} alt="Return" className="return-icon" height={25} />
@@ -248,7 +250,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="deviceName"
             name="deviceName"
             className="input-field mr-2"
-            placeholder="Device Name"
+            placeholder={t('Device Name')}
             value={deviceData.deviceName}
             onChange={handleChange}
             readOnly
@@ -258,7 +260,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="macAddress"
             name="macAddress"
             className="input-field"
-            placeholder="Mac Address"
+            placeholder={t('Mac Address')}
             value={deviceData.macAddress}
             readOnly
           />
@@ -273,7 +275,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.countryId}
             onChange={handleChange}
           >
-            <option value="" disabled>Select Country</option>
+            <option value="" disabled>{t('Select Country')}</option>
             {countries.map((country) => (
               <option key={country.id} value={country.id}>
                 {country.name}
@@ -287,7 +289,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             value={deviceData.state}
             onChange={handleChange}
           >
-            <option value="" disabled>Select State</option>
+            <option value="" disabled>{t('Select State')}</option>
             {states
               .filter((state) => state.country_id === parseInt(deviceData.countryId))
               .map((state) => (
@@ -305,7 +307,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="latitude"
             name="latitude"
             className="input-field mr-2"
-            placeholder="Latitude"
+            placeholder={t('Latitude')}
             value={deviceData.latitude}
             onChange={handleChange}
           />
@@ -314,7 +316,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             id="longitude"
             name="longitude"
             className="input-field"
-            placeholder="Longitude"
+            placeholder={t('Longitude')}
             value={deviceData.longitude}
             onChange={handleChange}
           />
@@ -346,7 +348,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
     }
   }}
 >
-  <option value="" disabled>Select Client</option>
+  <option value="" disabled>{t('Select Client')}</option>
   {clients
     .filter(client => !deviceData.clientsIDs.includes(client._id))
     .map(client => (
@@ -392,7 +394,7 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
               }));
             }
           }}>
-            <option value="" disabled>Select Sensor</option>
+            <option value="" disabled>{t('Select Sensor')}</option>
             {sensors.map(sensor => (
               <option key={sensor._id} value={sensor._id}>
                 {sensor.ref} 
@@ -420,15 +422,15 @@ const EditDevice = ({ isOpen, onClose, initialDeviceData }) => {
             onChange={handleChange}
             disabled
           >
-            <option value="" disabled>Select Status</option>
-            <option value="In use">In Use</option>
-            <option value="Suspended">Suspended</option>
-            <option value="Maintenance">Maintenance</option>
-            
+            <option value="" disabled>{t('Select Status')}</option>
+            <option value="In use">{t('In use')}</option>
+            <option value="Maintenance">{t('Maintenance')}</option>
+            <option value="Suspended">{t('Suspended')}</option>
+          
           </select>
         </div>
         <button type="submit" className="submit-button">
-          Update
+        {t('Update')}
         </button>
       </form>
     </div>

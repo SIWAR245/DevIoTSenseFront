@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import zoom from '../../../public/assets/MainDash/Zoomin.svg';
-import zoomBlue from '../../../public/assets/MainDash/ZoominBlue.svg';
+import zoom from '../../../public/assets/MainDash/zoomin.svg';
+import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
@@ -9,7 +9,19 @@ import io from 'socket.io-client';
 import { useTranslation } from 'next-i18next';
 
 const colorPalette = [
-  "#4FC3F7", "#03A9F4", "#009688", "#4DB6AC", "#F06292", "#EC407A", "#80E3A4", "#66BB6A",
+  "#4FC3F7", // Light Blue
+  "#03A9F4", // Sky Blue
+  "#009688", // Teal
+  "#4DB6AC", // Light Teal
+  "#F06292", // Light Pink
+  "#EC407A", // Deep Pink
+  "#80E3A4", // Mint Green
+  "#66BB6A", // Soft Green
+  "#FFC107", // Amber - Adds warmth and brightness
+  "#FF5722", // Deep Orange - Provides a vibrant pop
+  "#9E9E9E", // Medium Gray - Offers neutrality and balance
+  "#3F51B5", // Indigo - A deep, complementary color to the blues
+  "#E91E63", // Hot Pink - Adds a striking contrast
 ];
 
 const StatBox6 = ({ devices }) => {
