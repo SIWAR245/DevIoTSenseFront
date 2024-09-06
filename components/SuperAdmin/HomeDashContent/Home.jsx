@@ -14,7 +14,7 @@ import StatBox11 from './StatBox11';
 import { useTranslation } from 'next-i18next';
 import{useState, useEffect}  from 'react';
 
-const HomeSA = ({ devices,admins,clients,sensors,sensorTopics}) => {
+const HomeSA = ({ devices,admins,clients,sensors}) => {
     const [language, setLanguage] = useState('en'); 
     const { t } = useTranslation('dashboard'); 
   
@@ -51,7 +51,7 @@ const HomeSA = ({ devices,admins,clients,sensors,sensorTopics}) => {
                 <StatBox7 />
                 </div>
                 <div className='mx-1'>
-                <StatBox6 admins={admins} sensorTopics={sensorTopics} />
+                <StatBox6 admins={admins}  />
 
                 </div>
                 <div className='mx-1'>
