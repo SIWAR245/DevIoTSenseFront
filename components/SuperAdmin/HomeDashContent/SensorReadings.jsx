@@ -64,6 +64,8 @@ const Sensor = () => {
   const [filter, setFilter] = useState('Journalier'); 
   const { t } = useTranslation('dashboard');   
   const [socket, setSocket] = useState(null);
+  const [loading, setLoading] = useState(true); // Added state for loading
+
 
   const filterOptions = {
     'Journalier': t('Journalier'),
@@ -79,8 +81,10 @@ const Sensor = () => {
         const devicesData = await fetchDevices();
         console.log('Devices fetched:', devicesData);
         setDevices(devicesData);
+        setLoading(false); // Set loading to false after fetching devices
       } catch (error) {
         console.error('Error fetching devices:', error);
+        setLoading(false); // Ensure loading is stopped even if there's an error
       }
     };
     getDevices();
@@ -209,6 +213,12 @@ const Sensor = () => {
   const handleFilterChange = (filterType) => {
     setFilter(filterType);
   };
+
+  if (loading) {
+    return <div className="loading-message">Loading data, please wait...</div>;
+  }
+
+
   return (
     <>
       <button className="pt-5" onClick={handleReturnClick} style={{ cursor: 'pointer' }}>

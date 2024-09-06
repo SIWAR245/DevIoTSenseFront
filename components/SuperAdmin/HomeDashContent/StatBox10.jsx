@@ -47,7 +47,7 @@ const StatBox10 = () => {
   const [thresholdMin, setThresholdMin] = useState(6);
   const [thresholdMax, setThresholdMax] = useState(9);
   const [sensorTopic, setSensorTopic] = useState(null);
-  const [last20Readings, setLast20Readings] = useState([]);  
+  const [last20Readings, setLast20Readings] = useState([]); 
   const [dataKey, setDataKey] = useState('');
   const [socket, setSocket] = useState(null);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
