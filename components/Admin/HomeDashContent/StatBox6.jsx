@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import zoom from '../../../public/assets/MainDash/zoomin.svg';
-import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
+import dots from '../../../public/assets/MainDash/dots.svg';
+import zoom from '../../../public/assets/MainDash/Zoomin.svg';
+import zoomBlue from '../../../public/assets/MainDash/ZoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
+import { getLatestSensorTopicByMacAddress } from '@app/utils/apis/sensorTopic';
 import io from 'socket.io-client';
 import { useTranslation } from 'next-i18next';
 
@@ -24,9 +26,12 @@ const colorPalette = [
   "#E91E63", // Hot Pink - Adds a striking contrast
 ];
 
-const StatBox6 = ({ devices }) => {
+const StatBox6 = ({ admins }) => {
   const { t } = useTranslation('dashboard');      
   const router = useRouter(); 
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedAdminId, setSelectedAdminId] = useState(null);
+  const [selectedAdmin, setSelectedAdmin] = useState(null);
   const [devicesData, setDevicesData] = useState([]);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
   const [socket, setSocket] = useState(null);
@@ -35,7 +40,7 @@ const StatBox6 = ({ devices }) => {
     try {
       const sensorDataPromises = devices.map(async (device) => {
         console.log('Fetching sensor topic for MAC Address:', device.macAddress);
-        const sensorTopics = await getSensorTopicsByMacAddress(device.macAddress);
+        const sensorTopics = await getLatestSensorTopicByMacAddress(device.macAddress);
 
         console.log('Fetched sensor topics for MAC Address:', device.macAddress, sensorTopics);
         const latestReading = sensorTopics[sensorTopics.length - 1]?.payload || {};
@@ -57,11 +62,44 @@ const StatBox6 = ({ devices }) => {
     }
   };
 
-  useEffect(() => {
-    if (devices && devices.length > 0) {
-      fetchDevicesAndSensorData(devices);
+  const fetchAllDevices = async () => {
+    try {
+      console.log('Fetching all devices');
+      const devices = await fetchDevices();
+      console.log('Fetched all devices:', devices);
+      await fetchDevicesAndSensorData(devices);
+    } catch (error) {
+      console.error('Error fetching all devices:', error);
     }
-  }, [devices]);
+  };
+
+  useEffect(() => {
+    fetchAllDevices();
+  }, []);
+
+  useEffect(() => {
+    if (selectedAdminId) {
+      const fetchDevicesByAdmin = async () => {
+        try {
+          console.log('Fetching devices for admin ID:', selectedAdminId);
+          const devices = await getDevicesByAdminId(selectedAdminId);
+          console.log('Fetched devices:', devices);
+          await fetchDevicesAndSensorData(devices);
+        } catch (error) {
+          console.error('Error fetching devices or sensor data:', error);
+        }
+      };
+
+      fetchDevicesByAdmin();
+
+      const admin = admins.find(admin => admin._id === selectedAdminId);
+      console.log('Selected admin:', admin);
+      setSelectedAdmin(admin);
+    } else {
+      fetchAllDevices(); 
+      setSelectedAdmin(null);
+    }
+  }, [selectedAdminId, admins]);
 
   useEffect(() => {
     const socketInstance = io('http://162.19.25.155:3001'); 
@@ -81,18 +119,13 @@ const StatBox6 = ({ devices }) => {
   };
 
   const handleAdminSelect = (adminId) => {
-    const admin = admins.find(admin => admin._id === adminId);
+    console.log('Admin selected:', adminId);
     setSelectedAdminId(adminId);
-    setSelectedAdmin(admin);
     setDropdownOpen(false);
-
-    if (adminId) {
-      getDevicesByAdminId(adminId).then(fetchDevicesAndSensorData);
-    }
   };
 
   const handleZoomClick = () => {
-    router.push('/Admin/Home/Devices');
+    router.push('/SuperAdmin/Home/Devices');
   };
 
   const allKeys = Array.from(new Set(devicesData.flatMap(data => Object.keys(data).filter(key => key !== 'device'))));
@@ -100,6 +133,9 @@ const StatBox6 = ({ devices }) => {
   return (
     <div className='StatBoxContainer4'>
       <div className='relative'>
+        <div className='dotsImageContainer' onClick={toggleDropdown}>
+          <Image src={dots} width={20} height={20} alt='dots' />
+        </div>
         <div 
           className='ZoominImageContainer' 
           onClick={handleZoomClick} 
@@ -108,12 +144,39 @@ const StatBox6 = ({ devices }) => {
         >
           <Image src={isZoomHovered ? zoomBlue : zoom} width={20} height={20} alt='zoom' />
         </div>
+        {isDropdownOpen && (
+          <div className='dropdownMenu'>
+            <ul>
+              <li
+                className='p-2 hover:bg-gray-700 cursor-pointer'
+                onClick={() => {
+                  setSelectedAdminId(null);
+                  setDropdownOpen(false);
+                }}
+              >
+                <span className='fw600 f9'>{t('AllDevices')}</span>
+              </li>
+              {admins.map((admin, index) => (
+                <li
+                  key={index}
+                  className='p-2 hover:bg-gray-700 cursor-pointer'
+                  onClick={() => handleAdminSelect(admin._id)}
+                >
+                  <span className='fw600 f9'>{admin.firstName} {admin.lastName} :</span>
+                  <span className='f10'> {admin.email} </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
      
         <div className="chart-container text-center pb-5 pr-5">
           <h2 className="text-white pt-3 fw600 f14 pt-2 pb-2">
-            {t('DeviceSensor')}
+            {selectedAdmin 
+              ? t('Admin Device Sensor Composition', { firstName: selectedAdmin.firstName, lastName: selectedAdmin.lastName }) 
+              : t('DeviceSensor')}
           </h2>
-          <ResponsiveContainer width="100%" height={210}>
+          <ResponsiveContainer width="96%" height={210}>
             <BarChart data={devicesData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="device" tick={{ fill: 'white', fontSize: 10 }} />

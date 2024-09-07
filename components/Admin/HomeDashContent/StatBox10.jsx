@@ -18,7 +18,7 @@ import {
 import dayjs from 'dayjs';
 import io from 'socket.io-client';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
-import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { getLast20SensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import { useTranslation } from 'next-i18next';
 
 const roundValues = (data, decimalPlaces) => {
@@ -45,7 +45,7 @@ const StatBox10 = ({ devices }) => {
   const [thresholdMin, setThresholdMin] = useState(6);
   const [thresholdMax, setThresholdMax] = useState(9);
   const [sensorTopic, setSensorTopic] = useState(null);
-  const [last20Readings, setLast20Readings] = useState([]);  
+  const [last20Readings, setLast20Readings] = useState([]);
   const [dataKey, setDataKey] = useState('');
   const [socket, setSocket] = useState(null);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
@@ -82,15 +82,13 @@ const StatBox10 = ({ devices }) => {
         if (sensor.macAddress) {
           const handleSensorTopicFetch = async (macAddress) => {
             try {
-              const topicData = await getSensorTopicsByMacAddress(macAddress);
+              const topicData = await getLast20SensorTopicsByMacAddress(macAddress);
               console.log('Fetched topic data:', topicData);
 
               if (topicData && Array.isArray(topicData)) {
-                const roundedAllReadings = roundValues(topicData.map(data => data.payload), 2);
-                const roundedLast20Readings = roundedAllReadings.slice(-20);
-
+                const roundedLast20Readings = roundValues(topicData.map(data => data.payload), 2);
                 setSensorTopic(topicData);
-                setLast20Readings(roundedLast20Readings);  
+                setLast20Readings(roundedLast20Readings);
               } else {
                 console.error('Invalid topic data:', topicData);
               }
@@ -107,8 +105,7 @@ const StatBox10 = ({ devices }) => {
           socketInstance.on('sensorData', (newReading) => {
             setLast20Readings((prevReadings) => {
               const updatedReadings = [...prevReadings, newReading];
-              const roundedLast20Readings = roundValues(updatedReadings, 2).slice(-20);
-              return roundedLast20Readings;
+              return updatedReadings.slice(-20); // Keep only the last 20 readings
             });
           });
 
@@ -203,17 +200,17 @@ const StatBox10 = ({ devices }) => {
 
       <div className="chart-container" style={{ textAlign: 'center' }}>
         <h2 className="text-white font-bold text-center f14 pt-3 pb-3">
-        {selectedDevice === ''
-          ? t('selectDevice')
-          : selectedSensor
-          ? t('sensorDataFor', { sensorType })
-          : t('selectSensor')}
-      </h2>
+          {selectedDevice === ''
+            ? t('selectDevice')
+            : selectedSensor
+            ? t('sensorDataFor', { sensorType })
+            : t('selectSensor')}
+        </h2>
 
         <LineChart
           width={370}
           height={240}
-          data={last20Readings}  
+          data={last20Readings}
           margin={{ top: 10, bottom: 37 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
@@ -256,16 +253,16 @@ const StatBox10 = ({ devices }) => {
                   fontSize={7} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMin} stroke="#F9A83C" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
                   value="Threshold Min" 
                   position="left" 
-                  offset={22} 
+                  offset={19} 
                   fill="#ffffff" 
                   fontSize={7} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMax} stroke="#F9A83C" strokeDasharray="3 3" strokeWidth={2}>
                 <Label 
                   value="Threshold Max" 
                   position="left" 

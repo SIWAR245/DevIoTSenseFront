@@ -51,7 +51,7 @@ const HomeSA = ({ devices,admins,clients,sensors}) => {
                 <StatBox7 />
                 </div>
                 <div className='mx-1'>
-                <StatBox6 admins={admins}  />
+                <StatBox6 admins={admins} />
 
                 </div>
                 <div className='mx-1'>
