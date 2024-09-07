@@ -287,7 +287,6 @@ const Sensor = () => {
                 tickFormatter={formatXAxisTick} 
                 tick={{ fill: '#ffffff' }}
               >
-                <Label value="Time" offset={0} position="insideBottom" fill="#ffffff" />
               </XAxis>
               <YAxis
                 tickFormatter={formatYAxisTick} 
