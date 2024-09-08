@@ -1,4 +1,3 @@
-
 import { getTranslations } from '../../app/utils/getTranslations';
 import { useEffect, useState } from 'react';
 import LayoutClient from "@components/Client/layout";
@@ -12,7 +11,7 @@ const Sensors = (initialLanguage) => {
     useEffect(() => {
         const storedLanguage = localStorage.getItem('language') || initialLanguage;
         setLanguage(storedLanguage);
-    }, []);
+    }, [initialLanguage]);
 
     return (
         <>

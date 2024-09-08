@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import dots from '../../../public/assets/MainDash/dots.svg';
-import zoom from '../../../public/assets/MainDash/Zoomin.svg';
-import zoomBlue from '../../../public/assets/MainDash/ZoominBlue.svg';
+import zoom from '../../../public/assets/MainDash/zoomin.svg';
+import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
