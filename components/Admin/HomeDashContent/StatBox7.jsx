@@ -17,48 +17,52 @@ const StatBox7 = () => {
             try {
                 const currentUserId = localStorage.getItem('userId');
                 const allComplaints = await getAllComplaints();
-                console.log('All complaints:', allComplaints); 
+                console.log('All complaints:', allComplaints);
 
-                const filteredComplaints = await Promise.all(allComplaints.map(async (complaint) => {
-                    try {
-                        const device = await getDeviceById(complaint.deviceId);
-                        console.log('Fetched device:', device);
-                        if (device && device.adminID === currentUserId) {
-                            return complaint;
+                const filteredComplaints = await Promise.all(
+                    allComplaints.map(async (complaint) => {
+                        try {
+                            const device = await getDeviceById(complaint.deviceId);
+                            console.log('Fetched device:', device);
+                            if (device && device.adminID === currentUserId) {
+                                return complaint;
+                            }
+                        } catch (deviceError) {
+                            console.error('Error fetching device:', deviceError);
                         }
-                    } catch (deviceError) {
-                        console.error('Error fetching device:', deviceError);
-                    }
-                    return null;
-                }));
+                        return null;
+                    })
+                );
 
                 const validComplaints = filteredComplaints.filter(complaint => complaint !== null);
 
                 const sortedComplaints = validComplaints.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
                 const recentComplaints = sortedComplaints.slice(0, 3);
 
-                const enrichedComplaints = await Promise.all(recentComplaints.map(async (complaint) => {
-                    try {
-                        const user = await fetchEnduserById(complaint.userId);
-                        const device = await getDeviceById(complaint.deviceId);
+                const enrichedComplaints = await Promise.all(
+                    recentComplaints.map(async (complaint) => {
+                        try {
+                            const user = await fetchEnduserById(complaint.userId);
+                            const device = await getDeviceById(complaint.deviceId);
 
-                        console.log('Enriching complaint:', complaint); // Log complaint before enrichment
-                        return {
-                            ...complaint,
-                            userEmail: user?.email || 'N/A',
-                            userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
-                            deviceName: device?.deviceName || 'N/A',
-                        };
-                    } catch (enrichmentError) {
-                        console.error('Error enriching complaint:', enrichmentError);
-                        return {
-                            ...complaint,
-                            userEmail: 'N/A',
-                            userImage: '/assets/Navbar/pic.jpg',
-                            deviceName: 'Unknown Device',
-                        };
-                    }
-                }));
+                            console.log('Enriching complaint:', complaint); // Log complaint before enrichment
+                            return {
+                                ...complaint,
+                                userEmail: user?.email || 'N/A',
+                                userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
+                                deviceName: device?.deviceName || 'N/A',
+                            };
+                        } catch (enrichmentError) {
+                            console.error('Error enriching complaint:', enrichmentError);
+                            return {
+                                ...complaint,
+                                userEmail: 'N/A',
+                                userImage: '/assets/Navbar/pic.jpg',
+                                deviceName: 'Unknown Device',
+                            };
+                        }
+                    })
+                );
 
                 setRecentComplaints(enrichedComplaints);
             } catch (error) {
@@ -68,7 +72,7 @@ const StatBox7 = () => {
         };
 
         fetchRecentComplaints();
-    }, []);
+    }, []); // Empty dependency array means this effect runs only once after the initial render
 
     const fetchEnduserById = async (userId) => {
         try {
@@ -96,6 +100,11 @@ const StatBox7 = () => {
         router.push('/Admin/complaints');
     };
 
+    // Render nothing if there are no complaints
+    if (recentComplaints.length === 0) {
+        return null;
+    }
+
     return (
         <div className='StatBoxContainer4 p-4 bg-gray-900 rounded-lg shadow-md'>
             <div className='flex justify-between items-center mb-3'>
@@ -108,7 +117,9 @@ const StatBox7 = () => {
                 </p>
             </div>
             <div className='space-y-2'>
-                {recentComplaints.length > 0 ? recentComplaints.map((complaint, index) => (
+                {error ? (
+                    <p className='text-red-500'>{error}</p>
+                ) : recentComplaints.map((complaint, index) => (
                     <div key={complaint._id}>
                         <div className='flex items-center'>
                             <div className='profile-container'>
@@ -136,7 +147,6 @@ const StatBox7 = () => {
                             <hr className='border-gray-700 my-2'/>
                         )}
                     </div>
-                )) : (
                 )}
             </div>
         </div>
