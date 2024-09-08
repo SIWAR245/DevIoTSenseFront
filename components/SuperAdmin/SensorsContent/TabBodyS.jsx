@@ -53,6 +53,8 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
 
   const handleConfirmDelete = async () => {
     try {
+
+      const devices = await fetchDevices();
       const sensors = await fetchSensors();
 
       const sensorToDelete = sensors.find(sensor => sensor._id === deleteItem);
