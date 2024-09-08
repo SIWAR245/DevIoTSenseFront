@@ -3,7 +3,7 @@ import io from 'socket.io-client';
 import AddButton from '@components/Commun/Buttons/AddButton';
 import deleteW from '@public/assets/Table/deleteW.svg';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '@components/Commun/fliter';
+import DropdownFilter from '@components/Commun/filter';
 import SearchBar from '@components/Commun/search'; 
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
