@@ -119,34 +119,36 @@ const StatBox7 = () => {
             <div className='space-y-2'>
                 {error ? (
                     <p className='text-red-500'>{error}</p>
-                ) : recentComplaints.map((complaint, index) => (
-                    <div key={complaint._id}>
-                        <div className='flex items-center'>
-                            <div className='profile-container'>
-                                <Image 
-                                    src={getValidImageSrc(complaint.userImage)} 
-                                    alt={t('UserImageAlt')} 
-                                    className='rounded-full high-quality-image'
-                                    width={40}
-                                    height={40}
-                                />
+                ) : (
+                    recentComplaints.map((complaint, index) => (
+                        <div key={complaint._id}>
+                            <div className='flex items-center'>
+                                <div className='profile-container'>
+                                    <Image 
+                                        src={getValidImageSrc(complaint.userImage)} 
+                                        alt={t('UserImageAlt')} 
+                                        className='rounded-full high-quality-image'
+                                        width={40}
+                                        height={40}
+                                    />
+                                </div>
+                                <div className='ml-2 text-xs'>
+                                    <p className='text-white font-medium'>
+                                        {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
+                                    </p>
+                                    <p className='text-gray-500 text-[10px]'>
+                                        {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
+                                        {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
+                                        {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                    </p>
+                                    <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
+                                </div>
                             </div>
-                            <div className='ml-2 text-xs'>
-                                <p className='text-white font-medium'>
-                                    {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
-                                </p>
-                                <p className='text-gray-500 text-[10px]'>
-                                    {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
-                                    {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
-                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
-                                </p>
-                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
-                            </div>
+                            {index < recentComplaints.length - 1 && (
+                                <hr className='border-gray-700 my-2'/>
+                            )}
                         </div>
-                        {index < recentComplaints.length - 1 && (
-                            <hr className='border-gray-700 my-2'/>
-                        )}
-                    </div>
+                    ))
                 )}
             </div>
         </div>
