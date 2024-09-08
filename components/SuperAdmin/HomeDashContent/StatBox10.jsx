@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import dots from '../../../public/assets/MainDash/dots.svg';
 import zoom from '../../../public/assets/MainDash/zoomin.svg';
@@ -19,7 +19,7 @@ import dayjs from 'dayjs';
 import io from 'socket.io-client';
 import { fetchDevices } from '../../../app/utils/apis/devices';
 import { fetchSensorsByDevice } from '../../../app/utils/apis/sensors';
-import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { getLast20SensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
 import { useTranslation } from 'next-i18next';
 
 const roundValues = (data, decimalPlaces) => {
@@ -43,11 +43,11 @@ const StatBox10 = () => {
   const [devices, setDevices] = useState([]);
   const [sensors, setSensors] = useState([]);
   const [rangeMin, setRangeMin] = useState(0);
-  const [rangeMax, setRangeMax] = useState(14);
-  const [thresholdMin, setThresholdMin] = useState(6);
-  const [thresholdMax, setThresholdMax] = useState(9);
+  const [rangeMax, setRangeMax] = useState(0);
+  const [thresholdMin, setThresholdMin] = useState(0);
+  const [thresholdMax, setThresholdMax] = useState(0);
   const [sensorTopic, setSensorTopic] = useState(null);
-  const [last20Readings, setLast20Readings] = useState([]);  
+  const [last20Readings, setLast20Readings] = useState([]);
   const [dataKey, setDataKey] = useState('');
   const [socket, setSocket] = useState(null);
   const [isZoomHovered, setIsZoomHovered] = useState(false);
@@ -96,15 +96,15 @@ const StatBox10 = () => {
         if (sensor.macAddress) {
           const handleSensorTopicFetch = async (macAddress) => {
             try {
-              const topicData = await getSensorTopicsByMacAddress(macAddress);
+              const topicData = await getLast20SensorTopicsByMacAddress(macAddress);
               console.log('Fetched topic data:', topicData);
 
               if (topicData && Array.isArray(topicData)) {
-                const roundedAllReadings = roundValues(topicData.map(data => data.payload), 2);
+                const roundedAllReadings = roundValues(topicData.map(data => data.payload), 3);
                 const roundedLast20Readings = roundedAllReadings.slice(-20);
 
                 setSensorTopic(topicData);
-                setLast20Readings(roundedLast20Readings);  
+                setLast20Readings(roundedLast20Readings);
               } else {
                 console.error('Invalid topic data:', topicData);
               }
@@ -115,9 +115,11 @@ const StatBox10 = () => {
 
           handleSensorTopicFetch(sensor.macAddress);
 
+          // Initialize WebSocket connection
           const socketInstance = io('http://162.19.25.155:3001');
           setSocket(socketInstance);
 
+          // Listen for new sensor data
           socketInstance.on('sensorData', (newReading) => {
             setLast20Readings((prevReadings) => {
               const updatedReadings = [...prevReadings, newReading];
@@ -126,13 +128,14 @@ const StatBox10 = () => {
             });
           });
 
+          // Cleanup on unmount
           return () => {
             if (socketInstance) socketInstance.disconnect();
           };
         }
       }
     }
-  }, [selectedSensor, sensors]);
+  }, [selectedSensor, sensors, socket]);
 
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen);
@@ -224,73 +227,59 @@ const StatBox10 = () => {
           : t('selectSensor')}
       </h2>
 
-        <LineChart
-          width={370}
-          height={240}
-          data={last20Readings}  // Use the last 20 readings here
-          margin={{ top: 10, bottom: 37 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
-          <XAxis 
-            dataKey="timestamp" 
-            tick={{ fill: '#ffffff', fontSize: 8 }} 
-            tickFormatter={(tick) => dayjs(tick).format('HH:mm')} 
-          />
-          <YAxis 
-            domain={[rangeMin, rangeMax]} 
-            tick={{ fill: '#ffffff', fontSize: 8 }} 
-          />
-          <Tooltip formatter={(value) => value.toFixed(2)} />
-          <Legend wrapperStyle={{ color: '#ffffff' }} />
+      <LineChart
+            width={370}
+            height={240}
+            data={last20Readings}  
+            margin={{ top: 10, bottom: 37 ,right:0 , left:0} }
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
+            <XAxis 
+              dataKey="timestamp" 
+              tick={{ fill: '#ffffff', fontSize: 8 }} 
+              tickFormatter={(tick) => dayjs(tick).format('HH:mm')} 
+              reversed={true}  
+            />
+            <YAxis 
+              tick={{ fill: '#ffffff', fontSize: 8 }} 
+              domain={[rangeMin, rangeMax]} 
+            />
+            <Tooltip
+              formatter={(value) => value.toFixed(3)} 
+              labelFormatter={(label) => dayjs(label).format('DD-MM-YYYY HH:mm:ss')}
+            />
+            <Legend />
+            <Line
+              type="monotone"
+              dataKey={dataKey}
+              stroke="#5D69F3"
+              dot={false}
+              strokeWidth={2}
+            />
+            <ReferenceLine y={thresholdMax} label={{ value: 'Threshold Max', position: 'top', fill: '#04D5C7' ,fontSize:10 }} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2} />
+            <ReferenceLine y={thresholdMin} label={{ value: 'Threshold Min', position: 'bottom', fill: '#04D5C7', fontSize:10 }} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2} />
+            <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
+                <Label 
+                  value={`Range Min: ${rangeMin}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={10} 
+                  dy={-18} 
+                />
+              </ReferenceLine>
+              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
+                <Label 
+                  value={`Range Min: ${rangeMax}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={10} 
+                  dy={-18} 
+                />
+              </ReferenceLine>
+          </LineChart>
 
-          {selectedSensor && (
-            <>
-              <Line 
-                type="monotone" 
-                dataKey={dataKey}
-                stroke="#5D69F3" 
-                strokeWidth={2} 
-                activeDot={{ r: 8 }} 
-              />
-              <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
-                <Label 
-                  value="Range Min" 
-                  position="left" 
-                  offset={19} 
-                  fill="#ffffff" 
-                  fontSize={7} 
-                />
-              </ReferenceLine>
-              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
-                <Label 
-                  value="Range Max" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={7} 
-                />
-              </ReferenceLine>
-              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
-                <Label 
-                  value="Threshold Min" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={7} 
-                />
-              </ReferenceLine>
-              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
-                <Label 
-                  value="Threshold Max" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={7} 
-                />
-              </ReferenceLine>
-            </>
-          )}
-        </LineChart>
       </div>
     </div>
   );

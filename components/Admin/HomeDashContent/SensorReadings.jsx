@@ -54,7 +54,7 @@ const Sensor = () => {
   const [devices, setDevices] = useState([]);
   const [sensors, setSensors] = useState([]);
   const [rangeMin, setRangeMin] = useState(0);
-  const [rangeMax, setRangeMax] = useState(14);
+  const [rangeMax, setRangeMax] = useState(0);
   const [sensorTopic, setSensorTopic] = useState(null);
   const [readings, setReadings] = useState([]);
   const [dataKey, setDataKey] = useState('');
@@ -62,7 +62,7 @@ const Sensor = () => {
   const [startDate, setStartDate] = useState(null); 
   const [endDate, setEndDate] = useState(null); 
   const [thresholdMin, setThresholdMin] = useState(0);
-  const [thresholdMax, setThresholdMax] = useState(50); 
+  const [thresholdMax, setThresholdMax] = useState(0); 
   const [filter, setFilter] = useState('Journalier');
   const { t } = useTranslation('dashboard');  
  
@@ -262,21 +262,19 @@ const Sensor = () => {
       <div className="SensorReadingsContainer relative">
         <div style={{ textAlign: 'center' }}>
           <ResponsiveContainer width="100%" height={500}>
-            <LineChart data={readings} margin={{ top: 50, right: 20, bottom: 20, left: 50 }}>
+            <LineChart data={readings} margin={{ top: 50, right: 50, bottom: 20, left: 50 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#ffffff" />
               <XAxis
                 dataKey="timestamp"
                 tickFormatter={formatXAxisTick} 
                 tick={{ fill: '#ffffff' }}
               >
-                <Label value="Time" offset={0} position="insideBottom" fill="#ffffff" />
               </XAxis>
               <YAxis
                 tickFormatter={formatYAxisTick} 
                 tick={{ fill: '#ffffff' }}
                 domain={[rangeMin, rangeMax]}
               >
-                <Label value="Value" angle={-90} position="insideLeft" fill="#ffffff" />
               </YAxis>
               <Tooltip 
                 formatter={(value, name) => [value, name]} 
@@ -293,44 +291,47 @@ const Sensor = () => {
                 />
               )}
               <Brush dataKey="timestamp" height={30} stroke="#5D69F3" />
-              <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={rangeMin} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Range Min" 
-                  position="left" 
-                  offset={19} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Range Min: ${rangeMin}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={14} 
+                  dy={-24} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={rangeMax} stroke="#CE2D4F" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Range Max" 
-                  className='pt-5'
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Range Max: ${rangeMax}`} 
+                  position="insideBottomLeft" 
+                  offset={10} 
+                  fill="#CE2D4F" 
+                  fontSize={14} 
+                  dy={3} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMin} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  className='pt-2'
-                  value="Threshold Min" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Threshold Min: ${thresholdMin}`} 
+                  position="insideTopLeft" 
+                  offset={10} 
+                  fill="#04D5C7" 
+                  fontSize={14} 
+                  dy={-25} 
                 />
               </ReferenceLine>
-              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={2}>
+              <ReferenceLine y={thresholdMax} stroke="#04D5C7" strokeDasharray="3 3" strokeWidth={3}>
                 <Label 
-                  value="Threshold Max" 
-                  position="left" 
-                  offset={22} 
-                  fill="#ffffff" 
-                  fontSize={10} 
+                  value={`Threshold Max: ${thresholdMax}`} 
+                  position="insideBottomLeft" 
+                  offset={10} 
+                  fill="#04D5C7" 
+                  fontSize={14} 
+                  dy={4} 
                 />
               </ReferenceLine>
+
             </LineChart>
           </ResponsiveContainer>
         </div>

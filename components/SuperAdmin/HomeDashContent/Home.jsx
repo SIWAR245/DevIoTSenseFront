@@ -10,6 +10,7 @@ import StatBox8 from './StatBox8';
 import StatBox9 from './StatBox9';
 import StatBox10 from './StatBox10'; 
 import StatBox11 from './StatBox11';
+
 import { useTranslation } from 'next-i18next';
 import{useState, useEffect}  from 'react';
 
