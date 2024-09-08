@@ -100,11 +100,6 @@ const StatBox7 = () => {
         router.push('/Admin/complaints');
     };
 
-    // Render nothing if there are no complaints
-    if (recentComplaints.length === 0) {
-        return null;
-    }
-
     return (
         <div className='StatBoxContainer4 p-4 bg-gray-900 rounded-lg shadow-md'>
             <div className='flex justify-between items-center mb-3'>
@@ -119,7 +114,7 @@ const StatBox7 = () => {
             <div className='space-y-2'>
                 {error ? (
                     <p className='text-red-500'>{error}</p>
-                ) : (
+                ) : recentComplaints.length > 0 ? (
                     recentComplaints.map((complaint, index) => (
                         <div key={complaint._id}>
                             <div className='flex items-center'>
@@ -149,6 +144,8 @@ const StatBox7 = () => {
                             )}
                         </div>
                     ))
+                ) : (
+                    <p className='text-gray-300'>{t('NoComplaints')}</p>
                 )}
             </div>
         </div>
