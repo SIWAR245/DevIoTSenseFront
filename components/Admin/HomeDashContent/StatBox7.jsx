@@ -137,7 +137,6 @@ const StatBox7 = () => {
                         )}
                     </div>
                 )) : (
-                    <p className='text-gray-400'>{t('No recent complaints')}</p>
                 )}
             </div>
         </div>
