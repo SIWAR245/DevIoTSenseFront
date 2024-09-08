@@ -14,7 +14,7 @@ const StatBox1 = ({ admins }) => {
   return (
     <div className='StatBoxContainer rounded-lg shadow-md'>
       <div className='flex pl-3 pt-2 items-center'>
-        <div className='relative'>
+        <div className='relative'> 
           <Image src={circle} alt="circle" width={30} height={30} />
         </div>
         <h1 className='nunito f14 sidebargrey pl-2'>{t('admins')}</h1>

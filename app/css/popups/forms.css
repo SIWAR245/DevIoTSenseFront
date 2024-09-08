@@ -162,3 +162,10 @@ button {
   cursor: pointer;
   border-radius: 3px;
 }
+
+
+.no-scroll {
+  height: 80px; 
+  overflow: hidden; 
+  resize: none; 
+}

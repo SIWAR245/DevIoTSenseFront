@@ -195,7 +195,6 @@ const AddType = ({ isOpen, onClose, onSensorTypeAdded }) => {
             </div>
           </>
         )}
-        
         <div className="form-group">
           <button type="submit" className="submit-button">{t('Add')}</button>
         </div>

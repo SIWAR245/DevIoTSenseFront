@@ -32,7 +32,7 @@ const TableHeaderD = ({ handleHeaderCheckboxChange }) => {
         <th className='f12 nunito pl50 center'>{t('clients')}</th>
         <th className='f12 nunito pr30'>{t('sensors')}</th>
         <th className='f12 nunito pl70 center'>{t('status')}</th>
-        <th className='f12 nunito pl35 '>{t('actions')}</th>
+        <th className='f12 nunito center '>{t('actions')}</th>
       </tr>
     </thead>
   );

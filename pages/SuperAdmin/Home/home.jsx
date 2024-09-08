@@ -37,12 +37,14 @@ const Home = (props) => {
     return (
         <>
             <LayoutH>
+            <div className="mt-3 bg-w">
                 <HomeSA
                     devices={props.devices}
                     sensors={props.sensors}
                     admins={admins} 
                     clients={clients}
                       />
+            </div>
             </LayoutH>   
         </>
     );

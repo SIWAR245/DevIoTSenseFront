@@ -13,6 +13,7 @@ import msgW from '/public/assets/Sidebar/msg-w.svg';
 import msgG from '/public/assets/Sidebar/msg-g.svg';
 import { useTranslation } from 'next-i18next';
 import LogoutConfirmation from '@components/Commun/Popups/LogoutPopup';
+import logo from '/public/assets/Sidebar/logo.svg';
 
 const SidebarC = () => {
     const router = useRouter();
@@ -45,9 +46,10 @@ const SidebarC = () => {
     return (
         <>
         <div className="sidebar nunito">
-            <div className='flex mt-5 mb-5'>
-        </div>
-            <nav className="mt-10 mx-3">
+            <div className="logo-container justify-center">
+                    <Image src={logo} alt="logo" width={150} height={50} className="logo-image" />
+                </div>
+                <nav className="mt-4 mx-3">
             <ul className="nunito">
                         <li
                             className={`mb-3 ${

@@ -61,13 +61,13 @@ const TableBodyU = ({ tableData, selectedRows, handleCheckboxChange, handleDelet
             <td className='center'><div className="box-cell f12">{row.unitName}</div></td>
             <td className='center'><div className="box-cell f12">{row.Abbreviation}</div></td> 
             <td className='center'>
-              <div className='center'>
+              <div className='text-center pl23'>
                 <button onClick={() => handleEditClick(row._id)}>
                   <Image src={edit} alt='edit' width={20} height={20} />
                 </button>
                 <button onClick={() => handleDeleteClick(row._id)}>
                   <Image src={clear} alt='delete' width={20} height={20} />
-                </button>
+                </button> 
               </div>
             </td>
           </tr>

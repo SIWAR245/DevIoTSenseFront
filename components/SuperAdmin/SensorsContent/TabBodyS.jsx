@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import export1 from '../../../public/assets/Table/export.svg';
 import edit from '../../../public/assets/Table/edit.svg';
@@ -8,12 +8,26 @@ import EditSensor from './editSensor';
 import { fetchDevices, updateDeviceById } from '@app/utils/apis/devices';
 import { fetchSensors, deleteSensorById } from '@app/utils/apis/sensors';
 
-const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,refreshData}) => {
+const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange, refreshData }) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [editSensorData, setEditSensorData] = useState(null);
   const [refresh, setRefresh] = useState(false);
+  const [devices, setDevices] = useState([]);
+
+  useEffect(() => {
+    const getDevices = async () => {
+      try {
+        const devicesData = await fetchDevices();
+        setDevices(devicesData);
+      } catch (error) {
+        console.error('Error fetching devices:', error);
+      }
+    };
+
+    getDevices();
+  }, []);
 
   const cancelDelete = () => {
     setShowDeleteConfirmation(false);
@@ -39,8 +53,6 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
 
   const handleConfirmDelete = async () => {
     try {
-
-      const devices = await fetchDevices();
       const sensors = await fetchSensors();
 
       const sensorToDelete = sensors.find(sensor => sensor._id === deleteItem);
@@ -65,7 +77,11 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
   };
 
   const handleExportClick = () => {
+  };
 
+  const getDeviceName = (deviceID) => {
+    const device = devices.find(device => device._id === deviceID);
+    return device ? device.deviceName : '';
   };
 
   return (
@@ -73,16 +89,17 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
       <tbody className='darkgrey'>
         {tableData.map((row, index) => (
           <tr key={index} className="table-row-box nunito f12">
-             <td>
+            <td>
               <input
                 type="checkbox"
                 className="custom-checkbox"
                 checked={selectedRows.includes(row._id)}
                 onChange={() => handleCheckboxChange(row._id)}
               />
-            </td>
+            </td> 
+            <td className='pl23 center'>{getDeviceName(row.deviceID)}</td>
             <td><div className="box-cell f12 center">{row.sensorReference}</div></td>
-            <td className='pl23 center '>{row.sensorName}</td>
+            <td className='pl23 center'>{row.sensorName}</td>
             <td className='pl23 center f8'><div className="box-cell f12 center">{row.unit}</div></td>
             <td className='pl23 center'>{row.rangeMin}</td>
             <td className='center'>{row.rangeMax}</td>
@@ -96,7 +113,7 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
             </td>
             <td className='pl23 center f10'>{row.startIndex}</td>
             <td className='pl23 center f10'>{row.coefficient}</td>
-            <td className='text-center '>
+            <td className='text-center'>
               <div className="flex">
                 <button onClick={() => handleEditClick(row._id)}>
                   <Image src={edit} alt='edit' width={20} height={20} />
@@ -113,11 +130,11 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange,
         ))}
       </tbody>
       {isPopupVisible && (
-         <>
-        <EditSensor
-          initialSensorData={editSensorData}
-          isOpen={isPopupVisible}
-          onClose={closePopup}
+        <>
+          <EditSensor
+            initialSensorData={editSensorData}
+            isOpen={isPopupVisible}
+            onClose={closePopup}
           />
           <div className="table-overlay"></div>
         </>

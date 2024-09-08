@@ -3,7 +3,7 @@ import TableHeaderS from '@components/Commun/Sensors/TabHeaderS';
 import TableBodyS from './TabBodyS'; 
 import io from 'socket.io-client';
 import Pagination from '@components/Commun/Pagination';
-import DropdownFilter from '@components/Commun/filter';
+import DropdownFilter from '@components/Commun/fliter';
 import SearchBar from '@components/Commun/search'; 
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import { fetchSensors } from '@app/utils/apis/sensors'; 

@@ -177,8 +177,6 @@
     "clientRemovalRequest": " requested to be removed from ",
     "clientRemovalTitle": "Client Removal Request",
     "Device Update":"Device Update",
-    "admin":"Admin","clients":"Clients","id":"ID","country":"Country","state":"State","macAddress":"Mac Address","name":"Name","sensors":"Sensors","status":"Status"
-  
-  
+    "admin":"Admin","clients":"Clients","id":"ID","country":"Country","state":"State","macAddress":"Mac Address","name":"Name","sensors":"Sensors","status":"Status","frequency":"Frequency"
   
 }

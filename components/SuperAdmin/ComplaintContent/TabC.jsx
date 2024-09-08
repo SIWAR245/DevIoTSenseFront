@@ -103,7 +103,7 @@ const TabC = ({ tableData, selectedDate, setSelectedDate, onRefresh }) => {
               />
             )}
           </div>
-          <div className='flex'>
+          <div className='flex mr-15'>
             <DateFilter 
               onChange={(date) => setSelectedDate(date)} 
             />
