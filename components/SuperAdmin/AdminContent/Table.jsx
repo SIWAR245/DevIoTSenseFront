@@ -6,8 +6,7 @@ import deleteW from '../../../public/assets/Table/deleteW.svg';
 import Pagination from '../../Commun/Pagination';
 import SearchBar from '@components/Commun/search';
 import DateFilter from '@components/Commun/date-filter';
-
-import DropdownFilter from '@components/Commun/filter';
+import DropdownFilter from '@components/Commun/fliter';
 import DeleteAllButton from '@components/Commun/Buttons/DeleteAllButton';
 import DeleteConfirmation from '@components/Commun/Popups/DeleteAllConfirmation';
 import AddAdmin from '@components/Commun/Popups/Admins/AddForm';
@@ -102,9 +101,9 @@ const Table = () => {
       filtered = filtered.filter(row => new Date(row.createdAt).toDateString() === selectedDate.toDateString());
     }
 
-    if (sortOrder === t('sortOrderAtoZ')) {
+    if (sortOrder === t('sortOrderZtoA')) {
       filtered = filtered.sort((a, b) => a.firstName.localeCompare(b.firstName));
-    } else if (sortOrder === t('sortOrderZtoA')) {
+    } else if (sortOrder === t('sortOrderAtoZ')) {
       filtered = filtered.sort((a, b) => b.firstName.localeCompare(a.firstName));
     }
 

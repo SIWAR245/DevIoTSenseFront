@@ -178,6 +178,5 @@
     "clientRemovalRequest": " a demandé à être retiré de ",
     "clientRemovalTitle": "Demande de suppression du client" , 
     "Device Update":"Mise à jour de l'appareil",
-    "admin":"Administrateur","clients":"Clientèle","id":"Identifiant","country":"Pays","state":"État","macAddress":"Adresse Mac","name":"Nom","sensors":"Capteurs","status":"Statut"
-  
+    "admin":"Administrateur","clients":"Clientèle","id":"Identifiant","country":"Pays","state":"État","macAddress":"Adresse Mac","name":"Nom","sensors":"Capteurs","status":"Statut","frequency":"Fréquence"
 }

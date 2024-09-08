@@ -12,6 +12,10 @@
     "clientRemovalRequest": "طلب إزالة عميل",
     "clientRemovalRequestM": "{{userName}} طلب إزالة {{clientName}} من عملائه.",
     "typeClients": "العملاء",
-    "clientRemovalApproved": "تمت الموافقة على طلبك لإزالة العميل {{clientName}}."
+    "clientRemovalApproved": "تمت الموافقة على طلبك لإزالة العميل {{clientName}}.",
+    "cancel":"إلغاء",
+    "send":"إرسال",
+    "typeYourMessage": "اكتب رسالتك",
+    "sendMessage": "أرسل الرسالة"
   }
   

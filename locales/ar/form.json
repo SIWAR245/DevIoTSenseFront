@@ -178,7 +178,8 @@
     "clientRemovalTitle": "طلب إزالة العميل",
     "Please enter a valid frequency value!": "يرجى إدخال قيمة تردد صحيحة!",
     "Device Update":"تحديث الجهاز",
-    "admin":"المسؤول","clients":"العملاء","id":"المعرف","location":"الموقع","macAddress":"عنوان ماك","name":"الإسم","sensors":"أجهزة الاستشعار","state":"الحالة"
+    "admin":"المسؤول","clients":"العملاء","id":"المعرف","location":"الموقع","macAddress":"عنوان ماك","name":"الإسم","sensors":"أجهزة الاستشعار","state":"الحالة","frequency":"تردد"
+  
     
     
   }

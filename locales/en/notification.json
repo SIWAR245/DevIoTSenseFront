@@ -12,7 +12,11 @@
     "clientRemovalRequest": "Client Removal Request",
     "clientRemovalRequestM": "{{userName}} has requested removal of {{clientName}} from their managed clients.",
     "typeClients": "Clients",
-    "clientRemovalApproved": "Your request to remove client {{clientName}} has been approved."
+    "clientRemovalApproved": "Your request to remove client {{clientName}} has been approved.",
+    "cancel":"Cancel",
+    "send":"Send",
+    "typeYourMessage": "Type your message",
+    "sendMessage": "Send Message"
  
   }
   

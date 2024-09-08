@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import export1 from '../../../public/assets/Table/export.svg';
 import edit from '../../../public/assets/Table/edit.svg';
@@ -9,12 +9,29 @@ import { getDevicesByAdminId } from '@app/utils/apis/devices';
 import { fetchSensors, deleteSensorById } from '@app/utils/apis/sensors';
 import { updateDeviceById } from '@app/utils/apis/devices';
 
-const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}) => {
+const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange }) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteItem, setDeleteItem] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [editSensorData, setEditSensorData] = useState(null);
   const [refresh, setRefresh] = useState(false);
+  const [devices, setDevices] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const userId = localStorage.getItem('userId');
+        if (!userId) throw new Error('User ID is not available');
+
+        const fetchedDevices = await getDevicesByAdminId(userId);
+        setDevices(fetchedDevices);
+      } catch (error) {
+        console.error('Error fetching devices:', error);
+      }
+    };
+
+    fetchData();
+  }, [refresh]);
 
   const cancelDelete = () => {
     setShowDeleteConfirmation(false);
@@ -43,7 +60,6 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
       const userId = localStorage.getItem('userId');
       if (!userId) throw new Error('User ID is not available');
 
-      const devices = await getDevicesByAdminId(userId);
       const sensors = await fetchSensors();
 
       const sensorToDelete = sensors.find(sensor => sensor._id === deleteItem);
@@ -68,6 +84,12 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
   };
 
   const handleExportClick = () => {
+    // Export logic here
+  };
+
+  const getDeviceName = (deviceID) => {
+    const device = devices.find(device => device._id === deviceID);
+    return device ? device.deviceName : 'Unknown Device';
   };
 
   return (
@@ -75,7 +97,7 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
       <tbody className='darkgrey'>
         {tableData.map((row, index) => (
           <tr key={index} className="table-row-box nunito f12">
-             <td>
+            <td>
               <input
                 type="checkbox"
                 className="custom-checkbox"
@@ -83,6 +105,7 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
                 onChange={() => handleCheckboxChange(row._id)}
               />
             </td>
+            <td className='pl23 center'>{getDeviceName(row.deviceID)}</td>
             <td><div className="box-cell f12 center">{row.sensorReference}</div></td>
             <td className='pl23 center'>{row.sensorName}</td>
             <td className='pl23 center'><div className="box-cell f12 center">{row.unit}</div></td>
@@ -115,11 +138,11 @@ const TableBodyS = ({ tableData, handleEdit, selectedRows, handleCheckboxChange}
         ))}
       </tbody>
       {isPopupVisible && (
-         <>
-        <EditSensor
-          initialSensorData={editSensorData}
-          isOpen={isPopupVisible}
-          onClose={closePopup}
+        <>
+          <EditSensor
+            initialSensorData={editSensorData}
+            isOpen={isPopupVisible}
+            onClose={closePopup}
           />
           <div className="table-overlay"></div>
         </>

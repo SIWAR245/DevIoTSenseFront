@@ -12,6 +12,10 @@
     "clientRemovalRequest": "Demande de suppression de client",
     "clientRemovalRequestM": "{{userName}} a demandé la suppression de {{clientName}} de ses clients gérés.",
     "typeClients": "Clients",
-    "clientRemovalApproved": "Votre demande de suppression du client {{clientName}} a été approuvée."
+    "clientRemovalApproved": "Votre demande de suppression du client {{clientName}} a été approuvée.",
+    "cancel":"Annuler",
+    "send":"Envoyer",
+    "typeYourMessage": "Tapez votre message",
+    "sendMessage": "Envoyer le message"
   }
   

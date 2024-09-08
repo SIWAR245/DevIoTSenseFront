@@ -40,7 +40,7 @@ const TableHeaderU = ({ handleHeaderCheckboxChange, allSelected }) => {
         <th className='center'>{t('MeasuredParameter')}</th>
         <th className='center'>{t('unitName')}</th>
         <th className='center'>{t('Abbreviation')}</th>
-        <th className="center">{t('actions')}</th>
+        <th className="f12 nunito center">{t('actions')}</th>
       </tr>
     </thead>
   );

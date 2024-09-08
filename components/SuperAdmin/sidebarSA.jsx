@@ -20,7 +20,7 @@ import msgG from '/public/assets/Sidebar/msg-g.svg';
 import logout from '/public/assets/Sidebar/logout.svg';
 import LogoutConfirmation from '@components/Commun/Popups/LogoutPopup';
 import { useTranslation } from 'next-i18next';
-import logo from '/public/assets/1.png'
+import logo from '/public/assets/Sidebar/logo.svg';
 
 const SidebarSA = () => {
     const { t } = useTranslation('sidebar');
@@ -66,7 +66,10 @@ const SidebarSA = () => {
         <>
             <div className="sidebar nunito">
                
-                    <nav className="mt-20 mx-3">
+            <div className="logo-container justify-center">
+                    <Image src={logo} alt="logo" width={150} height={50} className="logo-image" />
+                </div>
+                <nav className="mt-4 mx-3">
                     <ul className="nunito">
                         <li
                             className={`mb-3 ${

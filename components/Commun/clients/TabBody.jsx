@@ -273,7 +273,7 @@ const TableBody = ({ tableData, handleEdit, selectedRows, handleCheckboxChange ,
                   alt={`${row.firstName} ${row.lastName}`}
                   width={50}
                   height={50}
-                  className="mr-2"
+                  className="mr-1"
                   id='profile-pic'
                 />
              </div>

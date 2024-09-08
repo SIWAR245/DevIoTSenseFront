@@ -23,6 +23,7 @@ const TableHeaderS = ({ handleHeaderCheckboxChange, allSelected }) => {
             checked={allSelected}
           />
         </th>
+        <th className='pl23 center'>{t('device')}</th>
         <th className='center'>{t('ref')}</th>
         <th className='pl23 center'>{t('name')}</th>
         <th className='pl23 center'>{t('unit')}</th>
@@ -34,7 +35,7 @@ const TableHeaderS = ({ handleHeaderCheckboxChange, allSelected }) => {
         <th className="pl23 center">{t('pulse')}</th>
         <th className='pl23 center'>{t('startIndex')}</th>
         <th className='pl23 center'>{t('Coefficient')}</th>
-        <th className="center">{t('actions')}</th>
+        <th className="f12 nunito center">{t('actions')}</th>
       </tr>
     </thead>
   );

@@ -5,19 +5,24 @@ import tick from '/public/assets/tick-double.svg';
 import dot from '/public/assets/dot.svg';
 import approveIcon from '/public/assets/notifications/approve.svg';
 import rejectIcon from '/public/assets/notifications/reject.svg';
+import messageIcon from '/public/assets/notifications/message.svg';
 import { useTranslation } from 'next-i18next';
+import { sendNotification } from '@app/utils/apis/notifications';
 
 const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', options);
 };
-  
+
 const NotificationPopup = ({ onClose }) => {
-    const { t } = useTranslation('notification'); 
+    const { t } = useTranslation('notification');
     const [filter, setFilter] = useState('All');
     const [notifications, setNotifications] = useState([]);
     const [approvedNotifications, setApprovedNotifications] = useState(new Set());
+    const [messageInput, setMessageInput] = useState({});
+    const [activeNotificationId, setActiveNotificationId] = useState(null);
+    const [sentNotifications, setSentNotifications] = useState(new Set());
 
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -46,21 +51,27 @@ const NotificationPopup = ({ onClose }) => {
         Complaints: t('complaints')
     };
 
-    const filteredNotifications = filter === 'All'
-        ? notifications.filter(notification => 
-            !approvedNotifications.has(notification._id) &&
-            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
-        )
-        : notifications.filter(notification => 
-            notification.type === filter &&
-            !approvedNotifications.has(notification._id) &&
-            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
-        );
+    const filteredNotifications = notifications.filter(notification =>
+        (filter === 'All' ||
+            (filter === 'Sensors' && (notification.type === 'alert' || notification.type === 'Sensors')) ||
+            notification.type === filter) &&
+        !approvedNotifications.has(notification._id) &&
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
+    );
 
     const sortedNotifications = filteredNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-    const totalNotificationCount = notifications.filter(notification => 
-        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected'))
+    const totalNotificationCount = notifications.filter(notification =>
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
+    ).length;
+
+    const sensorsNotificationCount = notifications.filter(notification =>
+        (notification.type === 'alert' || notification.type === 'Sensors') &&
+        !approvedNotifications.has(notification._id) &&
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
     ).length;
 
     const markAllAsRead = async () => {
@@ -102,6 +113,37 @@ const NotificationPopup = ({ onClose }) => {
         }
     };
 
+    const handleSendMessage = async (notificationId) => {
+        try {
+            const userId = localStorage.getItem('userId');
+            if (!userId) throw new Error('User ID not found');
+    
+            const notification = notifications.find(n => n._id === notificationId);
+            if (!notification) throw new Error('Notification not found');
+    
+            const message = messageInput[notificationId] || '';
+            const timestamp = new Date().toISOString();
+            const type = notification.type || 'Sensors';
+            const title = notification.title;
+            const read = false;
+    
+            const actionDetails = notification.actionDetails || ''; 
+            const endUserIds = actionDetails.split(',').map(id => id.trim()).filter(id => id); 
+    
+            await sendNotification('enduser', endUserIds, message, type, timestamp, title, read);
+    
+            console.log(`Message sent for notification ${notificationId}`);
+            setMessageInput(prev => ({ ...prev, [notificationId]: '' }));
+            setActiveNotificationId(null); 
+            
+            await handleApprovalAction(notificationId, 'sent');
+    
+        } catch (error) {
+            console.error(`Failed to send message for notification ${notificationId}:`, error);
+        }
+    };
+    
+
     return (
         <div className="notification-popup">
             <div className="notification-header">
@@ -116,7 +158,7 @@ const NotificationPopup = ({ onClose }) => {
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
                         {filterLabels[type]}
                         {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
-                        {type !== 'All' && <span className={`notification-count ${filter === type ? 'active' : ''}`}>{notifications.filter(notification => notification.type === type).length}</span>}
+                        {type === 'Sensors' && <span className={`notification-count ${filter === 'Sensors' ? 'active' : ''}`}>{sensorsNotificationCount}</span>}
                     </button>
                 ))}
             </div>
@@ -131,16 +173,52 @@ const NotificationPopup = ({ onClose }) => {
                                 </div>
                             </div>
                             <div className="notification-content">{notification.message}</div>
-                            {notification.actionRequired && (
+                            {notification.actionRequired && notification.type !== 'alert' && (
                                 <div className="notification-actions">
                                     <button onClick={() => handleApprovalAction(notification._id, 'approved')} className="approve-button">
-                                        <Image src={approveIcon} alt={t('approve')} />
+                                        <Image src={approveIcon} alt="Approve" />
                                         {t('approve')}
                                     </button>
                                     <button onClick={() => handleApprovalAction(notification._id, 'rejected')} className="reject-button">
-                                        <Image src={rejectIcon} alt={t('reject')} />
+                                        <Image src={rejectIcon} alt="Reject" />
                                         {t('reject')}
                                     </button>
+                                </div>
+                            )}
+                             {notification.actionRequired && notification.type === 'alert' && (
+                                <div className="">
+                                   {notification.actionStatus === 'sent' ? (
+                                        <div className="sent-notification">
+                                        </div>
+                                    ) : (
+                                        <>
+                                            {activeNotificationId === notification._id ? (
+                                                <>
+                                                    <textarea
+                                                        value={messageInput[notification._id] || ''}
+                                                        onChange={(e) => setMessageInput(prev => ({ ...prev, [notification._id]: e.target.value }))}
+                                                        placeholder={t('typeYourMessage')}
+                                                        className="message-input flex"
+                                                    />
+                                                    <div className="action-buttons flex">
+                                                        <button onClick={() => handleSendMessage(notification._id)} className="approve-button">
+                                                            <Image src={approveIcon} alt={t('send')} />
+                                                            {t('send')}
+                                                        </button>
+                                                        <button onClick={() => setActiveNotificationId(null)} className="reject-button">
+                                                            <Image src={rejectIcon} alt={t('cancel')} />
+                                                            {t('cancel')}
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <button onClick={() => setActiveNotificationId(notification._id)} className="send-message-button">
+                                                    <Image src={messageIcon} alt={t('sendMessage')} />
+                                                    {t('sendMessage')}
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
                                 </div>
                             )}
                             <div className="notification-date">{formatDate(notification.timestamp)}</div>

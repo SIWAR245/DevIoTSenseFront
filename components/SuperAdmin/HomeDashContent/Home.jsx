@@ -27,9 +27,23 @@ const HomeSA = ({ devices,admins,clients,sensors}) => {
   
     return (
         <>
-            <h1 className="pl-2 fw600 nunito  white pt-5 f30 mb-5 ">{t('overview')}</h1>
+            <h1 className="pl-3 fw600 f14 nunito white f30 pb-5 ">{t('overview')}</h1>
+             {/* <div className='pl-2 filter-bar flex mb-2 mt-2'>
+                <Image src={filter} alt='filter' width={20} height={20} />
+                <p className='white mx-2 f14 nunito'> Filter : </p>
+                <Image src={square} alt='square' width={23} height={30} className='ml-3' />
+                <p className='white nunito f14'>Main dashboard Data</p>
+                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
+                <p className='sidebargrey nunito ml-5'>Dates :</p>
+                <p className='white nunito ml-2 f14'>Year 2022 </p>
+                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
+                <p className='sidebargrey nunito f14 ml-5'>Status :</p>
+                <p className='white nunito ml-2 f14'>Current </p>
+                <Image src={chevronD} alt='square' width={10} height={20} className='ml-2' />
+            </div> */}
+
             <div className='flex'>
-                <div className='pl-2 mx-1'>
+            <div className='ml-3 mr-1'>
                     <StatBox1 admins={admins} />
                 </div>
                 <div className='mx-1'>

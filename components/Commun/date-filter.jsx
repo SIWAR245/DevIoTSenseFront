@@ -26,6 +26,7 @@ function DateFilter({ onChange }) {
         onChange={handleDateChange}
         className="date-picker"
         open={isOpen}
+        
         onClickOutside={() => setIsOpen(false)}
         onCalendarOpen={() => setIsOpen(true)}
         onCalendarClose={() => setIsOpen(false)}

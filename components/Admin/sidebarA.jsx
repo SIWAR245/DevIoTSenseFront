@@ -18,6 +18,7 @@ import msgG from '/public/assets/Sidebar/msg-g.svg';
 import logout from '/public/assets/Sidebar/logout.svg';
 import LogoutConfirmation from '@components/Commun/Popups/LogoutPopup';
 import { useTranslation } from 'next-i18next';
+import logo from '/public/assets/Sidebar/logo.svg';
 
 
 const SidebarA = () => {
@@ -61,10 +62,10 @@ const SidebarA = () => {
     return (
         <>
             <div className="sidebar nunito">
-                <div className='flex'>
-                    <h2 className='nunito f30 fw500 mt-3 ml-4'></h2>
+            <div className="logo-container justify-center">
+                    <Image src={logo} alt="logo" width={150} height={50} className="logo-image" />
                 </div>
-                <nav className="mt-20 mx-3">
+                <nav className="mt-4 mx-3">
 
                     <ul className="nunito">
                         <li
