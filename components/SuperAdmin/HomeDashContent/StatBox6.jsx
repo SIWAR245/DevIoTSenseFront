@@ -6,7 +6,7 @@ import zoomBlue from '../../../public/assets/MainDash/zoominBlue.svg';
 import { useRouter } from 'next/router'; 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getDevicesByAdminId, fetchDevices } from '@app/utils/apis/devices';
-import { getSensorTopicsByMacAddress } from '@app/utils/apis/sensorTopic';
+import { getLatestSensorTopicByMacAddress} from '@app/utils/apis/sensorTopic';
 import io from 'socket.io-client';
 import { useTranslation } from 'next-i18next';
 
@@ -38,29 +38,31 @@ const StatBox6 = ({ admins }) => {
 
   const fetchDevicesAndSensorData = async (devices) => {
     try {
-      const sensorDataPromises = devices.map(async (device) => {
-        console.log('Fetching sensor topic for MAC Address:', device.macAddress);
-        const sensorTopics = await getSensorTopicsByMacAddress(device.macAddress);
-
-        console.log('Fetched sensor topics for MAC Address:', device.macAddress, sensorTopics);
-        const latestReading = sensorTopics[sensorTopics.length - 1]?.payload || {};
-        const dynamicKeys = Object.keys(latestReading).filter(key => key !== 'MAC' && key !== 'timestamp');
-        const dataObject = {
-          device: device.deviceName,
-          ...Object.fromEntries(dynamicKeys.map(key => [key, latestReading[key] || 0]))
-        };
-
-        return dataObject;
-      });
-
-      const formattedDevicesData = await Promise.all(sensorDataPromises);
-      console.log('Formatted devices data:', formattedDevicesData);
-
-      setDevicesData(formattedDevicesData);
+        const sensorDataPromises = devices.map(async (device) => {
+            console.log('Fetching latest sensor topic for MAC Address:', device.macAddress);
+            // Fetch data from the new API route for the latest sensor topic
+            const sensorTopic = await getLatestSensorTopicByMacAddress(device.macAddress);
+    
+            console.log('Fetched latest sensor topic for MAC Address:', device.macAddress, sensorTopic);
+            const latestReading = sensorTopic.payload || {};
+            const dynamicKeys = Object.keys(latestReading).filter(key => key !== 'MAC' && key !== 'timestamp');
+    
+            const dataObject = {
+                device: device.deviceName,
+                ...Object.fromEntries(dynamicKeys.map(key => [key, latestReading[key] || 0]))
+            };
+    
+            return dataObject;
+        });
+    
+        const formattedDevicesData = await Promise.all(sensorDataPromises);
+        console.log('Formatted devices data:', formattedDevicesData);
+    
+        setDevicesData(formattedDevicesData);
     } catch (error) {
-      console.error('Error fetching devices or sensor data:', error);
+        console.error('Error fetching devices or sensor data:', error);
     }
-  };
+};
 
   const fetchAllDevices = async () => {
     try {

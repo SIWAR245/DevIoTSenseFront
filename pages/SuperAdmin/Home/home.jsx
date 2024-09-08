@@ -54,12 +54,13 @@ export const getServerSideProps = async ({ locale }) => {
     const translations = await getTranslations(locale, ['sidebar', 'logout','dashboard','notification']);
     const devices = await fetchDevices(); 
     const sensors = await fetchSensors();
-   
+
     return {
         props: {
             ...translations,
             initialLanguage: locale,
-            devices, sensors
+            devices,
+            sensors,
         },
     };
 };
