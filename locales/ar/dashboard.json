@@ -36,5 +36,6 @@
     "Device": "جهاز",
     "Status": "حالة",
     "Issue": "مشكلة",
-    "Admin Device Sensor Composition": "تكوين جهاز المسؤول"
+    "Admin Device Sensor Composition": "تكوين جهاز المسؤول",
+    "NoComplaints": "لا توجد شكاوى متاحة."
 }

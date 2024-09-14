@@ -35,6 +35,7 @@
     "Issue": "Issue",
     "fetchComplaintsError": "Error fetching recent complaints",
     "fetchEnduserError": "Error fetching end user",
-    "Admin Device Sensor Composition": "Admin Device Composition"
+    "Admin Device Sensor Composition": "Admin Device Composition",
+    "NoComplaints": "No complaints available"
 }
   
