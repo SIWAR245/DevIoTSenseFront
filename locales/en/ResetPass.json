@@ -1,1 +1,12 @@
-{"confirmPasswordPlaceholder":"Confirm password","instructions":"Please enter your email address and new password","passwordPlaceholder":"Enter password","passwordsDoNotMatch":"Passwords do not match","submitButton":"Reset Password","title":"Reset Password"}
+{
+    "title": "Reset Your Password",
+    "instructions": "Please enter a new password and confirm it below.",
+    "passwordPlaceholder": "New Password",
+    "confirmPasswordPlaceholder": "Confirm New Password",
+    "submitButton": "Reset Password",
+    "passwordsMismatchError": "Passwords do not match.",
+    "networkError": "Network error occurred.",
+    "passwordResetSuccess": "Password reset successful!",
+    "passwordResetFailure": "Failed to reset password."
+  }
+  

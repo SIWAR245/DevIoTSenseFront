@@ -12,6 +12,7 @@ import axiosInstance from 'utils/axiosConfigAuthSrv';
 import jwt from 'jsonwebtoken';
 import ErrorAlert from '../components/Commun/Alerts/error-alert';
 import SuccessAlert from '../components/Commun/Alerts/success-alert';
+import logo from '/public/assets/loginBg/logo2.svg';
 
 const HomePage = () => {
   const { t } = useTranslation('home');
@@ -133,6 +134,9 @@ const HomePage = () => {
   return (
     <div className="container nunito">
       <div className="left-panel">
+      <div className="logo2-container">
+      <Image src={logo} width={250} height={200} alt="Logo" className="logo2" />
+    </div>
         <div className="left-content">
           <h1 className='white'>{t('welcomeMessage')}</h1>
           <p className='white'>{t('signInMessage')}</p>

@@ -10,7 +10,7 @@
     "Please enter a valid email address.": "يرجى إدخال عنوان بريد إلكتروني صالح.",
     "Password must be at least 8 characters long, including a number, an uppercase letter, and a special character.": "يجب أن تكون كلمة المرور مكونة من 8 أحرف على الأقل، بما في ذلك رقم وحرف كبير وميزة خاصة.",
     "User already exists.": "المستخدم موجود بالفعل.",
-    "error_message": "خطأ: {{message}}",
+    "error_title": "خطأ",
     "success_message": "{{message}}",
     "Error checking user existence.": "خطأ في التحقق من وجود المستخدم.",
     "Error creating user. Please try again.": "حدث خطأ أثناء إنشاء المستخدم. يرجى المحاولة مرة أخرى.",

@@ -42,6 +42,6 @@
 }
 
 .custom-calendar-popper .react-datepicker__triangle {
-  margin-right: 200px !important; /* Adjust this if you want to move the little triangle/caret */
+  margin-right: 200px !important; 
 }
 
