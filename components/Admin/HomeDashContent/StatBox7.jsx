@@ -17,48 +17,52 @@ const StatBox7 = () => {
             try {
                 const currentUserId = localStorage.getItem('userId');
                 const allComplaints = await getAllComplaints();
-                console.log('All complaints:', allComplaints); 
+                console.log('All complaints:', allComplaints);
 
-                const filteredComplaints = await Promise.all(allComplaints.map(async (complaint) => {
-                    try {
-                        const device = await getDeviceById(complaint.deviceId);
-                        console.log('Fetched device:', device);
-                        if (device && device.adminID === currentUserId) {
-                            return complaint;
+                const filteredComplaints = await Promise.all(
+                    allComplaints.map(async (complaint) => {
+                        try {
+                            const device = await getDeviceById(complaint.deviceId);
+                            console.log('Fetched device:', device);
+                            if (device && device.adminID === currentUserId) {
+                                return complaint;
+                            }
+                        } catch (deviceError) {
+                            console.error('Error fetching device:', deviceError);
                         }
-                    } catch (deviceError) {
-                        console.error('Error fetching device:', deviceError);
-                    }
-                    return null;
-                }));
+                        return null;
+                    })
+                );
 
                 const validComplaints = filteredComplaints.filter(complaint => complaint !== null);
 
                 const sortedComplaints = validComplaints.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
                 const recentComplaints = sortedComplaints.slice(0, 3);
 
-                const enrichedComplaints = await Promise.all(recentComplaints.map(async (complaint) => {
-                    try {
-                        const user = await fetchEnduserById(complaint.userId);
-                        const device = await getDeviceById(complaint.deviceId);
+                const enrichedComplaints = await Promise.all(
+                    recentComplaints.map(async (complaint) => {
+                        try {
+                            const user = await fetchEnduserById(complaint.userId);
+                            const device = await getDeviceById(complaint.deviceId);
 
-                        console.log('Enriching complaint:', complaint); // Log complaint before enrichment
-                        return {
-                            ...complaint,
-                            userEmail: user?.email || 'N/A',
-                            userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
-                            deviceName: device?.deviceName || 'N/A',
-                        };
-                    } catch (enrichmentError) {
-                        console.error('Error enriching complaint:', enrichmentError);
-                        return {
-                            ...complaint,
-                            userEmail: 'N/A',
-                            userImage: '/assets/Navbar/pic.jpg',
-                            deviceName: 'Unknown Device',
-                        };
-                    }
-                }));
+                            console.log('Enriching complaint:', complaint); // Log complaint before enrichment
+                            return {
+                                ...complaint,
+                                userEmail: user?.email || 'N/A',
+                                userImage: user?.profileImage || '/assets/Navbar/pic.jpg',
+                                deviceName: device?.deviceName || 'N/A',
+                            };
+                        } catch (enrichmentError) {
+                            console.error('Error enriching complaint:', enrichmentError);
+                            return {
+                                ...complaint,
+                                userEmail: 'N/A',
+                                userImage: '/assets/Navbar/pic.jpg',
+                                deviceName: 'Unknown Device',
+                            };
+                        }
+                    })
+                );
 
                 setRecentComplaints(enrichedComplaints);
             } catch (error) {
@@ -68,7 +72,7 @@ const StatBox7 = () => {
         };
 
         fetchRecentComplaints();
-    }, []);
+    }, []); // Empty dependency array means this effect runs only once after the initial render
 
     const fetchEnduserById = async (userId) => {
         try {
@@ -108,36 +112,40 @@ const StatBox7 = () => {
                 </p>
             </div>
             <div className='space-y-2'>
-                {recentComplaints.length > 0 ? recentComplaints.map((complaint, index) => (
-                    <div key={complaint._id}>
-                        <div className='flex items-center'>
-                            <div className='profile-container'>
-                                <Image 
-                                    src={getValidImageSrc(complaint.userImage)} 
-                                    alt={t('UserImageAlt')} 
-                                    className='rounded-full high-quality-image'
-                                    width={40}
-                                    height={40}
-                                />
+                {error ? (
+                    <p className='text-red-500'>{error}</p>
+                ) : recentComplaints.length > 0 ? (
+                    recentComplaints.map((complaint, index) => (
+                        <div key={complaint._id}>
+                            <div className='flex items-center'>
+                                <div className='profile-container'>
+                                    <Image 
+                                        src={getValidImageSrc(complaint.userImage)} 
+                                        alt={t('UserImageAlt')} 
+                                        className='rounded-full high-quality-image'
+                                        width={40}
+                                        height={40}
+                                    />
+                                </div>
+                                <div className='ml-2 text-xs'>
+                                    <p className='text-white font-medium'>
+                                        {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
+                                    </p>
+                                    <p className='text-gray-500 text-[10px]'>
+                                        {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
+                                        {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
+                                        {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
+                                    </p>
+                                    <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
+                                </div>
                             </div>
-                            <div className='ml-2 text-xs'>
-                                <p className='text-white font-medium'>
-                                    {complaint.userName}, <span className='text-gray-400'>{complaint.userEmail}</span>
-                                </p>
-                                <p className='text-gray-500 text-[10px]'>
-                                    {t('Date')}: <span className='text-[#5D69F3] font-semibold'>{new Date(complaint.createdAt).toLocaleDateString()}</span> | 
-                                    {t('Device')}: <span className='text-[#CE2D4F] font-semibold'>{complaint.deviceName}</span> | 
-                                    {t('Status')}: <span className='text-[#04D5C7] font-semibold'>{complaint.complaintStatus}</span>
-                                </p>
-                                <p className='text-gray-300 mt-1 text-[10px]'>{t('Issue')}: {complaint.subject}</p>
-                            </div>
+                            {index < recentComplaints.length - 1 && (
+                                <hr className='border-gray-700 my-2'/>
+                            )}
                         </div>
-                        {index < recentComplaints.length - 1 && (
-                            <hr className='border-gray-700 my-2'/>
-                        )}
-                    </div>
-                )) : (
-                    <p className='text-gray-400'>{t('No recent complaints')}</p>
+                    ))
+                ) : (
+                    <p className='text-gray-300'>{t('NoComplaints')}</p>
                 )}
             </div>
         </div>

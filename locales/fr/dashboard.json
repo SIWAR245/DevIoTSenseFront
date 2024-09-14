@@ -35,5 +35,6 @@
     "Issue": "Problème",
     "fetchComplaintsError": "Erreur lors de la récupération des plaintes récentes",
     "fetchEnduserError": "Erreur lors de la récupération de l'utilisateur final",
-    "Admin Device Sensor Composition": "Composition de l'appareil"
+    "Admin Device Sensor Composition": "Composition de l'appareil",
+    "NoComplaints": "Aucune plainte disponible"
 }
