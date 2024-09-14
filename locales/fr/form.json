@@ -10,7 +10,7 @@
     "Please enter a valid email address.": "Veuillez entrer une adresse email valide.",
     "Password must be at least 8 characters long, including a number, an uppercase letter, and a special character.": "Le mot de passe doit comporter au moins 8 caractères, dont un chiffre, une lettre majuscule et un caractère spécial.",
     "User already exists.": "L'utilisateur existe déjà.",
-    "error_message": "Erreur : {{message}}",
+    "error_title": "Erreur ",
     "success_message": "{{message}}",
     "Error checking user existence.": "Erreur lors de la vérification de l'existence de l'utilisateur.",
     "Error creating user. Please try again.": "Erreur lors de la création de l'utilisateur. Veuillez réessayer.",

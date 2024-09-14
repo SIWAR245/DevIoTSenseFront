@@ -44,7 +44,7 @@ const EmailVerificationPage = () => {
       } else {
         const errorData = await response.json();
         setAlertType('error');
-        setMessage(`${t('verificationError')}: ${errorData.message}`); 
+        setMessage(`${t('verificationError')}`); 
       }
     } catch (error) {
       console.error('An error occurred:', error);

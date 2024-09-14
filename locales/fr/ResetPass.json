@@ -1,1 +1,12 @@
-{"confirmPasswordPlaceholder":"Confirmez le mot de passe","instructions":"Veuillez entrer votre adresse e-mail et votre nouveau mot de passe","passwordPlaceholder":"Entrer le mot de passe","passwordsDoNotMatch":"Les mots de passe ne correspondent pas","submitButton":"réinitialiser le mot de passe","title":"réinitialiser le mot de passe"}
+{
+    "title": "Réinitialisez Votre Mot de Passe",
+    "instructions": "Veuillez entrer un nouveau mot de passe et le confirmer ci-dessous.",
+    "passwordPlaceholder": "Nouveau mot de passe",
+    "confirmPasswordPlaceholder": "Confirmer le mot de passe",
+    "submitButton": "Réinitialiser le mot de passe",
+    "passwordsMismatchError": "Les mots de passe ne correspondent pas.",
+    "networkError": "Une erreur réseau s'est produite.",
+    "passwordResetSuccess": "Réinitialisation du mot de passe réussie!",
+    "passwordResetFailure": "Échec de la réinitialisation du mot de passe."
+  }
+  

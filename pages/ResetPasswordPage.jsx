@@ -37,7 +37,7 @@ const ResetPasswordPage = () => {
   
     if (password !== confirmPassword) {
       console.log('Password and confirm password do not match');
-      setMessage('Passwords do not match.');
+      setMessage(t('passwordsMismatchError'));
       setAlertType('error');
       return;
     }
@@ -60,7 +60,7 @@ const ResetPasswordPage = () => {
       
       if (response.ok) {
         console.log('Password reset successful');
-        setMessage('Password reset successful!');
+        setMessage(t('passwordResetSuccess'));
         setAlertType('success');
         
         setPassword('');
@@ -71,12 +71,12 @@ const ResetPasswordPage = () => {
       } else {
         const errorData = await response.json();
         console.log('Error Response:', errorData);
-        setMessage(errorData.message || 'Failed to reset password.');
+        setMessage(errorData.message || t('passwordResetFailure'));
         setAlertType('error');
       }
     } catch (error) {
       console.log('Network Error:', error);
-      setMessage('Network error occurred.');
+      setMessage(t('networkError'));
       setAlertType('error');
     }
   };
