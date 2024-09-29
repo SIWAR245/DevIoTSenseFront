@@ -51,22 +51,31 @@ const NotificationPopup = ({ onClose }) => {
         Complaints: t('complaints')
     };
 
-    // Calculate counts for each notification type
-    const getNotificationCount = (type) => {
-        return notifications.filter(notification =>
-            !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
-            !sentNotifications.has(notification._id) &&
-            (type === 'All' || notification.type === type)
-        ).length;
-    };
+    const filteredNotifications = notifications.filter(notification =>
+        (filter === 'All' ||
+            (filter === 'Sensors' && (notification.type === 'alert' || notification.type === 'Sensors')) ||
+            notification.type === filter) &&
+        !approvedNotifications.has(notification._id) &&
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
+    );
 
-    const totalNotificationCount = getNotificationCount('All');
-    const sensorsNotificationCount = getNotificationCount('Sensors');
-    const devicesNotificationCount = getNotificationCount('Devices');
-    const clientsNotificationCount = getNotificationCount('Clients');
-    const complaintsNotificationCount = getNotificationCount('Complaints');
+    const sortedNotifications = filteredNotifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    const totalNotificationCount = notifications.filter(notification =>
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
+    ).length;
+
+    const sensorsNotificationCount = notifications.filter(notification =>
+        (notification.type === 'alert' || notification.type === 'Sensors') &&
+        !approvedNotifications.has(notification._id) &&
+        !(notification.actionRequired && (notification.actionStatus === 'approved' || notification.actionStatus === 'rejected')) &&
+        !sentNotifications.has(notification._id)
+    ).length;
 
     const markAllAsRead = async () => {
+        console.log("Marking all notifications as read");
         try {
             const userId = localStorage.getItem('userId');
             if (!userId) throw new Error('User ID not found');
@@ -123,6 +132,7 @@ const NotificationPopup = ({ onClose }) => {
     
             await sendNotification('enduser', endUserIds, message, type, timestamp, title, read);
     
+            console.log(`Message sent for notification ${notificationId}`);
             setMessageInput(prev => ({ ...prev, [notificationId]: '' }));
             setActiveNotificationId(null); 
             
@@ -132,6 +142,7 @@ const NotificationPopup = ({ onClose }) => {
             console.error(`Failed to send message for notification ${notificationId}:`, error);
         }
     };
+    
 
     return (
         <div className="notification-popup">
@@ -146,21 +157,14 @@ const NotificationPopup = ({ onClose }) => {
                 {Object.keys(filterLabels).map(type => (
                     <button key={type} onClick={() => handleFilterChange(type)} className={`filter-button ${filter === type ? 'active' : ''}`}>
                         {filterLabels[type]}
-                        <span className={`notification-count ${filter === type ? 'active' : ''}`}>
-                            {type === 'All' ? totalNotificationCount :
-                             type === 'Sensors' ? sensorsNotificationCount :
-                             type === 'Devices' ? devicesNotificationCount :
-                             type === 'Clients' ? clientsNotificationCount :
-                             complaintsNotificationCount}
-                        </span>
+                        {type === 'All' && <span className={`notification-count ${filter === 'All' ? 'active' : ''}`}>{totalNotificationCount}</span>}
+                        {type === 'Sensors' && <span className={`notification-count ${filter === 'Sensors' ? 'active' : ''}`}>{sensorsNotificationCount}</span>}
                     </button>
                 ))}
             </div>
             <div className="notification-list">
                 {
-                    notifications.filter(notification => 
-                        filter === 'All' || notification.type === filter
-                    ).map((notification, index) => (
+                    sortedNotifications.map((notification, index) => (
                         <div key={index} className={`notification-item ${notification.read ? '' : 'new'}`}>
                             <div className="notification-title flex">
                                 {notification.title}
@@ -181,9 +185,9 @@ const NotificationPopup = ({ onClose }) => {
                                     </button>
                                 </div>
                             )}
-                            {notification.actionRequired && notification.type === 'alert' && (
+                             {notification.actionRequired && notification.type === 'alert' && (
                                 <div className="">
-                                    {notification.actionStatus === 'sent' ? (
+                                   {notification.actionStatus === 'sent' ? (
                                         <div className="sent-notification">
                                         </div>
                                     ) : (
@@ -209,6 +213,7 @@ const NotificationPopup = ({ onClose }) => {
                                                 </>
                                             ) : (
                                                 <button onClick={() => setActiveNotificationId(notification._id)} className="send-message-button">
+                                                    <Image src={messageIcon} alt={t('sendMessage')} />
                                                     {t('sendMessage')}
                                                 </button>
                                             )}
@@ -216,6 +221,7 @@ const NotificationPopup = ({ onClose }) => {
                                     )}
                                 </div>
                             )}
+                            <div className="notification-date">{formatDate(notification.timestamp)}</div>
                         </div>
                     ))
                 }
@@ -225,4 +231,3 @@ const NotificationPopup = ({ onClose }) => {
 };
 
 export default NotificationPopup;
-
